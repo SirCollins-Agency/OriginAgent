@@ -19,8 +19,9 @@ future adapters over the same contracts, not forks of the product.
    data rules, device capability). Kotlin consumes them; it does not invent a
    competing source of truth.
 2. **App ↔ Backend.** Appwrite is reached through `io.originlabs.originagent.core`
-   (today: `Appwrite` + `AppwriteConfig`). Nothing in the UI talks to Appwrite
-   directly, so the provider can be replaced behind the same seam.
+   (`Appwrite` + `AppwriteConfig` for transport, `IdentityRepository` for
+   membership auth). Nothing in the UI talks to Appwrite directly, so the
+   provider can be replaced behind the same seam.
 3. **Client ↔ Server.** Client builds carry the endpoint and project ID only.
    Privileged credentials and entitlements live server-side and are enforced
    server-side.
@@ -45,7 +46,8 @@ dependency:
 
 ## Data and secrets
 
-- Local data: SQLite and encrypted storage, user-owned and portable (Ring 0–1).
+- Local data: a versioned JSON store in `OriginStore` (0.2.0), user-owned and
+  portable via export/import. Encrypted SQLite is the next data milestone.
 - Secrets: environment variables on the server; `.env` files are gitignored.
 - The repository must never contain API keys, keystores or personal data.
 

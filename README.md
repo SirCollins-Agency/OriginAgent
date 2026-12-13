@@ -14,12 +14,33 @@ Appwrite-backed for cloud services behind an Origin-owned adapter.
 
 ## Status
 
-**v0.1.0 — Ring 0 scaffold.** Early foundation, not a shipped product.
+**v0.2.0 — Ring 0 baseline + Ring 1 shell.** An early, local-first alpha.
 
-- Android app with an ODL-inspired first screen (Kotlin, Jetpack Compose).
-- Appwrite Android SDK wired through a single client module.
-- Rust `origin-core` crate with the first shared contracts and tests.
-- CI for Android build/unit tests and Rust fmt/clippy/test.
+- **Guest Mode by default.** Chat, Memory and Spaces work with no account and no
+  network; data stays on the device.
+- **Membership identity.** Email/password sign-in and sign-up through the
+  Appwrite Android SDK (`IdentityRepository`), with sign-out.
+- **Local interaction shell.** A deterministic on-device responder
+  (`OriginEngine`) that honestly reports it is not a generative model yet.
+- **Memory and Spaces.** Create and delete durable local context, grouped by
+  Spaces.
+- **Data portability.** Export and import a JSON backup through the system file
+  picker.
+- **Rust `origin-core`.** Rings, access modes, processing locality and device
+  baseline contracts, with tests.
+- **CI.** Android build/unit tests and Rust fmt/clippy/test.
+
+Planning, cloud models, MCP/UTCP, automation and the rest of Rings 1–2 are **not**
+implemented. See [docs/rings.md](docs/rings.md) for the honest breakdown.
+
+## Download
+
+Latest Android build: **[Releases → latest APK](https://github.com/SirCollins-Agency/OriginAgent/releases/latest)**
+
+- Package: `io.originlabs.originagent`
+- Minimum: Android 8.0 (API 26)
+- Alpha builds are signed with the Android debug key so they install directly.
+  Store distribution will use a protected release keystore.
 
 ## Repository layout
 
@@ -50,6 +71,7 @@ sdk.dir=/path/to/android-sdk
 
 ```bash
 ./gradlew assembleDebug          # app/build/outputs/apk/debug/app-debug.apk
+./gradlew assembleRelease        # signed alpha APK (debug keystore)
 ./gradlew testDebugUnitTest      # JVM unit tests
 cargo test --manifest-path core/Cargo.toml
 ```
@@ -66,7 +88,7 @@ The project is linked to Appwrite Cloud through
 
 | Setting | Value |
 | --- | --- |
-| Console project | My first project |
+| Console project | OriginAgent-Backend |
 | Project ID | `6b1d1bf60017dd0ef7d7` |
 | Endpoint | `https://fra.cloud.appwrite.io/v1` |
 | SDK | `io.appwrite:sdk-for-android:32.0.0` (client) |
@@ -117,8 +139,8 @@ The four rings, in order:
 
 | Ring | Focus | State |
 | --- | --- | --- |
-| 0 | Trust, contracts, identity, data, recovery | In progress |
-| 1 | Interaction, models, memory, Spaces, Folders, Library | Planned |
+| 0 | Trust, contracts, identity, data, recovery | Baseline delivered |
+| 1 | Interaction, models, memory, Spaces, Folders, Library | Interaction shell + Memory + Spaces |
 | 2 | Planning, skills, MCP/UTCP, automation, extensions | Planned |
 | 3 | A2A, SDKs, cross-device continuity, ecosystem | Planned |
 

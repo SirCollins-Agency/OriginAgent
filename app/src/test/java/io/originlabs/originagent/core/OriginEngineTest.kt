@@ -1,0 +1,49 @@
+package io.originlabs.originagent.core
+
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class OriginEngineTest {
+
+    @Test
+    fun helpDescribesLocalCapabilities() {
+        val reply = OriginEngine.respond("help", emptyList(), emptyList())
+        assertTrue(reply.contains("Local capabilities"))
+        assertTrue(reply.contains("Memory"))
+        assertTrue(reply.contains("Spaces"))
+    }
+
+    @Test
+    fun countsMemoriesLocally() {
+        val memories = listOf(
+            Memory("1", "first", 0L),
+            Memory("2", "second", 0L),
+        )
+        val reply = OriginEngine.respond("how many memories", memories, emptyList())
+        assertTrue(reply.contains("2 memories"))
+    }
+
+    @Test
+    fun listsSpaceNames() {
+        val spaces = listOf(
+            Space("1", "Personal", "", 0L),
+            Space("2", "Learning", "", 0L),
+        )
+        val reply = OriginEngine.respond("my spaces", emptyList(), spaces)
+        assertTrue(reply.contains("Personal"))
+        assertTrue(reply.contains("Learning"))
+    }
+
+    @Test
+    fun blankInputStaysGentle() {
+        val reply = OriginEngine.respond("   ", emptyList(), emptyList())
+        assertTrue(reply.contains("here"))
+    }
+
+    @Test
+    fun welcomeIsHonestAboutLocality() {
+        val reply = OriginEngine.welcome()
+        assertTrue(reply.contains("local-first"))
+        assertTrue(reply.contains("Guest Mode"))
+    }
+}

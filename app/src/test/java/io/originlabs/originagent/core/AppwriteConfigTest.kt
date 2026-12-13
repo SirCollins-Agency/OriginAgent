@@ -16,6 +16,11 @@ class AppwriteConfigTest {
 
     @Test
     fun projectNameMatchesTheConsoleProject() {
-        assertEquals("My first project", AppwriteConfig.PROJECT_NAME)
+        assertEquals("OriginAgent-Backend", AppwriteConfig.PROJECT_NAME)
+    }
+
+    @Test
+    fun appVersionTracksTheBuild() {
+        assertEquals("0.2.0", AppwriteConfig.APP_VERSION)
     }
 }
