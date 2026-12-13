@@ -284,7 +284,7 @@ private fun OverviewTab() {
                 }
                 Spacer(Modifier.height(12.dp))
                 Text(
-                    text = "Interoperability was built ahead of Ring 2 because it is transport-neutral: the agent card and handoff document do not need planning or tool execution to be useful.",
+                    text = "An agent card, a transfer token and a portable snapshot make continuity real today. Planning, tools and a live relay are tracked separately, so this surface never claims more than it ships.",
                     style = MaterialTheme.typography.bodySmall,
                     color = ODL.TextMuted,
                 )

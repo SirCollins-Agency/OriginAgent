@@ -33,6 +33,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import io.originlabs.originagent.ui.components.AuroraBackdrop
 import io.originlabs.originagent.ui.components.OriginNavBar
 import io.originlabs.originagent.ui.screens.AgentScreen
+import io.originlabs.originagent.ui.screens.ExploreScreen
 import io.originlabs.originagent.ui.screens.HomeScreen
 import io.originlabs.originagent.ui.screens.LibraryScreen
 import io.originlabs.originagent.ui.screens.NexusScreen
@@ -40,14 +41,28 @@ import io.originlabs.originagent.ui.screens.SettingsSheet
 import io.originlabs.originagent.ui.screens.SpacesScreen
 import io.originlabs.originagent.ui.theme.ODL
 
+private const val DEST_HOME = 0
+private const val DEST_EXPLORE = 1
+private const val DEST_AGENT = 2
+private const val DEST_SPACES = 3
+private const val DEST_NEXUS = 4
+private const val DEST_LIBRARY = 5
+
+/**
+ * Root navigation.
+ *
+ * Home shows exactly one action — Explore — and every other surface is reached
+ * from that hub. The bottom dock mirrors this: Home and Explore only, so the
+ * first decision is always the same and never crowded by shortcuts.
+ */
 @Composable
 fun OriginApp(viewModel: OriginViewModel = viewModel()) {
-    var selected by rememberSaveable { mutableIntStateOf(0) }
+    var selected by rememberSaveable { mutableIntStateOf(DEST_HOME) }
     var showSettings by rememberSaveable { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
 
-    BackHandler(enabled = selected != 0) {
-        selected = 0
+    BackHandler(enabled = selected != DEST_HOME) {
+        selected = if (selected >= DEST_AGENT) DEST_EXPLORE else DEST_HOME
     }
 
     LaunchedEffect(viewModel.notice) {
@@ -90,32 +105,32 @@ fun OriginApp(viewModel: OriginViewModel = viewModel()) {
                     .padding(padding),
             ) { index ->
                 when (index) {
-                    0 -> HomeScreen(
+                    DEST_HOME -> HomeScreen(
                         viewModel = viewModel,
-                        onOpenAgent = { selected = 1 },
-                        onOpenSpaces = { selected = 2 },
-                        onOpenNexus = { selected = 3 },
-                        onOpenLibrary = { selected = 4 },
-                        onSettings = { showSettings = true },
-                        onAsk = { prompt ->
-                            viewModel.send(prompt)
-                            selected = 1
-                        },
+                        onExplore = { selected = DEST_EXPLORE },
                     )
-                    1 -> AgentScreen(
+                    DEST_EXPLORE -> ExploreScreen(
                         viewModel = viewModel,
+                        onOpenAgent = { selected = DEST_AGENT },
+                        onOpenSpaces = { selected = DEST_SPACES },
+                        onOpenNexus = { selected = DEST_NEXUS },
+                        onOpenLibrary = { selected = DEST_LIBRARY },
                         onSettings = { showSettings = true },
                     )
-                    2 -> SpacesScreen(viewModel)
-                    3 -> NexusScreen(viewModel)
+                    DEST_AGENT -> AgentScreen(
+                        viewModel = viewModel,
+                        onSettings = { showSettings = true },
+                    )
+                    DEST_SPACES -> SpacesScreen(viewModel)
+                    DEST_NEXUS -> NexusScreen(viewModel)
                     else -> LibraryScreen(viewModel)
                 }
             }
         }
 
         OriginNavBar(
-            selected = selected,
-            onSelect = { selected = it },
+            selected = if (selected == DEST_HOME) 0 else 1,
+            onSelect = { index -> selected = if (index == 0) DEST_HOME else DEST_EXPLORE },
             modifier = Modifier.align(Alignment.BottomCenter),
         )
     }

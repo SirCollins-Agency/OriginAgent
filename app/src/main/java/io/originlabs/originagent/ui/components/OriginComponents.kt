@@ -739,10 +739,7 @@ fun OriginSegmented(
 
 enum class NavKind(val label: String, val icon: ImageVector) {
     HOME("Home", OriginIcons.House),
-    AGENT("Agent", OriginIcons.Sparkles),
-    SPACES("Spaces", OriginIcons.Layers),
-    NEXUS("Nexus", OriginIcons.Compass),
-    LIBRARY("Library", OriginIcons.Library),
+    EXPLORE("Explore", OriginIcons.Compass),
 }
 
 @Composable

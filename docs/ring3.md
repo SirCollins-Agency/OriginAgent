@@ -36,7 +36,7 @@ not exist.
   "name": "Origin Agent",
   "description": "A local-first personal agent with 3 memories and 2 Spaces on Pixel.",
   "url": "local://origin-agent/a2a",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "protocolVersion": "0.3.0",
   "preferredTransport": "JSONRPC",
   "defaultInputModes": ["text/plain"],
@@ -109,7 +109,7 @@ Schema id: `origin-agent/handoff/1`.
     "id": "device-uuid",
     "name": "Studio phone",
     "platform": "Android",
-    "appVersion": "0.4.0",
+    "appVersion": "0.5.0",
     "ring": 3
   },
   "agentCard": { "…": "see above" },

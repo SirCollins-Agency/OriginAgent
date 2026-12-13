@@ -55,7 +55,8 @@ class OriginStore(context: Context) {
                     .put("id", message.id)
                     .put("role", message.role.name)
                     .put("text", message.text)
-                    .put("at", message.at),
+                    .put("at", message.at)
+                    .put("source", message.source ?: JSONObject.NULL),
             )
         }
     }

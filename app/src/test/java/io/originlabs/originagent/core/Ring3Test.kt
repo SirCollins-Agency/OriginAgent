@@ -11,7 +11,7 @@ class Ring3Test {
     private val device = DeviceIdentity(
         id = "11111111-2222-3333-4444-555555555555",
         name = "Pixel review device",
-        appVersion = "0.4.0",
+        appVersion = "0.5.0",
     )
 
     private val snapshot = OriginSnapshot(
@@ -25,7 +25,7 @@ class Ring3Test {
 
     @Test
     fun `agent card carries the a2a contract`() {
-        val card = AgentCard.local(device, "0.4.0", memoryCount = 1, spaceCount = 1)
+        val card = AgentCard.local(device, "0.5.0", memoryCount = 1, spaceCount = 1)
         val json = card.toJson()
 
         assertEquals("origin-agent/a2a-card/1", json.getString("schema"))
@@ -76,7 +76,7 @@ class Ring3Test {
     @Test
     fun `handoff package preserves the workspace`() {
         val token = PairingTokens.newToken(now = System.currentTimeMillis())
-        val pkg = ContinuityPackage(device = device, card = AgentCard.local(device, "0.4.0", 1, 1), token = token, snapshot = snapshot)
+        val pkg = ContinuityPackage(device = device, card = AgentCard.local(device, "0.5.0", 1, 1), token = token, snapshot = snapshot)
         val restored = ContinuityPackage.parse(pkg.toPrettyJson())
 
         assertEquals(Ecosystem.HANDOFF_SCHEMA, restored.schema)

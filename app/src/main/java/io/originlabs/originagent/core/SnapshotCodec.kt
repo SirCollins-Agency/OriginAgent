@@ -13,7 +13,7 @@ import org.json.JSONObject
 object SnapshotCodec {
 
     /** Current on-disk schema. Older documents are read leniently. */
-    const val SCHEMA = "origin-agent/0.3"
+    const val SCHEMA = "origin-agent/0.5"
 
     fun encode(snapshot: OriginSnapshot): JSONObject = JSONObject()
         .put("schema", SCHEMA)
@@ -21,6 +21,9 @@ object SnapshotCodec {
         .put("messages", messagesToJson(snapshot.messages))
         .put("memories", memoriesToJson(snapshot.memories))
         .put("spaces", spacesToJson(snapshot.spaces))
+        .put("folders", WorkspaceCodec.foldersToJson(snapshot.folders))
+        .put("items", WorkspaceCodec.itemsToJson(snapshot.items))
+        .put("automations", JSONArray().apply { snapshot.automations.forEach { put(it.toJson()) } })
 
     fun pretty(snapshot: OriginSnapshot): String = encode(snapshot).toString(2)
 
@@ -28,14 +31,27 @@ object SnapshotCodec {
         messages = root.optJSONArray("messages")?.let(::parseMessagesArray) ?: emptyList(),
         memories = root.optJSONArray("memories")?.let(::parseMemoriesArray) ?: emptyList(),
         spaces = root.optJSONArray("spaces")?.let(::parseSpacesArray) ?: emptyList(),
+        folders = WorkspaceCodec.parseFolders(root.optJSONArray("folders")),
+        items = WorkspaceCodec.parseItems(root.optJSONArray("items")),
+        automations = parseAutomations(root.optJSONArray("automations")),
     )
 
     fun parse(raw: String): OriginSnapshot {
         val root = JSONObject(raw)
-        require(root.has("messages") || root.has("memories") || root.has("spaces")) {
+        require(
+            root.has("messages") || root.has("memories") || root.has("spaces") ||
+                root.has("folders") || root.has("items") || root.has("automations"),
+        ) {
             "Not an Origin snapshot"
         }
         return decode(root)
+    }
+
+    private fun parseAutomations(array: JSONArray?): List<Automation> = buildList {
+        if (array == null) return@buildList
+        for (index in 0 until array.length()) {
+            array.optJSONObject(index)?.let { add(Automation.fromJson(it)) }
+        }
     }
 
     private fun messagesToJson(list: List<ChatMessage>) = JSONArray().apply {
@@ -45,7 +61,8 @@ object SnapshotCodec {
                     .put("id", message.id)
                     .put("role", message.role.name)
                     .put("text", message.text)
-                    .put("at", message.at),
+                    .put("at", message.at)
+                    .put("source", message.source ?: JSONObject.NULL),
             )
         }
     }
@@ -84,6 +101,7 @@ object SnapshotCodec {
                         .getOrDefault(MessageRole.ORIGIN),
                     text = item.optString("text"),
                     at = item.optLong("at", 0L),
+                    source = item.optString("source").takeIf { it.isNotBlank() && it != "null" },
                 ),
             )
         }
@@ -127,4 +145,7 @@ data class OriginSnapshot(
     val messages: List<ChatMessage> = emptyList(),
     val memories: List<Memory> = emptyList(),
     val spaces: List<Space> = emptyList(),
+    val folders: List<Folder> = emptyList(),
+    val items: List<LibraryItem> = emptyList(),
+    val automations: List<Automation> = emptyList(),
 )

@@ -4,6 +4,53 @@ All notable changes to Origin Agent are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and versions use
 [Semantic Versioning](https://semver.org/).
 
+## [0.5.0] - 2026-12-13
+
+### Added
+
+- **Explore-first front door.** Home now presents exactly one action — Explore —
+  and everything else lives behind it. The dock is reduced to Home · Explore.
+- **Explore hub.** A featured Agent card, Spaces, Nexus, Library and Settings in
+  one deliberate place, with the local-first contract stated plainly.
+- **Intelligence runtime.** A provider-neutral Model Hub (`ModelCatalog`,
+  `ModelHubRepository`), a QVAC HTTP adapter with a honest health probe and
+  deterministic fallback (`QvacClient`, `IntelligenceRouter`), explainable
+  memory ranking (`MemoryRanker`), personalisation profiles, and folder/library
+  item models (`WorkspaceRepository`).
+- **Autonomy runtime.** A goal planner with visible steps (`Planner`), a skill
+  registry with explicit permissions, persisted daily/weekly/on-open automations
+  (`AutonomyRepository`), subagent roles and the four-ring catalogue.
+- **Ecosystem runtime.** An MCP/UTCP server registry with a real JSON-RPC 2.0
+  `initialize` probe (`EndpointProbe`), a local agent directory, a
+  bring-your-own relay profile with a reachability probe, and structural
+  conformance checks with a score.
+- **Snapshot `origin-agent/0.5`.** Folders, library items, automations and the
+  message source survive export/import and handoff.
+- **Test coverage** for the new intelligence, autonomy, workspace and ecosystem
+  runtimes.
+
+### Changed
+
+- Bottom navigation reduced from five destinations to **Home · Explore**;
+  back now steps module → Explore → Home.
+- Nexus status copy describes only what ships; the ring roadmap is tracked
+  separately and no longer interrupts the ecosystem surface.
+- `docs/rings.md` now separates **delivered**, **runtime foundations** and
+  **not implemented** states, and `docs/qvac.md` records the inference strategy.
+- Version `0.5.0` (`versionCode` 6).
+
+### Fixed
+
+- Home no longer crowds first-run with quick actions, stats, prompts, a Spaces
+  carousel and a ring card before a person has chosen to explore.
+
+### Security
+
+- QVAC bearer tokens and endpoint configuration stay in local preferences; no
+  secret is written to the repository or bundled in the APK.
+- External endpoints are named, permissioned and probed; there is no silent
+  cloud routing.
+
 ## [0.4.0] - 2026-12-13
 
 ### Added

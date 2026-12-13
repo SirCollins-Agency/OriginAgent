@@ -14,15 +14,18 @@ Appwrite-backed for cloud services behind an Origin-owned adapter.
 
 ## Status
 
-**v0.4.0 — Ring 0 baseline, Ring 1 shell and Ring 3 foundations.** An early,
-local-first alpha.
+**v0.5.0 — Explore-first navigation and Rings 1–3 runtime foundations.** An
+early, local-first alpha.
 
+- **One front door.** Home now shows exactly one action: **Explore**. Agent,
+  Spaces, Nexus and Library live behind it, and the dock mirrors that choice
+  (Home · Explore) instead of competing with five shortcuts.
+- **Explore hub.** A featured Agent card followed by the three rooms of the
+  workspace, with settings and the local-first contract in one place.
 - **Origin Design Language 2.0.** A near-black aurora canvas, layered glass
-  surfaces, bundled Inter/Space Grotesk type, and a single 24dp Lucide-line icon
-  grid used across every surface. The custom Canvas sigil is the only drawn
-  mark; everything else is a quiet, consistent line icon.
-- **Five destinations.** Home, Agent, Spaces, Nexus and Library, with animated
-  transitions and a floating glass nav bar.
+  surfaces, bundled Inter/Space Grotesk type, and a single 24dp line-icon grid
+  used across every surface. The custom Canvas sigil is the only drawn mark;
+  everything else is a quiet, consistent line icon.
 - **Guest Mode by default.** Agent, Spaces, Nexus and Library work with no
   account and no network; data stays on the device.
 - **Membership identity.** Email/password sign-in and sign-up through the
@@ -30,6 +33,18 @@ local-first alpha.
   sheet.
 - **Local interaction shell.** A deterministic on-device responder
   (`OriginEngine`) that honestly reports it is not a generative model yet.
+- **Model Hub + QVAC adapter.** A provider-neutral local inference plane
+  (`QvacClient`, `ModelCatalog`, `ModelHubRepository`) speaks the
+  OpenAI-compatible HTTP shape, probes health honestly and falls back to the
+  deterministic floor. No model is bundled. See [qvac.md](docs/qvac.md).
+- **Essential intelligence runtime.** Explainable memory ranking,
+  personalisation profiles, folder and library-item models, and a versioned
+  `origin-agent/0.5` snapshot that carries them.
+- **Autonomous intelligence runtime.** A planner with visible steps, a skill
+  registry with explicit permissions, persisted automations and subagent roles.
+- **Ecosystem runtime.** An MCP/UTCP endpoint registry with a real JSON-RPC 2.0
+  probe, a local agent directory, a bring-your-own relay profile and structural
+  conformance checks, alongside the existing Ring 3 card/envelope/token/handoff.
 - **Memory, Spaces and Library.** Keep context with `remember <text>` or from a
   Space; search, filter and delete it in the Library.
 - **Ring 3 foundations (real, not staged).** An A2A-shaped agent card, a
@@ -43,22 +58,23 @@ local-first alpha.
   baseline contracts, with tests.
 - **CI.** Android build/unit tests and Rust fmt/clippy/test.
 
-Generative models, planning, tool execution, MCP/UTCP and automation remain
-ahead. See [docs/rings.md](docs/rings.md) and [docs/ring3.md](docs/ring3.md) for
-the honest breakdown.
+The Explore-first interface is finished. Several newer runtime foundations are
+implemented and unit-tested but do not yet have dedicated screens. See
+[docs/rings.md](docs/rings.md) for the precise split between delivered,
+runtime-foundation and not-implemented work.
 
 ## Download
 
 Latest public Android build: **[Download page](https://sircollins-agency.github.io/OriginAgent-Downloads/)** ·
 **[GitHub Releases](https://github.com/SirCollins-Agency/OriginAgent-Downloads/releases/latest)** ·
-**[Appwrite mirror](https://fra.cloud.appwrite.io/v1/storage/buckets/downloads/files/origin-agent-v0.4.0/download?project=6b1d1bf60017dd0ef7d7)**
+**[Appwrite mirror](https://fra.cloud.appwrite.io/v1/storage/buckets/downloads/files/origin-agent-v0.5.0/download?project=6b1d1bf60017dd0ef7d7)**
 
-- Direct APK: [`origin-agent-v0.4.0.apk`](https://github.com/SirCollins-Agency/OriginAgent-Downloads/releases/download/v0.4.0/origin-agent-v0.4.0.apk)
-  (13.6 MB, SHA-256 `baa9f875aa5eeed88f2c5e6810f7dac6495b45fb7786d2394284e4c9e2988eeb`)
+- Direct APK: [`origin-agent-v0.5.0.apk`](https://github.com/SirCollins-Agency/OriginAgent-Downloads/releases/download/v0.5.0/origin-agent-v0.5.0.apk)
+  (13.6 MB; the SHA-256 is published in `SHA256SUMS.txt`)
 - Package: `io.originlabs.originagent`
 - Minimum: Android 8.0 (API 26)
 - All channels serve the same binary; verify with
-  [`SHA256SUMS.txt`](https://github.com/SirCollins-Agency/OriginAgent-Downloads/releases/download/v0.4.0/SHA256SUMS.txt).
+  [`SHA256SUMS.txt`](https://github.com/SirCollins-Agency/OriginAgent-Downloads/releases/download/v0.5.0/SHA256SUMS.txt).
 - Alpha builds are signed with the Android debug key so they install directly.
   Store distribution will use a protected release keystore.
 
@@ -72,9 +88,9 @@ the source stays in this private repository.
 .
 ├── app/                     Android application (Kotlin + Compose)
 │   └── src/main/java/io/originlabs/originagent/
-│       ├── core/            Store, identity, engine, Ring 3, Appwrite seam
+│       ├── core/            Store, intelligence, autonomy, workspace, Ring 3, Appwrite seam
 │       ├── ui/              OriginApp shell
-│       │   ├── screens/     Home, Agent, Spaces, Nexus, Library
+│       │   ├── screens/     Home, Explore, Agent, Spaces, Nexus, Library
 │       │   ├── components/  ODL components (sigil, glass, nav)
 │       │   ├── icons/       Generated Origin icon set (24dp grid)
 │       │   └── theme/       Origin Design Language tokens
@@ -162,6 +178,7 @@ license or shipping to a store.
 
 - [Blueprint v0.1.0](docs/blueprint-v0.1.0.md) — vision, experience and technical direction.
 - [Architecture](docs/architecture.md) — module boundaries and backend rules.
+- [QVAC](docs/qvac.md) — local inference plane, fallbacks and model catalogue.
 - [Ring 3](docs/ring3.md) — agent card, envelope, pairing and handoff contracts.
 
 The four rings, in order:
@@ -169,9 +186,9 @@ The four rings, in order:
 | Ring | Focus | State |
 | --- | --- | --- |
 | 0 | Trust, contracts, identity, data, recovery | Baseline delivered |
-| 1 | Interaction, models, memory, Spaces, Folders, Library | Interaction shell + Memory + Spaces |
-| 2 | Planning, skills, MCP/UTCP, automation, extensions | Planned |
-| 3 | A2A, SDKs, cross-device continuity, ecosystem | Foundations delivered (card, envelope, token, registry, handoff) |
+| 1 | Interaction, models, memory, Spaces, Folders, Library | Interaction shell + intelligence runtime foundations |
+| 2 | Planning, skills, MCP/UTCP, automation, extensions | Runtime foundations (planner, skills, automations, probes) |
+| 3 | A2A, SDKs, cross-device continuity, ecosystem | Foundations + ecosystem runtime (directory, relay probe, conformance) |
 
 Build and validate each ring before later complexity is allowed to compromise
 the foundation.

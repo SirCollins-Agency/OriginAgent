@@ -35,6 +35,12 @@ future adapters over the same contracts, not forks of the product.
    handoff package. `EcosystemRepository` persists only device identity and
    linkage locally, separate from user content, so a relay can be added behind
    the same seam without changing the UI.
+7. **Runtime layers.** `Intelligence.kt` owns the Model Hub, the QVAC adapter
+   and memory ranking; `Autonomy.kt` owns planning, skills, automations and
+   subagents; `Workspace.kt` owns folders and library items; `Connect.kt` owns
+   MCP/UTCP registration and probing; `EcosystemExt.kt` owns the directory,
+   relay profile and conformance checks. The UI state holder composes these
+   repositories; none of them talks to another's storage.
 
 ## Appwrite usage (candidate backend)
 

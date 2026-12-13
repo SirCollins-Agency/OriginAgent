@@ -15,6 +15,8 @@ data class ChatMessage(
     val role: MessageRole,
     val text: String,
     val at: Long,
+    /** Which intelligence answered: "Origin local", "QVAC · <model>" and so on. */
+    val source: String? = null,
 )
 
 data class Memory(
