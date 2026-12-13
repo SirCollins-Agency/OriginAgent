@@ -1,0 +1,38 @@
+# Android / Gradle
+.gradle/
+build/
+captures/
+.externalNativeBuild/
+.cxx/
+local.properties
+*.apk
+*.aab
+*.jks
+*.keystore
+!debug.keystore
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.fleet/
+
+# Rust
+target/
+
+# macOS / Windows / editors
+.DS_Store
+Thumbs.db
+*~
+
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.key
+secrets.properties
+
+# Local agent workspace metadata
+.origin/

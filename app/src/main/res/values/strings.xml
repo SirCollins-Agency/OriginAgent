@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">Origin Agent</string>
+    <string name="app_tagline">One Agent. An Evolving Intelligence Ecosystem.</string>
+    <string name="backend_title">Appwrite backend</string>
+    <string name="configured_label">Configured</string>
+    <string name="endpoint_label">Endpoint</string>
+    <string name="project_label">Project ID</string>
+    <string name="project_name">My first project</string>
+    <string name="foundation_title">Ring 0 · Foundation</string>
+    <string name="foundation_body">Rust core contracts, trust boundaries, data architecture and the Android-first experience. Built to grow one ring at a time.</string>
+    <string name="local_first">Local-first</string>
+    <string name="android_baseline">Android 8.0+</string>
+    <string name="four_gb_baseline">4 GB RAM baseline</string>
+</resources>
