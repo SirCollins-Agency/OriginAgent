@@ -4,6 +4,16 @@ All notable changes to Origin Agent are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and versions use
 [Semantic Versioning](https://semver.org/).
 
+## [0.3.1] - 2026-12-13
+
+### Fixed
+
+- Sign-in and sign-up errors are now shown inside the auth dialog instead of
+  being hidden behind the settings sheet; the dialog stays open while busy and
+  closes only when membership is established.
+- System back on any non-Home destination returns to Home instead of leaving
+  the app.
+
 ## [0.3.0] - 2026-12-13
 
 ### Added

@@ -28,6 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -58,6 +59,10 @@ fun SettingsSheet(
     onDismiss: () -> Unit,
 ) {
     var showAuth by remember { mutableStateOf(false) }
+
+    LaunchedEffect(viewModel.identity.mode) {
+        if (viewModel.identity.mode == AccessMode.MEMBER) showAuth = false
+    }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -133,7 +138,10 @@ fun SettingsSheet(
                     } else {
                         GradientAction(
                             text = "Sign in or create account",
-                            onClick = { showAuth = true },
+                            onClick = {
+                                viewModel.clearNotice()
+                                showAuth = true
+                            },
                             enabled = !viewModel.busy,
                             modifier = Modifier.fillMaxWidth(),
                         )
@@ -195,15 +203,13 @@ fun SettingsSheet(
     if (showAuth) {
         AuthDialog(
             busy = viewModel.busy,
-            onDismiss = { showAuth = false },
-            onSignIn = { email, password ->
-                viewModel.signIn(email, password)
+            message = viewModel.notice,
+            onDismiss = {
+                viewModel.clearNotice()
                 showAuth = false
             },
-            onSignUp = { name, email, password ->
-                viewModel.signUp(name, email, password)
-                showAuth = false
-            },
+            onSignIn = { email, password -> viewModel.signIn(email, password) },
+            onSignUp = { name, email, password -> viewModel.signUp(name, email, password) },
         )
     }
 }
@@ -254,6 +260,7 @@ private fun InfoRow(label: String, value: String) {
 @Composable
 private fun AuthDialog(
     busy: Boolean,
+    message: String?,
     onDismiss: () -> Unit,
     onSignIn: (String, String) -> Unit,
     onSignUp: (String, String, String) -> Unit,
@@ -291,11 +298,23 @@ private fun AuthDialog(
                     label = "Password",
                     password = true,
                 )
-                TextButton(onClick = { createMode = !createMode }, enabled = !busy) {
+                TextButton(
+                    onClick = {
+                        createMode = !createMode
+                    },
+                    enabled = !busy,
+                ) {
                     Text(
                         text = if (createMode) "I already have an account" else "Create a new account instead",
                         color = ODL.Mint,
                         style = MaterialTheme.typography.labelMedium,
+                    )
+                }
+                if (message != null) {
+                    Text(
+                        text = message,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = ODL.Rose,
                     )
                 }
             }

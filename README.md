@@ -14,7 +14,7 @@ Appwrite-backed for cloud services behind an Origin-owned adapter.
 
 ## Status
 
-**v0.3.0 — Ring 0 baseline + Ring 1 shell, redesigned.** An early, local-first alpha.
+**v0.3.1 — Ring 0 baseline + Ring 1 shell, redesigned.** An early, local-first alpha.
 
 - **Origin Design Language surface.** Dark aurora canvas, glass surfaces,
   bundled Inter/Space Grotesk type, and custom Canvas sigil and navigation
@@ -43,14 +43,14 @@ implemented. See [docs/rings.md](docs/rings.md) for the honest breakdown.
 
 Latest Android build: **[Download page](https://sircollins-agency.github.io/OriginAgent-Downloads/)** ·
 **[GitHub Releases](https://github.com/SirCollins-Agency/OriginAgent-Downloads/releases/latest)** ·
-**[Appwrite mirror](https://fra.cloud.appwrite.io/v1/storage/buckets/downloads/files/origin-agent-v0.3.0/download?project=6b1d1bf60017dd0ef7d7)**
+**[Appwrite mirror](https://fra.cloud.appwrite.io/v1/storage/buckets/downloads/files/origin-agent-v0.3.1/download?project=6b1d1bf60017dd0ef7d7)**
 
-- Direct APK: [`origin-agent-v0.3.0.apk`](https://github.com/SirCollins-Agency/OriginAgent-Downloads/releases/download/v0.3.0/origin-agent-v0.3.0.apk)
-  (12.9 MB, SHA-256 `f3b1f720418d4420e3cd2f5d216ff1b42ee6569ae0698f63036bad4fa5af6366`)
+- Direct APK: [`origin-agent-v0.3.1.apk`](https://github.com/SirCollins-Agency/OriginAgent-Downloads/releases/download/v0.3.1/origin-agent-v0.3.1.apk)
+  (12.9 MB, SHA-256 `054b59be062be96b57ace0ebfe0145f355e360ba6557586e85dcdfe01ffdcdf1`)
 - Package: `io.originlabs.originagent`
 - Minimum: Android 8.0 (API 26)
 - All channels serve the same binary; verify with
-  [`SHA256SUMS.txt`](https://github.com/SirCollins-Agency/OriginAgent-Downloads/releases/download/v0.3.0/SHA256SUMS.txt).
+  [`SHA256SUMS.txt`](https://github.com/SirCollins-Agency/OriginAgent-Downloads/releases/download/v0.3.1/SHA256SUMS.txt).
 - Alpha builds are signed with the Android debug key so they install directly.
   Store distribution will use a protected release keystore.
 

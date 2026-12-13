@@ -1,5 +1,6 @@
 package io.originlabs.originagent.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -44,6 +45,10 @@ fun OriginApp(viewModel: OriginViewModel = viewModel()) {
     var selected by rememberSaveable { mutableIntStateOf(0) }
     var showSettings by rememberSaveable { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
+
+    BackHandler(enabled = selected != 0) {
+        selected = 0
+    }
 
     LaunchedEffect(viewModel.notice) {
         viewModel.notice?.let {
