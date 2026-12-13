@@ -10,6 +10,16 @@ own license; nothing in this repository changes those terms.
 | Kotlin | 2.5.0 | Apache-2.0 |
 | OkHttp (transitive) | 5.5.1 | Apache-2.0 |
 | JUnit 4 | 4.13.2 | EPL-1.0 |
+| Inter (bundled font) | static instance | SIL Open Font License 1.1 |
+| Space Grotesk (bundled font) | static instance | SIL Open Font License 1.1 |
+
+## Bundled fonts
+
+The Android app bundles **Inter** (Rasmus Andersson) and **Space Grotesk**
+(Florian Karsten) as static font instances under the SIL Open Font License 1.1.
+The license permits bundling and redistribution, including in proprietary
+applications. The fonts are used unmodified apart from instancing from their
+variable sources.
 
 ## Appwrite SDK licensing
 

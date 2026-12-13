@@ -9,8 +9,9 @@ class OriginEngineTest {
     fun helpDescribesLocalCapabilities() {
         val reply = OriginEngine.respond("help", emptyList(), emptyList())
         assertTrue(reply.contains("Local capabilities"))
-        assertTrue(reply.contains("Memory"))
+        assertTrue(reply.contains("remember"))
         assertTrue(reply.contains("Spaces"))
+        assertTrue(reply.contains("Library"))
     }
 
     @Test

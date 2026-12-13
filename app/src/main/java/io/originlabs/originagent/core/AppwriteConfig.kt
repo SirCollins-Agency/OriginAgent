@@ -10,5 +10,5 @@ object AppwriteConfig {
     const val ENDPOINT = "https://fra.cloud.appwrite.io/v1"
     const val PROJECT_ID = "6b1d1bf60017dd0ef7d7"
     const val PROJECT_NAME = "OriginAgent-Backend"
-    const val APP_VERSION = "0.2.0"
+    const val APP_VERSION = "0.3.0"
 }

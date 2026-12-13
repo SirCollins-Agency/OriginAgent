@@ -9,9 +9,11 @@ import kotlinx.coroutines.withContext
 /**
  * Membership identity through the Appwrite Android SDK.
  *
- * Guest Mode performs no network calls: the app is fully usable with local data
- * and identity [AccessMode.GUEST]. Signing in upgrades the same local store to a
- * membership identity; it never gates local content behind the cloud.
+ * Guest Mode requires no network: the app is fully usable with local data and
+ * identity [AccessMode.GUEST]. An existing session is checked opportunistically
+ * on startup; if that check fails, the app simply stays in Guest Mode. Signing
+ * in upgrades the same local store to a membership identity; it never gates
+ * local content behind the cloud.
  */
 class IdentityRepository(context: Context) {
 

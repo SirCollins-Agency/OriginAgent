@@ -15,20 +15,20 @@ planned, so the product is never described as more complete than it is.
 | Recovery | Baseline delivered | JSON export/import through the system file picker; membership sign-out keeps local data |
 | Extension boundaries | Contracts only | Rules documented in `architecture.md`; enforcement lands with Ring 2 tooling |
 | Instrumentation | Minimal | Build/test gates in CI; structured telemetry not yet added |
-| ODL foundations | Baseline | Compose theme, colour and type foundations |
+| ODL foundations | Delivered (alpha) | Original design system: bundled Inter/Space Grotesk, dark aurora + glass surfaces, custom Canvas glyphs, five-destination navigation, motion and empty states. Light and dark palettes both resolve through the same tokens and follow the system setting. |
 
 ## Ring 1 — Essential Intelligence
 
 | Area | State | Notes |
 | --- | --- | --- |
-| Core interaction | Shell delivered | Deterministic on-device responder; no generative model yet |
+| Core interaction | Shell delivered | Agent surface with thinking state; deterministic on-device responder, no generative model yet |
 | Local/cloud models, Model Hub | Not implemented | Requires `ModelHub` contract + model runtimes |
 | Memory | Delivered (local) | Create/delete, persisted locally; not yet synced |
 | Personalisation | Not implemented | Depends on model + memory ranking |
-| Spaces | Delivered (basic) | Create/delete, used to group context |
+| Spaces | Delivered (basic) | Create/delete, membership counts, used to group context |
 | Folders | Not implemented | Planned on top of Spaces |
 | Explorer | Not implemented | Planned |
-| Library | Not implemented | Planned |
+| Library | Delivered (local) | Searchable memory with Space filters and JSON export/import; not yet a document/asset library |
 | Tool execution | Not implemented | Ring 2 dependency |
 
 ## Ring 2 — Autonomous Intelligence

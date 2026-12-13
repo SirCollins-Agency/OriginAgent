@@ -15,6 +15,7 @@ import io.originlabs.originagent.core.MessageRole
 import io.originlabs.originagent.core.OriginEngine
 import io.originlabs.originagent.core.OriginStore
 import io.originlabs.originagent.core.Space
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
@@ -36,6 +37,8 @@ class OriginViewModel(application: Application) : AndroidViewModel(application) 
     var identity by mutableStateOf(Identity())
         private set
     var busy by mutableStateOf(false)
+        private set
+    var thinking by mutableStateOf(false)
         private set
     var notice by mutableStateOf<String?>(null)
         private set
@@ -75,17 +78,44 @@ class OriginViewModel(application: Application) : AndroidViewModel(application) 
 
     fun send(text: String) {
         val trimmed = text.trim()
-        if (trimmed.isEmpty()) return
+        if (trimmed.isEmpty() || thinking) return
         val now = System.currentTimeMillis()
-        val userMessage = ChatMessage(OriginStore.newId(), MessageRole.USER, trimmed, now)
-        val reply = ChatMessage(
-            id = OriginStore.newId(),
-            role = MessageRole.ORIGIN,
-            text = OriginEngine.respond(trimmed, memories, spaces),
-            at = now + 1,
-        )
-        messages = messages + userMessage + reply
+        messages = messages + ChatMessage(OriginStore.newId(), MessageRole.USER, trimmed, now)
+
+        val rememberText = rememberPayload(trimmed)
+        if (rememberText != null) {
+            memories = memories + Memory(
+                id = OriginStore.newId(),
+                text = rememberText,
+                at = now,
+            )
+            store.saveMemories(memories)
+        }
         store.saveMessages(messages)
+
+        thinking = true
+        viewModelScope.launch {
+            delay(700)
+            val replyText = if (rememberText != null) {
+                "Kept \u201C$rememberText\u201D. It is stored in Memory on this device, and you can find it in the Library."
+            } else {
+                OriginEngine.respond(trimmed, memories, spaces)
+            }
+            val reply = ChatMessage(
+                id = OriginStore.newId(),
+                role = MessageRole.ORIGIN,
+                text = replyText,
+                at = System.currentTimeMillis(),
+            )
+            messages = messages + reply
+            store.saveMessages(messages)
+            thinking = false
+        }
+    }
+
+    private fun rememberPayload(text: String): String? {
+        val match = Regex("^remember[:\\s]+(.+)$", RegexOption.IGNORE_CASE).find(text) ?: return null
+        return match.groupValues[1].trim().takeIf { it.isNotEmpty() }
     }
 
     fun addMemory(text: String, spaceId: String? = null) {
@@ -123,6 +153,11 @@ class OriginViewModel(application: Application) : AndroidViewModel(application) 
         store.saveSpaces(spaces)
         store.saveMemories(memories)
     }
+
+    fun memoriesIn(spaceId: String): Int = memories.count { it.spaceId == spaceId }
+
+    fun spaceName(spaceId: String?): String? =
+        spaceId?.let { id -> spaces.firstOrNull { it.id == id }?.name }
 
     fun signIn(email: String, password: String) {
         if (email.isBlank() || password.isBlank()) {

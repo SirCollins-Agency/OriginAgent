@@ -4,6 +4,40 @@ All notable changes to Origin Agent are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and versions use
 [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-12-13
+
+### Added
+
+- **Origin Design Language (ODL) surface.** A ground-up interface: dark aurora
+  canvas, glass surfaces, custom Canvas sigil and navigation glyphs, bundled
+  Inter and Space Grotesk type.
+- **Light and dark themes.** One token set resolves to a deep aurora palette or a
+  paper palette, following the system setting.
+- **Five destinations:** Home, Agent, Spaces, Discovery and Library, with
+  animated transitions and a floating glass nav bar.
+- **Home:** live greeting, daily brief, quick prompts, ring progress and recent
+  context.
+- **Agent:** streaming-style "thinking" state, compose bar, and explicit
+  `remember <text>` capture into the Library.
+- **Library:** searchable memory, per-Space filters, and export/import through
+  the system file picker.
+- **Discovery:** honest capability roadmap that separates what ships from what is
+  planned.
+- **Settings sheet:** identity, the local-first contract, build and endpoint
+  details, and sign-in/sign-up without leaving the flow.
+
+### Changed
+
+- Navigation replaced the four-tab shell (Chat/Memory/Spaces/Settings) with
+  Home · Agent · Spaces · Discovery · Library plus a settings sheet.
+- Version `0.3.0` (`versionCode` 3).
+- Launcher foreground and colour tokens aligned to the new palette.
+
+### Fixed
+
+- `remember <text>` now actually persists a memory and replies accurately instead
+  of only describing the command.
+
 ## [0.2.0] - 2026-12-13
 
 ### Added

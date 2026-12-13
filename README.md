@@ -14,16 +14,22 @@ Appwrite-backed for cloud services behind an Origin-owned adapter.
 
 ## Status
 
-**v0.2.0 — Ring 0 baseline + Ring 1 shell.** An early, local-first alpha.
+**v0.3.0 — Ring 0 baseline + Ring 1 shell, redesigned.** An early, local-first alpha.
 
-- **Guest Mode by default.** Chat, Memory and Spaces work with no account and no
-  network; data stays on the device.
+- **Origin Design Language surface.** Dark aurora canvas, glass surfaces,
+  bundled Inter/Space Grotesk type, and custom Canvas sigil and navigation
+  glyphs — an original interface, not a stock template.
+- **Five destinations.** Home, Agent, Spaces, Discovery and Library, with animated
+  transitions and a floating glass nav bar.
+- **Guest Mode by default.** Agent, Spaces and Library work with no account and
+  no network; data stays on the device.
 - **Membership identity.** Email/password sign-in and sign-up through the
-  Appwrite Android SDK (`IdentityRepository`), with sign-out.
+  Appwrite Android SDK (`IdentityRepository`), with sign-out, from the settings
+  sheet.
 - **Local interaction shell.** A deterministic on-device responder
   (`OriginEngine`) that honestly reports it is not a generative model yet.
-- **Memory and Spaces.** Create and delete durable local context, grouped by
-  Spaces.
+- **Memory, Spaces and Library.** Keep context with `remember <text>` or from a
+  Space; search, filter and delete it in the Library.
 - **Data portability.** Export and import a JSON backup through the system file
   picker.
 - **Rust `origin-core`.** Rings, access modes, processing locality and device
@@ -37,14 +43,14 @@ implemented. See [docs/rings.md](docs/rings.md) for the honest breakdown.
 
 Latest Android build: **[Download page](https://sircollins-agency.github.io/OriginAgent-Downloads/)** ·
 **[GitHub Releases](https://github.com/SirCollins-Agency/OriginAgent-Downloads/releases/latest)** ·
-**[Appwrite mirror](https://fra.cloud.appwrite.io/v1/storage/buckets/downloads/files/origin-agent-v0.2.0/download?project=6b1d1bf60017dd0ef7d7)**
+**[Appwrite mirror](https://fra.cloud.appwrite.io/v1/storage/buckets/downloads/files/origin-agent-v0.3.0/download?project=6b1d1bf60017dd0ef7d7)**
 
-- Direct APK: [`origin-agent-v0.2.0.apk`](https://github.com/SirCollins-Agency/OriginAgent-Downloads/releases/download/v0.2.0/origin-agent-v0.2.0.apk)
-  (12.7 MB, SHA-256 `859605ec110fb18edbc9cd4c20bb74de1ae5959ebdb592ae4ee778274f006c04`)
+- Direct APK: [`origin-agent-v0.3.0.apk`](https://github.com/SirCollins-Agency/OriginAgent-Downloads/releases/download/v0.3.0/origin-agent-v0.3.0.apk)
+  (12.9 MB, SHA-256 `f3b1f720418d4420e3cd2f5d216ff1b42ee6569ae0698f63036bad4fa5af6366`)
 - Package: `io.originlabs.originagent`
 - Minimum: Android 8.0 (API 26)
 - All channels serve the same binary; verify with
-  [`SHA256SUMS.txt`](https://github.com/SirCollins-Agency/OriginAgent-Downloads/releases/download/v0.2.0/SHA256SUMS.txt).
+  [`SHA256SUMS.txt`](https://github.com/SirCollins-Agency/OriginAgent-Downloads/releases/download/v0.3.0/SHA256SUMS.txt).
 - Alpha builds are signed with the Android debug key so they install directly.
   Store distribution will use a protected release keystore.
 
@@ -59,8 +65,10 @@ the source stays in this private repository.
 ├── app/                     Android application (Kotlin + Compose)
 │   └── src/main/java/io/originlabs/originagent/
 │       ├── core/            Store, identity, engine, Appwrite seam
-│       ├── ui/              Chat, Memory, Spaces, Settings
-│       ├── ui/theme/        Origin Design Language foundation
+│       ├── ui/              OriginApp shell
+│       │   ├── screens/     Home, Agent, Spaces, Discovery, Library
+│       │   ├── components/  ODL components (sigil, glass, nav)
+│       │   └── theme/       Origin Design Language tokens
 │       └── MainActivity.kt  Entry point
 ├── core/                    Rust workspace (Ring 0 contracts)
 │   └── origin-core/

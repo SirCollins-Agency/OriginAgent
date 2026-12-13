@@ -28,7 +28,7 @@ object OriginEngine {
             lower.startsWith("who are you") || lower.contains("what are you") ->
                 "I'm Origin Agent: a local-first personal agent. This build runs the Ring 0 foundation and the Ring 1 interaction shell; cloud models and automation come later."
             lower.startsWith("note ") || lower.startsWith("remember:") ->
-                "Use the Memory tab to keep that. This shell can also take `remember <text>` and I'll describe how it is stored."
+                "I can keep that. Say `remember <text>` and it is stored locally; find it in the Library."
             else -> {
                 val context = when {
                     memories.isEmpty() && spaces.isEmpty() -> "I don't have any saved memory or Spaces yet."
@@ -47,10 +47,10 @@ object OriginEngine {
     private fun help(): String = buildString {
         appendLine("Local capabilities in this build:")
         appendLine("• Chat with a deterministic on-device responder")
-        appendLine("• `remember <text>` — describes how Memory stores things")
+        appendLine("• `remember <text>` — stores a memory on this device")
         appendLine("• `my spaces` — list your Spaces")
         appendLine("• `ring` — show ring progress")
-        appendLine("• Memory and Spaces tabs — create, delete, persist locally")
+        appendLine("• Agent, Spaces and Library — keep, group and search local context")
         append("Cloud models, planning and automation arrive in later rings.")
     }
 
@@ -58,13 +58,12 @@ object OriginEngine {
         if (text.isBlank()) {
             "Give me something to remember, like `remember the launch date is Friday`."
         } else {
-            "I can hold that. Use the Memory tab (or keep typing here) — in this build Memory is the durable store; " +
-                "the chat shell does not silently scrape your messages."
+            "Say `remember <text>` and I will store it locally. You can find it in the Library."
         }
 
     private fun spaceList(spaces: List<Space>): String =
         if (spaces.isEmpty()) {
-            "You have no Spaces yet. Create one in the Spaces tab to group context by project or area."
+            "You have no Spaces yet. Create one on the Spaces screen to group context by project or area."
         } else {
             "Your Spaces: " + spaces.joinToString { it.name } + "."
         }
