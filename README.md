@@ -51,16 +51,14 @@ the honest breakdown.
 
 Latest public Android build: **[Download page](https://sircollins-agency.github.io/OriginAgent-Downloads/)** ·
 **[GitHub Releases](https://github.com/SirCollins-Agency/OriginAgent-Downloads/releases/latest)** ·
-**[Appwrite mirror](https://fra.cloud.appwrite.io/v1/storage/buckets/downloads/files/origin-agent-v0.3.1/download?project=6b1d1bf60017dd0ef7d7)**
+**[Appwrite mirror](https://fra.cloud.appwrite.io/v1/storage/buckets/downloads/files/origin-agent-v0.4.0/download?project=6b1d1bf60017dd0ef7d7)**
 
-- Direct APK: [`origin-agent-v0.3.1.apk`](https://github.com/SirCollins-Agency/OriginAgent-Downloads/releases/download/v0.3.1/origin-agent-v0.3.1.apk)
-  (12.9 MB, SHA-256 `054b59be062be96b57ace0ebfe0145f355e360ba6557586e85dcdfe01ffdcdf1`)
+- Direct APK: [`origin-agent-v0.4.0.apk`](https://github.com/SirCollins-Agency/OriginAgent-Downloads/releases/download/v0.4.0/origin-agent-v0.4.0.apk)
+  (13.6 MB, SHA-256 `baa9f875aa5eeed88f2c5e6810f7dac6495b45fb7786d2394284e4c9e2988eeb`)
 - Package: `io.originlabs.originagent`
 - Minimum: Android 8.0 (API 26)
-- The public download channel still serves v0.3.1; v0.4.0 is built from source
-  until its release workflow publishes the new APK.
 - All channels serve the same binary; verify with
-  [`SHA256SUMS.txt`](https://github.com/SirCollins-Agency/OriginAgent-Downloads/releases/download/v0.3.1/SHA256SUMS.txt).
+  [`SHA256SUMS.txt`](https://github.com/SirCollins-Agency/OriginAgent-Downloads/releases/download/v0.4.0/SHA256SUMS.txt).
 - Alpha builds are signed with the Android debug key so they install directly.
   Store distribution will use a protected release keystore.
 
