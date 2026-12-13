@@ -35,12 +35,22 @@ implemented. See [docs/rings.md](docs/rings.md) for the honest breakdown.
 
 ## Download
 
-Latest Android build: **[Releases → latest APK](https://github.com/SirCollins-Agency/OriginAgent/releases/latest)**
+Latest Android build: **[Download page](https://sircollins-agency.github.io/OriginAgent-Downloads/)** ·
+**[GitHub Releases](https://github.com/SirCollins-Agency/OriginAgent-Downloads/releases/latest)** ·
+**[Appwrite mirror](https://fra.cloud.appwrite.io/v1/storage/buckets/downloads/files/origin-agent-v0.2.0/download?project=6b1d1bf60017dd0ef7d7)**
 
+- Direct APK: [`origin-agent-v0.2.0.apk`](https://github.com/SirCollins-Agency/OriginAgent-Downloads/releases/download/v0.2.0/origin-agent-v0.2.0.apk)
+  (12.7 MB, SHA-256 `859605ec110fb18edbc9cd4c20bb74de1ae5959ebdb592ae4ee778274f006c04`)
 - Package: `io.originlabs.originagent`
 - Minimum: Android 8.0 (API 26)
+- All channels serve the same binary; verify with
+  [`SHA256SUMS.txt`](https://github.com/SirCollins-Agency/OriginAgent-Downloads/releases/download/v0.2.0/SHA256SUMS.txt).
 - Alpha builds are signed with the Android debug key so they install directly.
   Store distribution will use a protected release keystore.
+
+Public downloads live in
+[SirCollins-Agency/OriginAgent-Downloads](https://github.com/SirCollins-Agency/OriginAgent-Downloads);
+the source stays in this private repository.
 
 ## Repository layout
 
@@ -48,15 +58,16 @@ Latest Android build: **[Releases → latest APK](https://github.com/SirCollins-
 .
 ├── app/                     Android application (Kotlin + Compose)
 │   └── src/main/java/io/originlabs/originagent/
-│       ├── core/            Appwrite config + client (single instance)
+│       ├── core/            Store, identity, engine, Appwrite seam
+│       ├── ui/              Chat, Memory, Spaces, Settings
 │       ├── ui/theme/        Origin Design Language foundation
-│       └── MainActivity.kt  First Ring 0 surface
+│       └── MainActivity.kt  Entry point
 ├── core/                    Rust workspace (Ring 0 contracts)
 │   └── origin-core/
-├── docs/                    Blueprint, architecture, decisions
+├── docs/                    Blueprint, architecture, ring status
 ├── gradle/libs.versions.toml
 ├── appwrite.config.json     Appwrite CLI project link
-└── .github/workflows/ci.yml
+└── .github/workflows/       CI + tag-triggered releases
 ```
 
 ## Build

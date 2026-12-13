@@ -19,6 +19,10 @@ All notable changes to Origin Agent are recorded here. The format follows
 - **Automated releases:** tag-triggered workflow builds, tests and publishes the
   APK with `SHA256SUMS.txt`.
 - Unit tests for the interaction shell.
+- **Public download channel:** landing page
+  (`sircollins-agency.github.io/OriginAgent-Downloads`), GitHub Releases in the
+  public `OriginAgent-Downloads` repository, and an Appwrite Storage mirror. All
+  channels serve the same APK and checksum.
 
 ### Changed
 
