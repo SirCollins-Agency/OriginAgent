@@ -44,7 +44,11 @@ class IdentityRepository(context: Context) {
         }
 
     suspend fun signOut() = withContext(Dispatchers.IO) {
-        runCatching { account.deleteSession("current") }
+        try {
+            account.deleteSession("current")
+        } catch (_: Exception) {
+            // Already signed out or offline: local data is unaffected.
+        }
         Unit
     }
 }

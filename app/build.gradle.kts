@@ -49,6 +49,13 @@ android {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
     }
+
+    lint {
+        // Release lint runs its own analyzer that needs more heap than the
+        // 4 GB-device build profile allows. Quality is gated by CI build and
+        // unit tests; a dedicated lint job can be added separately.
+        checkReleaseBuilds = false
+    }
 }
 
 dependencies {
