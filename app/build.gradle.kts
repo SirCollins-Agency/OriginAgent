@@ -1,7 +1,31 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
 }
+
+// Release signing is read from a local, gitignored keystore.properties or from
+// environment variables supplied by CI. When neither is present the release
+// build falls back to the debug key so a fresh clone still produces an APK.
+val keystoreProperties = Properties().apply {
+    val file = rootProject.file("keystore.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+
+fun signingValue(property: String, environment: String): String? =
+    keystoreProperties.getProperty(property)?.takeIf { it.isNotBlank() }
+        ?: System.getenv(environment)?.takeIf { it.isNotBlank() }
+
+val releaseStorePath = signingValue("storeFile", "ORIGIN_KEYSTORE_PATH")
+val releaseStorePassword = signingValue("storePassword", "ORIGIN_KEYSTORE_PASSWORD")
+val releaseKeyAlias = signingValue("keyAlias", "ORIGIN_KEY_ALIAS")
+val releaseKeyPassword = signingValue("keyPassword", "ORIGIN_KEY_PASSWORD")
+val hasReleaseSigning = releaseStorePath != null &&
+    releaseStorePassword != null &&
+    releaseKeyAlias != null &&
+    releaseKeyPassword != null &&
+    file(releaseStorePath).exists()
 
 android {
     namespace = "io.originlabs.originagent"
@@ -15,19 +39,33 @@ android {
         applicationId = "io.originlabs.originagent"
         minSdk = 26
         targetSdk = 37
-        versionCode = 6
-        versionName = "0.5.0"
+        versionCode = 7
+        versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = file(releaseStorePath!!)
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
-            // Alpha distribution: sign with the local debug key so the APK is
-            // installable straight from the GitHub release. Replace with a
-            // protected release keystore before a store release.
-            signingConfig = signingConfigs.getByName("debug")
+            // A protected release keystore signs direct builds when configured.
+            // Without one, the debug key keeps the build installable.
+            signingConfig = if (hasReleaseSigning) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
@@ -70,6 +108,7 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.material.icons.core)
     implementation(libs.appwrite.android)
+    implementation(libs.pdfbox.android)
     implementation(libs.kotlinx.coroutines.android)
 
     testImplementation(libs.junit)

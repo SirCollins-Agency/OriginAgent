@@ -39,6 +39,7 @@ import io.originlabs.originagent.ui.screens.LibraryScreen
 import io.originlabs.originagent.ui.screens.NexusScreen
 import io.originlabs.originagent.ui.screens.SettingsSheet
 import io.originlabs.originagent.ui.screens.SpacesScreen
+import io.originlabs.originagent.ui.screens.SystemsScreen
 import io.originlabs.originagent.ui.theme.ODL
 
 private const val DEST_HOME = 0
@@ -47,6 +48,7 @@ private const val DEST_AGENT = 2
 private const val DEST_SPACES = 3
 private const val DEST_NEXUS = 4
 private const val DEST_LIBRARY = 5
+private const val DEST_SYSTEMS = 6
 
 /**
  * Root navigation.
@@ -59,6 +61,7 @@ private const val DEST_LIBRARY = 5
 fun OriginApp(viewModel: OriginViewModel = viewModel()) {
     var selected by rememberSaveable { mutableIntStateOf(DEST_HOME) }
     var showSettings by rememberSaveable { mutableStateOf(false) }
+    var systemsTab by rememberSaveable { mutableIntStateOf(0) }
     val snackbar = remember { SnackbarHostState() }
 
     BackHandler(enabled = selected != DEST_HOME) {
@@ -115,14 +118,23 @@ fun OriginApp(viewModel: OriginViewModel = viewModel()) {
                         onOpenSpaces = { selected = DEST_SPACES },
                         onOpenNexus = { selected = DEST_NEXUS },
                         onOpenLibrary = { selected = DEST_LIBRARY },
+                        onOpenSystems = { tab ->
+                            systemsTab = tab
+                            selected = DEST_SYSTEMS
+                        },
                         onSettings = { showSettings = true },
                     )
                     DEST_AGENT -> AgentScreen(
                         viewModel = viewModel,
                         onSettings = { showSettings = true },
+                        onOpenModels = {
+                            systemsTab = 0
+                            selected = DEST_SYSTEMS
+                        },
                     )
                     DEST_SPACES -> SpacesScreen(viewModel)
                     DEST_NEXUS -> NexusScreen(viewModel)
+                    DEST_SYSTEMS -> SystemsScreen(viewModel, initialTab = systemsTab)
                     else -> LibraryScreen(viewModel)
                 }
             }

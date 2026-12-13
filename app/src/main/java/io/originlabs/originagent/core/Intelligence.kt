@@ -285,7 +285,7 @@ class QvacClient(private val config: QvacConfig) {
             if (content.isBlank()) {
                 QvacReply(false, "", "QVAC returned an empty completion.")
             } else {
-                QvacReply(true, content.trim(), "QVAC · ${config.model}")
+                QvacReply(true, content.trim(), "Model · ${config.model}")
             }
         }.getOrElse { error ->
             QvacReply(false, "", error.message ?: "QVAC request failed.")
@@ -455,17 +455,29 @@ object IntelligenceRouter {
         modelId: String,
         qvac: QvacHealth?,
         qvacEnabled: Boolean,
+        endpoint: String = "http://127.0.0.1:8080",
     ): IntelligenceRoute {
-        val model = ModelCatalog.find(modelId)
+        val wantsEndpoint = qvacEnabled && modelId.isNotBlank() && modelId != "origin-local"
+        val local = ModelEndpoints.isLocal(endpoint)
+        val liveLabel = if (local) "Local model" else "Model endpoint"
         return when {
-            qvacEnabled && qvac?.reachable == true -> IntelligenceRoute(
-                label = "QVAC local",
-                detail = "Routed to ${qvac.detail} on your device.",
+            wantsEndpoint && qvac?.reachable == true -> IntelligenceRoute(
+                label = liveLabel,
+                detail = if (local) {
+                    "Routed to ${qvac.detail} on your device."
+                } else {
+                    "Routed to ${qvac.detail} on the endpoint you configured."
+                },
                 runtime = ModelRuntime.QVAC,
             )
-            model.runtime == ModelRuntime.QVAC && qvacEnabled -> IntelligenceRoute(
-                label = "QVAC requested",
-                detail = "Node not reachable; the deterministic floor is answering.",
+            wantsEndpoint && qvac != null && !qvac.reachable -> IntelligenceRoute(
+                label = "Endpoint requested",
+                detail = "Endpoint not reachable; the deterministic floor is answering.",
+                runtime = ModelRuntime.DETERMINISTIC,
+            )
+            wantsEndpoint -> IntelligenceRoute(
+                label = "Endpoint requested",
+                detail = "Not probed yet; the endpoint is tried before any fallback.",
                 runtime = ModelRuntime.DETERMINISTIC,
             )
             else -> IntelligenceRoute(

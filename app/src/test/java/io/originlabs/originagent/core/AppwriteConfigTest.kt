@@ -21,6 +21,6 @@ class AppwriteConfigTest {
 
     @Test
     fun appVersionTracksTheBuild() {
-        assertEquals("0.5.0", AppwriteConfig.APP_VERSION)
+        assertEquals("1.0.0", AppwriteConfig.APP_VERSION)
     }
 }

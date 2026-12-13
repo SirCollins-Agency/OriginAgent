@@ -56,6 +56,12 @@ data class LibraryItem(
     val folderId: String? = null,
     val source: String = "Origin",
     val pinned: Boolean = false,
+    /** DocumentFormat name for imported files; null for notes written in Origin. */
+    val format: String? = null,
+    /** Page count for PDFs; zero for other material. */
+    val pages: Int = 0,
+    /** True when only the leading portion of a long document was kept. */
+    val truncated: Boolean = false,
 ) {
     fun toJson(): JSONObject = JSONObject()
         .put("id", id)
@@ -67,6 +73,9 @@ data class LibraryItem(
         .put("folderId", folderId ?: JSONObject.NULL)
         .put("source", source)
         .put("pinned", pinned)
+        .put("format", format ?: JSONObject.NULL)
+        .put("pages", pages)
+        .put("truncated", truncated)
 
     companion object {
         fun new(
@@ -98,6 +107,9 @@ data class LibraryItem(
             folderId = json.optString("folderId").takeIf { it.isNotBlank() && it != "null" },
             source = json.optString("source", "Origin"),
             pinned = json.optBoolean("pinned", false),
+            format = json.optString("format").takeIf { it.isNotBlank() && it != "null" },
+            pages = json.optInt("pages", 0),
+            truncated = json.optBoolean("truncated", false),
         )
     }
 }

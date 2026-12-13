@@ -32,6 +32,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.originlabs.originagent.core.MessageRole
+import io.originlabs.originagent.core.SkillRegistry
 import io.originlabs.originagent.ui.OriginViewModel
 import io.originlabs.originagent.ui.components.GlassCard
 import io.originlabs.originagent.ui.components.IconTile
@@ -56,6 +57,7 @@ fun ExploreScreen(
     onOpenSpaces: () -> Unit,
     onOpenNexus: () -> Unit,
     onOpenLibrary: () -> Unit,
+    onOpenSystems: (Int) -> Unit,
     onSettings: () -> Unit,
 ) {
     LazyColumn(
@@ -147,6 +149,71 @@ fun ExploreScreen(
         }
 
         item {
+            Text(
+                text = "INTELLIGENCE SYSTEMS",
+                style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 2.sp),
+                color = ODL.TextMuted,
+            )
+        }
+
+        item {
+            ModuleCard(
+                icon = OriginIcons.Cpu,
+                tint = ODL.Mint,
+                title = "Model Hub",
+                subtitle = if (viewModel.modelConfig.enabled) {
+                    "Endpoint connected · ${viewModel.endpointModels.size} models"
+                } else {
+                    "Discover models · use local"
+                },
+                onClick = { onOpenSystems(0) },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                ModuleCard(
+                    icon = OriginIcons.GitBranch,
+                    tint = ODL.Sky,
+                    title = "Plans",
+                    subtitle = "${viewModel.plans.size} plans · sub-agents",
+                    onClick = { onOpenSystems(1) },
+                    modifier = Modifier.weight(1f),
+                )
+                ModuleCard(
+                    icon = OriginIcons.Zap,
+                    tint = ODL.Amber,
+                    title = "Skills",
+                    subtitle = "${SkillRegistry.all.size} tools",
+                    onClick = { onOpenSystems(2) },
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                ModuleCard(
+                    icon = OriginIcons.Terminal,
+                    tint = ODL.Violet,
+                    title = "MCP & UTCP",
+                    subtitle = "${viewModel.servers.size} endpoints",
+                    onClick = { onOpenSystems(3) },
+                    modifier = Modifier.weight(1f),
+                )
+                ModuleCard(
+                    icon = OriginIcons.Compass,
+                    tint = ODL.Mint,
+                    title = "Directory",
+                    subtitle = "${viewModel.directoryEntries.size} agents",
+                    onClick = { onOpenSystems(4) },
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+
+        item {
             GlassCard(contentPadding = 18.dp) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     OriginSigil(diameter = 34.dp, animated = false)
@@ -160,7 +227,8 @@ fun ExploreScreen(
                         )
                         Spacer(Modifier.height(2.dp))
                         Text(
-                            text = "${viewModel.memories.size} memories kept on this device · nothing leaves it",
+                            text = "${viewModel.memories.size} memories and " +
+                                "${viewModel.items.size} files kept on this device · nothing leaves it",
                             style = MaterialTheme.typography.labelSmall,
                             color = ODL.TextMuted,
                         )

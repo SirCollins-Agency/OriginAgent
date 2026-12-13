@@ -13,7 +13,7 @@ import org.json.JSONObject
 object SnapshotCodec {
 
     /** Current on-disk schema. Older documents are read leniently. */
-    const val SCHEMA = "origin-agent/0.5"
+    const val SCHEMA = "origin-agent/1.0"
 
     fun encode(snapshot: OriginSnapshot): JSONObject = JSONObject()
         .put("schema", SCHEMA)
@@ -24,6 +24,8 @@ object SnapshotCodec {
         .put("folders", WorkspaceCodec.foldersToJson(snapshot.folders))
         .put("items", WorkspaceCodec.itemsToJson(snapshot.items))
         .put("automations", JSONArray().apply { snapshot.automations.forEach { put(it.toJson()) } })
+        .put("plans", JSONArray().apply { snapshot.plans.forEach { put(it.toJson()) } })
+        .put("directory", JSONArray().apply { snapshot.directory.forEach { put(it.toJson()) } })
 
     fun pretty(snapshot: OriginSnapshot): String = encode(snapshot).toString(2)
 
@@ -34,13 +36,16 @@ object SnapshotCodec {
         folders = WorkspaceCodec.parseFolders(root.optJSONArray("folders")),
         items = WorkspaceCodec.parseItems(root.optJSONArray("items")),
         automations = parseAutomations(root.optJSONArray("automations")),
+        plans = parsePlans(root.optJSONArray("plans")),
+        directory = parseDirectory(root.optJSONArray("directory")),
     )
 
     fun parse(raw: String): OriginSnapshot {
         val root = JSONObject(raw)
         require(
             root.has("messages") || root.has("memories") || root.has("spaces") ||
-                root.has("folders") || root.has("items") || root.has("automations"),
+                root.has("folders") || root.has("items") || root.has("automations") ||
+                root.has("plans") || root.has("directory"),
         ) {
             "Not an Origin snapshot"
         }
@@ -51,6 +56,20 @@ object SnapshotCodec {
         if (array == null) return@buildList
         for (index in 0 until array.length()) {
             array.optJSONObject(index)?.let { add(Automation.fromJson(it)) }
+        }
+    }
+
+    private fun parsePlans(array: JSONArray?): List<Plan> = buildList {
+        if (array == null) return@buildList
+        for (index in 0 until array.length()) {
+            array.optJSONObject(index)?.let { add(Plan.fromJson(it)) }
+        }
+    }
+
+    private fun parseDirectory(array: JSONArray?): List<DirectoryEntry> = buildList {
+        if (array == null) return@buildList
+        for (index in 0 until array.length()) {
+            array.optJSONObject(index)?.let { add(DirectoryEntry.fromJson(it)) }
         }
     }
 
@@ -148,4 +167,6 @@ data class OriginSnapshot(
     val folders: List<Folder> = emptyList(),
     val items: List<LibraryItem> = emptyList(),
     val automations: List<Automation> = emptyList(),
+    val plans: List<Plan> = emptyList(),
+    val directory: List<DirectoryEntry> = emptyList(),
 )

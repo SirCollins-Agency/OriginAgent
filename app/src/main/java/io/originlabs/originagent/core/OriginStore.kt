@@ -44,7 +44,21 @@ class OriginStore(context: Context) {
         messages: List<ChatMessage>,
         memories: List<Memory>,
         spaces: List<Space>,
-    ): String = SnapshotCodec.pretty(OriginSnapshot(messages, memories, spaces))
+        folders: List<Folder> = emptyList(),
+        items: List<LibraryItem> = emptyList(),
+        plans: List<Plan> = emptyList(),
+        directory: List<DirectoryEntry> = emptyList(),
+    ): String = SnapshotCodec.pretty(
+        OriginSnapshot(
+            messages = messages,
+            memories = memories,
+            spaces = spaces,
+            folders = folders,
+            items = items,
+            plans = plans,
+            directory = directory,
+        ),
+    )
 
     fun importJson(raw: String): OriginSnapshot = SnapshotCodec.parse(raw)
 

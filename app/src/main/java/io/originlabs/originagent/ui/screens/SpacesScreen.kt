@@ -1,5 +1,8 @@
 package io.originlabs.originagent.ui.screens
 
+import android.content.Intent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -39,15 +42,18 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.originlabs.originagent.core.LibraryItem
 import io.originlabs.originagent.core.Memory
 import io.originlabs.originagent.core.Space
 import io.originlabs.originagent.ui.OriginViewModel
 import io.originlabs.originagent.ui.components.AuroraBrush
 import io.originlabs.originagent.ui.components.EmptyState
 import io.originlabs.originagent.ui.components.GlassCard
+import io.originlabs.originagent.ui.components.GhostAction
 import io.originlabs.originagent.ui.components.GradientAction
 import io.originlabs.originagent.ui.components.IconTile
 import io.originlabs.originagent.ui.components.OriginIconButton
@@ -57,7 +63,6 @@ import io.originlabs.originagent.ui.components.accentFor
 import io.originlabs.originagent.ui.components.spaceBrush
 import io.originlabs.originagent.ui.icons.OriginIcons
 import io.originlabs.originagent.ui.theme.ODL
-import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -66,6 +71,23 @@ fun SpacesScreen(viewModel: OriginViewModel) {
     var openSpace by remember { mutableStateOf<Space?>(null) }
     var createName by remember { mutableStateOf("") }
     var createPurpose by remember { mutableStateOf("") }
+    var importSpaceId by remember { mutableStateOf<String?>(null) }
+    val context = LocalContext.current
+
+    val fileLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        if (uri != null) {
+            runCatching {
+                context.contentResolver.takePersistableUriPermission(
+                    uri,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION,
+                )
+            }
+            viewModel.importDocument(uri, spaceId = importSpaceId)
+            importSpaceId = null
+        }
+    }
 
     Column(
         Modifier
@@ -133,7 +155,7 @@ fun SpacesScreen(viewModel: OriginViewModel) {
                 SpaceCard(
                     space = space,
                     index = index,
-                    memories = viewModel.memoriesIn(space.id),
+                    kept = viewModel.memoriesIn(space.id) + viewModel.documentsIn(space.id),
                     onClick = { openSpace = space },
                 )
             }
@@ -214,8 +236,15 @@ fun SpacesScreen(viewModel: OriginViewModel) {
             SpaceDetail(
                 space = live,
                 memories = viewModel.memories.filter { it.spaceId == live.id },
+                files = viewModel.items.filter { it.spaceId == live.id },
+                importing = viewModel.importing,
                 onAddMemory = { text -> viewModel.addMemory(text, live.id) },
                 onDeleteMemory = { id -> viewModel.deleteMemory(id) },
+                onAddFile = {
+                    importSpaceId = live.id
+                    fileLauncher.launch(arrayOf("*/*"))
+                },
+                onDeleteFile = { id -> viewModel.deleteItem(id) },
                 onDeleteSpace = {
                     viewModel.deleteSpace(live.id)
                     openSpace = null
@@ -226,7 +255,7 @@ fun SpacesScreen(viewModel: OriginViewModel) {
 }
 
 @Composable
-private fun SpaceCard(space: Space, index: Int, memories: Int, onClick: () -> Unit) {
+private fun SpaceCard(space: Space, index: Int, kept: Int, onClick: () -> Unit) {
     Pressable(
         onClick = onClick,
         modifier = Modifier
@@ -241,7 +270,7 @@ private fun SpaceCard(space: Space, index: Int, memories: Int, onClick: () -> Un
     ) {
         Box(Modifier.padding(22.dp)) {
             Text(
-                text = space.name.take(1).uppercase(Locale.getDefault()),
+                text = space.name.take(1).uppercase(),
                 style = MaterialTheme.typography.displayLarge.copy(fontSize = 92.sp),
                 color = ODL.Text.copy(alpha = 0.04f),
                 modifier = Modifier.align(Alignment.CenterEnd),
@@ -257,7 +286,7 @@ private fun SpaceCard(space: Space, index: Int, memories: Int, onClick: () -> Un
                     )
                     Spacer(Modifier.width(10.dp))
                     StatusPill(
-                        text = if (memories == 0) "Empty" else "$memories kept",
+                        text = if (kept == 0) "Empty" else "$kept kept",
                         color = accentFor(index),
                     )
                     Spacer(Modifier.weight(1f))
@@ -294,8 +323,12 @@ private fun SpaceCard(space: Space, index: Int, memories: Int, onClick: () -> Un
 private fun SpaceDetail(
     space: Space,
     memories: List<Memory>,
+    files: List<LibraryItem>,
+    importing: Boolean,
     onAddMemory: (String) -> Unit,
     onDeleteMemory: (String) -> Unit,
+    onAddFile: () -> Unit,
+    onDeleteFile: (String) -> Unit,
     onDeleteSpace: () -> Unit,
 ) {
     var text by remember { mutableStateOf("") }
@@ -363,12 +396,21 @@ private fun SpaceDetail(
             }
         }
 
+        Spacer(Modifier.height(12.dp))
+        GhostAction(
+            text = if (importing) "Reading file…" else "Add Markdown, text or PDF",
+            onClick = onAddFile,
+            enabled = !importing,
+            icon = OriginIcons.Paperclip,
+            modifier = Modifier.fillMaxWidth(),
+        )
+
         Spacer(Modifier.height(18.dp))
-        if (memories.isEmpty()) {
+        if (memories.isEmpty() && files.isEmpty()) {
             EmptyState(
                 icon = OriginIcons.Database,
                 title = "Nothing kept yet",
-                body = "Add the first memory to this Space.",
+                body = "Add the first memory or file to this Space.",
                 modifier = Modifier.padding(vertical = 18.dp),
             )
         } else {
@@ -409,9 +451,62 @@ private fun SpaceDetail(
                         }
                     }
                 }
-                if (memories.size > 6) {
+                files.take(6).forEach { file ->
+                    GlassCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(18.dp),
+                        contentPadding = 14.dp,
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            IconTile(
+                                icon = OriginIcons.BookOpen,
+                                tint = ODL.Sky,
+                                size = 28.dp,
+                                iconSize = 13.dp,
+                                radius = 9.dp,
+                            )
+                            Spacer(Modifier.width(10.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    text = file.title,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = ODL.Text,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                Text(
+                                    text = buildString {
+                                        append(file.format ?: "File")
+                                        if (file.pages > 0) append(" \u00B7 ${file.pages} pages")
+                                        append(" \u00B7 ${file.source}")
+                                    },
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = ODL.TextMuted,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                            Pressable(
+                                onClick = { onDeleteFile(file.id) },
+                                modifier = Modifier
+                                    .clip(CircleShape)
+                                    .padding(5.dp),
+                            ) {
+                                Icon(
+                                    imageVector = OriginIcons.X,
+                                    contentDescription = "Remove file",
+                                    tint = ODL.TextMuted,
+                                    modifier = Modifier.size(14.dp),
+                                )
+                            }
+                        }
+                    }
+                }
+                val more = (memories.size - 6).coerceAtLeast(0) +
+                    (files.size - 6).coerceAtLeast(0)
+                if (more > 0) {
                     Text(
-                        text = "+${memories.size - 6} more in Library",
+                        text = "+$more more in Library",
                         style = MaterialTheme.typography.labelSmall,
                         color = ODL.TextMuted,
                     )

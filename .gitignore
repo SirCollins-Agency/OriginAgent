@@ -33,6 +33,7 @@ Thumbs.db
 *.p12
 *.key
 secrets.properties
+keystore.properties
 
 # Local agent workspace metadata
 .origin/

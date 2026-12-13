@@ -4,6 +4,85 @@ All notable changes to Origin Agent are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and versions use
 [Semantic Versioning](https://semver.org/).
 
+## [1.0.0] - 2026-12-13
+
+The first stable release. Origin Agent is no longer an alpha: the local
+workspace is complete enough to use as a daily document and memory surface,
+with the Ring 1–3 foundations clearly separated from what is still ahead.
+
+### Added
+
+- **Document intake.** Markdown, plain-text and PDF files can be added from the
+  system picker into the Library or directly into a Space. Text is extracted on
+  the device with PDFBox-Android; nothing is uploaded and the original file is
+  not copied into the app.
+- **PDF handling that states its limits.** Selectable text is extracted up to
+  120,000 characters and 200 pages; the item records its page count and whether
+  the text was truncated. Password-protected, damaged and scanned PDFs get a
+  clear message instead of a silent failure.
+- **Library Files view.** A Memory · Files switch, search across titles, page
+  text and filenames, Space and folder filters, pinned files, a full-text detail
+  sheet, move-to-folder and delete.
+- **Files in Spaces.** Add a file straight to a Space; the Space card counts
+  memory and files together and the detail sheet lists both.
+- **Portable files.** The `origin-agent/1.0` snapshot and the Ring 3 handoff
+  package now carry folders, items, document format, page count and truncation
+  state. Backup and restore include files.
+- **Model Hub surface.** Open **Models** from Explore or the Agent header.
+  Endpoint presets cover QVAC, Ollama, LM Studio, llama.cpp and six hosted
+  OpenAI-compatible services. **Save & probe** calls the real `/v1/models` list,
+  served models become selectable, and the active route is labelled local or
+  remote. Prompts go to the chosen model; a visible fallback returns to Origin
+  local with the reason.
+- **Hugging Face discovery.** Search the public GGUF catalogue, see downloads,
+  likes, gating and the model card link, and target a model id. A result is a
+  lead, not an installed model, and the UI says so; no weights are bundled.
+- **Plans and sub-agents.** The Plans tab creates a visible plan from a goal,
+  optionally through a specialist sub-agent, persists steps and results, runs
+  safe steps with live status, pauses at the action step for confirmation, and
+  offers stop, reset and delete.
+- **Tools and skills.** The Skills tab lists every registered skill with its
+  permission, persists enable/disable state, and runs Recall, Brief, Capture,
+  Organise, QVAC check and conformance with visible output.
+- **MCP and UTCP management.** Add a named endpoint, choose MCP or UTCP, keep an
+  optional auth header on the device, probe what actually answers, toggle it and
+  remove it.
+- **Dynamic local directory.** Add agents with transport and skills, update by
+  re-adding, remove them, and resync the self entry from the agent card.
+- **Intelligence snapshot fields.** Plans and directory entries now travel in
+  the `origin-agent/1.0` snapshot and handoff; the self entry is rebuilt from
+  the receiving device instead of being imported.
+- **Android 8+ readiness.** `minSdk` is 26, the manifest enables a large heap
+  for the documented PDF limit, and a network security config allows the
+  cleartext HTTP that local inference runtimes serve, while remote prompts still
+  carry no stored memory.
+- **Tests** for format detection, Markdown titles, normalisation, truncation,
+  document metadata round-trips, endpoint normalisation, local-network
+  detection and Hugging Face parsing.
+
+### Changed
+
+- Version `1.0.0` (`versionCode` 7); `AppwriteConfig.APP_VERSION` and the agent
+  card report the same version.
+- Snapshot schema is now `origin-agent/1.0`; older backups still decode
+  leniently because the reader does not require a schema match.
+- README, ring status and Nexus copy describe a stable release rather than an
+  alpha, and a sequenced [roadmap](docs/roadmap.md) records the next milestones.
+- Direct-distribution release builds now use the protected Origin release
+  keystore when it is configured locally or restored from CI secrets, and fall
+  back to the debug key only when no keystore is present. The 0.5.0 APK was
+  debug-signed, so moving to 1.0.0 requires exporting the workspace and
+  installing fresh.
+
+### Security
+
+- Document text is read and stored locally; no file content, title or filename
+  is sent to Appwrite or any model endpoint.
+- Imported files are bounded to 40 MB before reading, and text is capped so a
+  large document cannot exhaust the 4 GB reference device.
+- Only readable formats are accepted; the picker's broad selection is validated
+  by MIME type and extension before any parsing happens.
+
 ## [0.5.0] - 2026-12-13
 
 ### Added

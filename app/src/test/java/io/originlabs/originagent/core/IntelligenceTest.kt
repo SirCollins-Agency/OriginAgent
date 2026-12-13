@@ -76,14 +76,37 @@ class IntelligenceTest {
         assertEquals(ModelRuntime.DETERMINISTIC, local.runtime)
         assertEquals("Origin local", local.label)
 
-        val live = IntelligenceRouter.route("qvac-llama-3.2-1b", QvacHealth(true, "3 models", 42L), true)
+        val live = IntelligenceRouter.route(
+            "llama3",
+            QvacHealth(true, "3 models", 42L),
+            true,
+            endpoint = "http://127.0.0.1:11434/v1",
+        )
         assertEquals(ModelRuntime.QVAC, live.runtime)
-        assertEquals("QVAC local", live.label)
+        assertEquals("Local model", live.label)
 
-        val down = IntelligenceRouter.route("qvac-llama-3.2-1b", QvacHealth(false, "offline"), true)
+        val remote = IntelligenceRouter.route(
+            "gpt-4o-mini",
+            QvacHealth(true, "3 models", 42L),
+            true,
+            endpoint = "https://api.openai.com/v1",
+        )
+        assertEquals(ModelRuntime.QVAC, remote.runtime)
+        assertEquals("Model endpoint", remote.label)
+
+        val down = IntelligenceRouter.route(
+            "llama3",
+            QvacHealth(false, "offline"),
+            true,
+            endpoint = "http://127.0.0.1:11434/v1",
+        )
         assertEquals(ModelRuntime.DETERMINISTIC, down.runtime)
-        assertEquals("QVAC requested", down.label)
+        assertEquals("Endpoint requested", down.label)
         assertTrue(down.detail.contains("deterministic"))
+
+        val unprobed = IntelligenceRouter.route("llama3", null, qvacEnabled = true)
+        assertEquals("Endpoint requested", unprobed.label)
+        assertTrue(unprobed.detail.contains("tried"))
     }
 
     @Test

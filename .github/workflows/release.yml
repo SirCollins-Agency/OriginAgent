@@ -30,7 +30,22 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      - name: Restore release keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ORIGIN_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/origin-release.jks"
+            echo "ORIGIN_KEYSTORE_PATH=$RUNNER_TEMP/origin-release.jks" >> "$GITHUB_ENV"
+          else
+            echo "::warning::No release keystore secret; the release APK will use the debug key."
+          fi
+
       - name: Assemble release APK
+        env:
+          ORIGIN_KEYSTORE_PASSWORD: ${{ secrets.ORIGIN_KEYSTORE_PASSWORD }}
+          ORIGIN_KEY_ALIAS: ${{ secrets.ORIGIN_KEY_ALIAS }}
+          ORIGIN_KEY_PASSWORD: ${{ secrets.ORIGIN_KEY_PASSWORD }}
         run: ./gradlew --no-daemon assembleRelease testDebugUnitTest
 
       - name: Name the artifact

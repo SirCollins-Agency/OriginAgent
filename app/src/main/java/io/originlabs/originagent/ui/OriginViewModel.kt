@@ -1,6 +1,7 @@
 package io.originlabs.originagent.ui
 
 import android.app.Application
+import android.net.Uri
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -10,23 +11,62 @@ import io.originlabs.originagent.core.A2AEnvelope
 import io.originlabs.originagent.core.AccessMode
 import io.originlabs.originagent.core.AgentCard
 import io.originlabs.originagent.core.AppwriteConfig
+import io.originlabs.originagent.core.Automation
+import io.originlabs.originagent.core.AutonomyRepository
+import io.originlabs.originagent.core.BriefComposer
 import io.originlabs.originagent.core.ChatMessage
+import io.originlabs.originagent.core.Conformance
+import io.originlabs.originagent.core.ConnectRepository
 import io.originlabs.originagent.core.ContinuityPackage
 import io.originlabs.originagent.core.DeviceIdentity
+import io.originlabs.originagent.core.DirectoryEntry
+import io.originlabs.originagent.core.DirectoryRepository
+import io.originlabs.originagent.core.DiscoveredModel
+import io.originlabs.originagent.core.DocumentImport
+import io.originlabs.originagent.core.DocumentReader
+import io.originlabs.originagent.core.DocumentText
 import io.originlabs.originagent.core.EcosystemRepository
+import io.originlabs.originagent.core.EndpointProbe
+import io.originlabs.originagent.core.Folder
+import io.originlabs.originagent.core.HuggingFaceClient
 import io.originlabs.originagent.core.Identity
 import io.originlabs.originagent.core.IdentityRepository
+import io.originlabs.originagent.core.IntelligenceRoute
+import io.originlabs.originagent.core.IntelligenceRouter
+import io.originlabs.originagent.core.LibraryItem
+import io.originlabs.originagent.core.LibraryKind
 import io.originlabs.originagent.core.LinkedDevice
+import io.originlabs.originagent.core.McpServer
 import io.originlabs.originagent.core.Memory
+import io.originlabs.originagent.core.MemoryRanker
 import io.originlabs.originagent.core.MessageRole
+import io.originlabs.originagent.core.ModelEndpoints
+import io.originlabs.originagent.core.ModelHubRepository
+import io.originlabs.originagent.core.ModelSource
 import io.originlabs.originagent.core.OriginEngine
+import io.originlabs.originagent.core.OriginSkill
 import io.originlabs.originagent.core.OriginSnapshot
 import io.originlabs.originagent.core.OriginStore
 import io.originlabs.originagent.core.PairingToken
 import io.originlabs.originagent.core.PairingTokens
+import io.originlabs.originagent.core.Plan
+import io.originlabs.originagent.core.PlanStatus
+import io.originlabs.originagent.core.PlanStep
+import io.originlabs.originagent.core.Planner
+import io.originlabs.originagent.core.QvacClient
+import io.originlabs.originagent.core.QvacConfig
+import io.originlabs.originagent.core.QvacHealth
+import io.originlabs.originagent.core.SkillPermission
+import io.originlabs.originagent.core.SkillRegistry
 import io.originlabs.originagent.core.Space
+import io.originlabs.originagent.core.StepKind
+import io.originlabs.originagent.core.StepStatus
+import io.originlabs.originagent.core.SubagentCatalog
+import io.originlabs.originagent.core.WorkspaceRepository
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * Single state holder for the Origin surface. It owns the local-first store,
@@ -38,6 +78,11 @@ class OriginViewModel(application: Application) : AndroidViewModel(application) 
     private val store = OriginStore(application)
     private val identityRepository = IdentityRepository(application)
     private val ecosystem = EcosystemRepository(application)
+    private val workspace = WorkspaceRepository(application)
+    private val modelHub = ModelHubRepository(application)
+    private val autonomy = AutonomyRepository(application)
+    private val connect = ConnectRepository(application)
+    private val directory = DirectoryRepository(application)
 
     var messages by mutableStateOf(store.loadMessages())
         private set
@@ -45,13 +90,65 @@ class OriginViewModel(application: Application) : AndroidViewModel(application) 
         private set
     var spaces by mutableStateOf(store.loadSpaces())
         private set
+    var folders by mutableStateOf(emptyList<Folder>())
+        private set
+    var items by mutableStateOf(emptyList<LibraryItem>())
+        private set
     var identity by mutableStateOf(Identity())
         private set
     var busy by mutableStateOf(false)
         private set
     var thinking by mutableStateOf(false)
         private set
+    var importing by mutableStateOf(false)
+        private set
     var notice by mutableStateOf<String?>(null)
+        private set
+
+    // -- Ring 1: real model discovery and routing ---------------------------
+
+    var modelConfig by mutableStateOf(modelHub.config())
+        private set
+    var activeModelId by mutableStateOf(modelHub.activeModelId())
+        private set
+    var modelHealth by mutableStateOf<QvacHealth?>(null)
+        private set
+    var modelRoute by mutableStateOf(
+        IntelligenceRouter.route(modelHub.activeModelId(), null, modelHub.config().enabled),
+    )
+        private set
+    var probingModels by mutableStateOf(false)
+        private set
+    var endpointModels by mutableStateOf(emptyList<DiscoveredModel>())
+        private set
+    var publicModels by mutableStateOf(emptyList<DiscoveredModel>())
+        private set
+    var searchingModels by mutableStateOf(false)
+        private set
+    var modelDiscoveryError by mutableStateOf<String?>(null)
+        private set
+    var modelDiscoveryQuery by mutableStateOf("llama")
+        private set
+
+    // -- Ring 2/3: visible autonomy, skills, endpoints and directory --------
+
+    var plans by mutableStateOf(autonomy.plans())
+        private set
+    var automations by mutableStateOf(autonomy.automations())
+        private set
+    var disabledSkills by mutableStateOf(autonomy.disabledSkills())
+        private set
+    var servers by mutableStateOf(connect.servers())
+        private set
+    var directoryEntries by mutableStateOf(directory.entries())
+        private set
+    var probingServerId by mutableStateOf<String?>(null)
+        private set
+    var runningSkillId by mutableStateOf<String?>(null)
+        private set
+    var skillResult by mutableStateOf<Pair<String, String>?>(null)
+        private set
+    var planRunningId by mutableStateOf<String?>(null)
         private set
 
     var device by mutableStateOf(ecosystem.device(AppwriteConfig.APP_VERSION))
@@ -65,7 +162,16 @@ class OriginViewModel(application: Application) : AndroidViewModel(application) 
 
     init {
         seedIfEmpty()
+        seedWorkspace()
         refreshIdentity()
+        directoryEntries = directory.syncSelf(agentCard())
+        if (modelConfig.enabled) refreshModels(announce = false)
+    }
+
+    private fun seedWorkspace() {
+        val (seededFolders, seededItems) = workspace.seedIfEmpty()
+        folders = seededFolders
+        items = sortItems(seededItems)
     }
 
     private fun seedIfEmpty() {
@@ -115,21 +221,85 @@ class OriginViewModel(application: Application) : AndroidViewModel(application) 
 
         thinking = true
         viewModelScope.launch {
-            delay(700)
-            val replyText = if (rememberText != null) {
-                "Kept \u201C$rememberText\u201D. It is stored in Memory on this device, and you can find it in the Library."
+            val (replyText, source) = if (rememberText != null) {
+                delay(350)
+                "Kept \u201C$rememberText\u201D. It is stored in Memory on this device, and you can find it in the Library." to
+                    "Origin local"
             } else {
-                OriginEngine.respond(trimmed, memories, spaces)
+                answerWithBestIntelligence(trimmed)
             }
             val reply = ChatMessage(
                 id = OriginStore.newId(),
                 role = MessageRole.ORIGIN,
                 text = replyText,
                 at = System.currentTimeMillis(),
+                source = source,
             )
             messages = messages + reply
             store.saveMessages(messages)
             thinking = false
+        }
+    }
+
+    /**
+     * Try the model endpoint the person configured; fall back to the
+     * deterministic floor with an honest reason. Local endpoints receive the
+     * ranked memory context; remote endpoints receive only the prompt.
+     */
+    private suspend fun answerWithBestIntelligence(prompt: String): Pair<String, String> {
+        val wantsEndpoint = modelConfig.enabled && activeModelId != "origin-local"
+        if (!wantsEndpoint) {
+            delay(500)
+            return OriginEngine.respond(prompt, memories, spaces) to "Origin local"
+        }
+
+        val local = ModelEndpoints.isLocal(modelConfig.endpoint)
+        val context = if (local) {
+            MemoryRanker.contextBlock(memories, spaces, prompt, limit = 5)
+        } else {
+            "No local memory was sent to this remote endpoint."
+        }
+        val system = buildString {
+            append("You are Origin Agent, a personal assistant. ")
+            append("Answer the person directly and concisely. ")
+            append("Use the local context only when it is relevant; never claim to have taken an action you did not take. ")
+            append("If the context is empty, say what you do not know instead of inventing it.\n\n")
+            append("Local context:\n")
+            append(context)
+        }
+
+        val started = System.currentTimeMillis()
+        val reply = QvacClient(modelConfig.copy(model = activeModelId)).complete(prompt, system)
+        val elapsed = System.currentTimeMillis() - started
+        return if (reply.ok) {
+            modelHealth = QvacHealth(
+                reachable = true,
+                detail = "Answered in ${elapsed}ms · ${modelConfig.endpoint}",
+                latencyMs = elapsed,
+                models = endpointModels.map { it.id },
+            )
+            modelRoute = IntelligenceRouter.route(
+                activeModelId,
+                modelHealth,
+                qvacEnabled = true,
+                endpoint = modelConfig.endpoint,
+            )
+            reply.content to reply.detail.ifBlank { "Model · $activeModelId" }
+        } else {
+            modelHealth = QvacHealth(
+                reachable = false,
+                detail = reply.detail.ifBlank { "The endpoint did not answer." },
+                latencyMs = elapsed,
+            )
+            modelRoute = IntelligenceRouter.route(
+                activeModelId,
+                modelHealth,
+                qvacEnabled = true,
+                endpoint = modelConfig.endpoint,
+            )
+            notice = "The model endpoint did not answer, so Origin local replied. " +
+                reply.detail.ifBlank { "Check the endpoint and model id." }
+            OriginEngine.respond(prompt, memories, spaces) to "Origin local · fallback"
         }
     }
 
@@ -160,6 +330,594 @@ class OriginViewModel(application: Application) : AndroidViewModel(application) 
         store.saveMemories(memories)
     }
 
+    // -- Ring 1: live model discovery and selection -------------------------
+
+    /**
+     * Probe `/v1/models` on the configured endpoint. When a person has just
+     * connected an endpoint, the first advertised model is selected so chat
+     * works immediately instead of leaving them on a dead selection.
+     */
+    fun refreshModels(announce: Boolean = false, autoSelect: Boolean = false) {
+        if (probingModels) return
+        probingModels = true
+        viewModelScope.launch {
+            val config = modelConfig
+            val health = QvacClient(config).health()
+            modelHealth = health
+            endpointModels = health.models.map { id ->
+                DiscoveredModel(
+                    id = id,
+                    source = ModelSource.ENDPOINT,
+                    author = config.endpoint.substringAfter("://").substringBefore('/'),
+                )
+            }
+            if (autoSelect && health.reachable && endpointModels.isNotEmpty() &&
+                activeModelId == "origin-local"
+            ) {
+                val first = endpointModels.first().id
+                val next = config.copy(enabled = true, model = first)
+                modelHub.saveConfig(next)
+                modelConfig = next
+                activeModelId = first
+                modelHub.saveActiveModel(first)
+            }
+            modelRoute = IntelligenceRouter.route(
+                activeModelId,
+                health,
+                qvacEnabled = modelConfig.enabled,
+                endpoint = modelConfig.endpoint,
+            )
+            if (announce) {
+                notice = if (health.reachable) {
+                    "${health.detail}. ${endpointModels.size} model" +
+                        "${if (endpointModels.size == 1) "" else "s"} ready."
+                } else {
+                    "No endpoint answered at ${modelConfig.endpoint}. ${health.detail}"
+                }
+            }
+            probingModels = false
+        }
+    }
+
+    fun saveModelEndpoint(rawEndpoint: String, apiKey: String) {
+        val endpoint = ModelEndpoints.normalize(rawEndpoint)
+        if (endpoint == null) {
+            notice = "Enter a valid model endpoint, for example http://127.0.0.1:8080/v1."
+            return
+        }
+        val next = modelConfig.copy(
+            enabled = true,
+            endpoint = endpoint,
+            apiKey = apiKey.trim(),
+        )
+        modelHub.saveConfig(next)
+        modelConfig = next
+        modelHealth = null
+        modelRoute = IntelligenceRouter.route(
+            activeModelId,
+            null,
+            qvacEnabled = true,
+            endpoint = endpoint,
+        )
+        notice = "Endpoint saved. Probing for models…"
+        refreshModels(announce = true, autoSelect = true)
+    }
+
+    fun selectEndpointModel(id: String) {
+        if (id.isBlank()) return
+        val next = modelConfig.copy(enabled = true, model = id)
+        modelHub.saveConfig(next)
+        modelConfig = next
+        activeModelId = id
+        modelHub.saveActiveModel(id)
+        modelRoute = IntelligenceRouter.route(
+            id,
+            modelHealth,
+            qvacEnabled = true,
+            endpoint = next.endpoint,
+        )
+        notice = "Using $id. Ask the Agent a question to test it."
+    }
+
+    fun useOriginLocal() {
+        activeModelId = "origin-local"
+        modelHub.saveActiveModel(activeModelId)
+        modelRoute = IntelligenceRouter.route(
+            activeModelId,
+            modelHealth,
+            qvacEnabled = modelConfig.enabled,
+            endpoint = modelConfig.endpoint,
+        )
+        notice = "Origin local is answering on-device."
+    }
+
+    fun disconnectModelEndpoint() {
+        val next = modelConfig.copy(enabled = false)
+        modelHub.saveConfig(next)
+        modelConfig = next
+        modelHealth = null
+        endpointModels = emptyList()
+        activeModelId = "origin-local"
+        modelHub.saveActiveModel(activeModelId)
+        modelRoute = IntelligenceRouter.route(activeModelId, null, qvacEnabled = false)
+        notice = "Model endpoint disconnected. Origin local still works offline."
+    }
+
+    fun updateModelDiscoveryQuery(query: String) {
+        modelDiscoveryQuery = query.take(64)
+    }
+
+    /** Search the public GGUF catalogue. Only the query leaves the device. */
+    fun discoverModels(query: String = modelDiscoveryQuery) {
+        if (searchingModels) return
+        modelDiscoveryQuery = query.take(64)
+        searchingModels = true
+        modelDiscoveryError = null
+        viewModelScope.launch {
+            HuggingFaceClient().search(query)
+                .onSuccess { models ->
+                    publicModels = models
+                    if (models.isEmpty()) {
+                        modelDiscoveryError = "No GGUF models matched “$query”. Try a broader term."
+                    }
+                }
+                .onFailure { error ->
+                    publicModels = emptyList()
+                    modelDiscoveryError = error.message ?: "Discovery could not reach Hugging Face."
+                }
+            searchingModels = false
+        }
+    }
+
+    // -- Ring 2: plans, subagents and skills --------------------------------
+
+    fun createPlan(goal: String, source: String = "Origin planner"): Plan? {
+        val clean = goal.trim()
+        if (clean.isEmpty()) {
+            notice = "Describe a goal first, then Origin can plan it."
+            return null
+        }
+        val plan = Planner.plan(clean, memories, spaces, folders).copy(source = source)
+        plans = (listOf(plan) + plans).take(24)
+        autonomy.savePlans(plans)
+        note("Plan ready: ${plan.steps.size} visible steps.")
+        return plan
+    }
+
+    fun planWithSubagent(subagentId: String, goal: String): Plan? {
+        val agent = SubagentCatalog.all.firstOrNull { it.id == subagentId }
+            ?: return createPlan(goal)
+        return createPlan(goal, source = "${agent.name} · ${agent.role}")
+    }
+
+    fun runPlan(planId: String) {
+        if (planRunningId != null) return
+        val existing = plans.firstOrNull { it.id == planId } ?: return
+        planRunningId = planId
+        viewModelScope.launch {
+            var plan = savePlan(existing.copy(status = PlanStatus.RUNNING))
+            for (step in plan.steps) {
+                if (planRunningId != planId) break
+                if (step.status == StepStatus.DONE || step.status == StepStatus.SKIPPED) continue
+                if (step.kind == StepKind.ACT) {
+                    plan = savePlan(
+                        plan.withStep(
+                            step.id,
+                            step.copy(
+                                status = StepStatus.PENDING,
+                                result = "Ready for you: ${step.detail}",
+                            ),
+                        ),
+                    )
+                    break
+                }
+                plan = savePlan(
+                    plan.withStep(step.id, step.copy(status = StepStatus.RUNNING, result = null)),
+                )
+                delay(280)
+                val result = executePlanStep(plan, step)
+                plan = savePlan(
+                    plan.withStep(step.id, step.copy(status = StepStatus.DONE, result = result)),
+                )
+            }
+            val safeSteps = plan.steps.filter { it.kind != StepKind.ACT }
+            val safeDone = safeSteps.all {
+                it.status == StepStatus.DONE || it.status == StepStatus.SKIPPED
+            }
+            plan = savePlan(
+                plan.copy(status = if (safeDone) PlanStatus.DONE else PlanStatus.RUNNING),
+            )
+            planRunningId = null
+            note(
+                if (plan.status == PlanStatus.DONE) {
+                    "Plan finished locally. Nothing external was changed."
+                } else {
+                    "Plan paused at the action step. Confirm it when you are ready."
+                },
+            )
+        }
+    }
+
+    fun markPlanStep(planId: String, stepId: String, done: Boolean) {
+        val plan = plans.firstOrNull { it.id == planId } ?: return
+        val next = plan.withStep(
+            stepId,
+            plan.steps.first { it.id == stepId }.copy(
+                status = if (done) StepStatus.DONE else StepStatus.PENDING,
+                result = if (done) {
+                    plan.steps.first { it.id == stepId }.result ?: "Marked done by you."
+                } else {
+                    null
+                },
+            ),
+        )
+        savePlan(
+            next.copy(
+                status = if (next.steps.all {
+                        it.status == StepStatus.DONE || it.status == StepStatus.SKIPPED
+                    }
+                ) {
+                    PlanStatus.DONE
+                } else {
+                    PlanStatus.RUNNING
+                },
+            ),
+        )
+    }
+
+    fun stopPlan(planId: String) {
+        if (planRunningId == planId) planRunningId = null
+        val plan = plans.firstOrNull { it.id == planId } ?: return
+        savePlan(
+            plan.copy(
+                status = PlanStatus.STOPPED,
+                steps = plan.steps.map {
+                    if (it.status == StepStatus.RUNNING) {
+                        it.copy(status = StepStatus.PENDING, result = "Stopped by you.")
+                    } else {
+                        it
+                    }
+                },
+            ),
+        )
+        note("Plan stopped. Completed steps are kept.")
+    }
+
+    fun resetPlan(planId: String) {
+        val plan = plans.firstOrNull { it.id == planId } ?: return
+        savePlan(
+            plan.copy(
+                status = PlanStatus.DRAFT,
+                steps = plan.steps.map {
+                    it.copy(status = StepStatus.PENDING, result = null)
+                },
+            ),
+        )
+        note("Plan reset to draft.")
+    }
+
+    fun deletePlan(planId: String) {
+        plans = plans.filterNot { it.id == planId }
+        autonomy.savePlans(plans)
+        note("Plan removed.")
+    }
+
+    private fun savePlan(plan: Plan): Plan {
+        plans = (plans.filterNot { it.id == plan.id } + plan).sortedByDescending { it.at }
+        autonomy.savePlans(plans)
+        return plan
+    }
+
+    private fun executePlanStep(plan: Plan, step: PlanStep): String = when (step.kind) {
+        StepKind.RECALL -> {
+            val ranked = MemoryRanker.rank(memories, plan.goal, limit = 4)
+            if (ranked.isEmpty()) {
+                "No local memory matched. The plan starts from a clean context."
+            } else {
+                buildString {
+                    append("${ranked.size} relevant local memories. ")
+                    append(ranked.joinToString(" · ") { it.memory.text.take(80) })
+                }
+            }
+        }
+        StepKind.REASON -> {
+            "Outcome: ${plan.goal}. Constraint: keep every step local and reversible. " +
+                "Next move: ${plan.steps.firstOrNull { it.status == StepStatus.PENDING }?.title ?: "verify the result"}."
+        }
+        StepKind.ORGANISE -> {
+            val names = (spaces.map { it.name } + listOf("Projects", "Reference"))
+                .distinct()
+                .take(3)
+                .filter { name -> folders.none { it.name.equals(name, ignoreCase = true) } }
+            if (names.isEmpty()) {
+                "The existing folders already cover this plan: " +
+                    folders.joinToString { it.name }.ifBlank { "no folders yet" } + "."
+            } else {
+                val created = names.mapIndexed { index, name ->
+                    Folder.new(name, index)
+                }
+                folders = folders + created
+                workspace.saveFolders(folders)
+                "Created folder${if (created.size == 1) "" else "s"}: " +
+                    created.joinToString { it.name } + ". Move items from the Library when ready."
+            }
+        }
+        StepKind.CAPTURE -> {
+            val title = "Plan · ${plan.goal.take(80)}"
+            val body = buildString {
+                appendLine("Goal: ${plan.goal}")
+                appendLine("Source: ${plan.source}")
+                appendLine()
+                plan.steps.forEach { item ->
+                    appendLine(
+                        "${if (item.status == StepStatus.DONE) "✓" else "•"} ${item.title}: " +
+                            (item.result ?: item.detail),
+                    )
+                }
+            }.trim()
+            val existing = items.firstOrNull { it.source == "plan://${plan.id}" }
+            val item = existing?.copy(title = title, body = body, at = System.currentTimeMillis())
+                ?: LibraryItem.new(
+                    title = title,
+                    body = body,
+                    kind = LibraryKind.PLAN,
+                    source = "plan://${plan.id}",
+                )
+            items = sortItems(items.filterNot { it.id == item.id } + item)
+            workspace.saveItems(items)
+            "Saved “$title” to the Library."
+        }
+        StepKind.ACT -> "Ready for you: ${step.detail}"
+        StepKind.VERIFY -> {
+            val done = plan.steps.count { it.status == StepStatus.DONE }
+            val pending = plan.steps.count { it.status != StepStatus.DONE && it.status != StepStatus.SKIPPED }
+            "Checked $done of ${plan.steps.size} steps; $pending still need attention. " +
+                "No claim is made about work that was not done."
+        }
+    }
+
+    fun setSkillEnabled(id: String, enabled: Boolean) {
+        disabledSkills = autonomy.setSkillEnabled(id, enabled)
+        val skill = SkillRegistry.find(id)?.name ?: id
+        note(if (enabled) "$skill enabled." else "$skill disabled.")
+    }
+
+    fun runSkill(id: String, input: String = "") {
+        val skill = SkillRegistry.find(id) ?: return
+        if (id in disabledSkills) {
+            note("${skill.name} is disabled. Enable it first.")
+            return
+        }
+        if (runningSkillId != null) return
+        runningSkillId = id
+        viewModelScope.launch {
+            delay(220)
+            val output = when (id) {
+                "recall" -> BriefComposer.digest(memories, input, spaces)
+                "brief" -> BriefComposer.brief(memories, spaces, items, automations)
+                "plan" -> createPlan(input)?.let {
+                    "Created “${it.goal}” with ${it.steps.size} steps. Open Planning to run it."
+                } ?: "Give the plan skill a goal."
+                "capture" -> {
+                    if (input.isBlank()) {
+                        "Nothing to capture. Type a note first."
+                    } else {
+                        val item = LibraryItem.new(
+                            title = input.lineSequence().first().take(80),
+                            body = input,
+                            kind = LibraryKind.NOTE,
+                            source = "skill://capture",
+                        )
+                        items = sortItems(items + item)
+                        workspace.saveItems(items)
+                        "Saved “${item.title}” to the Library."
+                    }
+                }
+                "organise" -> organiseLibrary()
+                "qvac-check" -> {
+                    val health = QvacClient(modelConfig).health()
+                    if (health.reachable) {
+                        "Endpoint reachable: ${health.detail}. " +
+                            "Models: ${health.models.joinToString().ifBlank { "none advertised" }}."
+                    } else {
+                        "Endpoint did not answer: ${health.detail}"
+                    }
+                }
+                "conformance" -> conformanceReport()
+                else -> "This skill has no local runner yet."
+            }
+            skillResult = skill.name to output
+            runningSkillId = null
+        }
+    }
+
+    fun clearSkillResult() {
+        skillResult = null
+    }
+
+    private fun organiseLibrary(): String {
+        val proposals = (spaces.map { it.name } + listOf("Projects", "Reference"))
+            .distinct()
+            .take(3)
+            .filter { name -> folders.none { it.name.equals(name, ignoreCase = true) } }
+        if (proposals.isEmpty()) {
+            return "Structure already covers ${folders.size} folder" +
+                "${if (folders.size == 1) "" else "s"}. " +
+                "${items.count { it.folderId == null }} item" +
+                "${if (items.count { it.folderId == null } == 1) "" else "s"} still unfiled."
+        }
+        val created = proposals.mapIndexed { index, name -> Folder.new(name, index) }
+        folders = folders + created
+        workspace.saveFolders(folders)
+        return "Created ${created.size} folder${if (created.size == 1) "" else "s"}: " +
+            created.joinToString { it.name } + ". Move items in the Library."
+    }
+
+    private fun conformanceReport(): String {
+        val envelope = A2AEnvelope.message(
+            text = "local conformance check",
+            from = device.id,
+            to = linkedDevices.firstOrNull()?.id ?: device.id,
+        )
+        val checks = Conformance.evaluate(agentCard(), envelope)
+        return buildString {
+            appendLine("Score ${Conformance.score(checks)}% · ${checks.size} checks")
+            checks.forEach { check ->
+                appendLine("${if (check.passed) "PASS" else "FAIL"} · ${check.title}: ${check.detail}")
+            }
+        }.trim()
+    }
+
+    // -- Ring 2: MCP / UTCP endpoints ---------------------------------------
+
+    fun addServer(name: String, rawEndpoint: String, protocol: String, authHeader: String) {
+        val endpoint = ModelEndpoints.normalize(rawEndpoint, defaultScheme = "https")
+        if (endpoint == null) {
+            notice = "Enter a reachable MCP or UTCP endpoint."
+            return
+        }
+        val server = McpServer.new(
+            name = name,
+            endpoint = endpoint,
+            protocol = protocol,
+            authHeader = authHeader,
+        )
+        servers = connect.upsert(server)
+        note("${server.protocol} endpoint saved. Probe it to verify what answers.")
+    }
+
+    fun removeServer(id: String) {
+        servers = connect.remove(id)
+        note("Endpoint removed.")
+    }
+
+    fun toggleServer(id: String) {
+        val server = servers.firstOrNull { it.id == id } ?: return
+        servers = connect.upsert(server.copy(enabled = !server.enabled))
+    }
+
+    fun probeServer(id: String) {
+        if (probingServerId != null) return
+        val server = servers.firstOrNull { it.id == id } ?: return
+        probingServerId = id
+        viewModelScope.launch {
+            val result = EndpointProbe.probe(server)
+            servers = connect.upsert(
+                server.copy(
+                    status = result.detail,
+                    lastChecked = System.currentTimeMillis(),
+                ),
+            )
+            probingServerId = null
+            note("${server.name}: ${result.detail}")
+        }
+    }
+
+    // -- Ring 3: local, structured directory --------------------------------
+
+    fun syncDirectory() {
+        directoryEntries = directory.syncSelf(agentCard())
+        note("Directory self entry refreshed from the agent card.")
+    }
+
+    fun addDirectoryEntry(name: String, url: String, transport: String, skills: String) {
+        if (name.isBlank()) {
+            notice = "Give the directory entry a name."
+            return
+        }
+        val entry = DirectoryEntry(
+            id = OriginStore.newId(),
+            name = name.trim().take(60),
+            url = url.trim().ifBlank { "local://${name.trim().lowercase().replace(' ', '-')}" },
+            transport = transport.trim().ifBlank { "JSONRPC" },
+            skills = skills.split(',', '\n')
+                .map { it.trim() }
+                .filter { it.isNotEmpty() }
+                .take(12),
+            addedAt = System.currentTimeMillis(),
+        )
+        directoryEntries = directory.add(entry)
+        note("Added ${entry.name} to the local directory.")
+    }
+
+    fun updateDirectoryEntry(id: String, name: String, url: String, transport: String, skills: String) {
+        val existing = directoryEntries.firstOrNull { it.id == id } ?: return
+        val updated = existing.copy(
+            name = name.trim().take(60).ifBlank { existing.name },
+            url = url.trim().ifBlank { existing.url },
+            transport = transport.trim().ifBlank { existing.transport },
+            skills = skills.split(',', '\n').map { it.trim() }.filter { it.isNotEmpty() }.take(12),
+        )
+        directoryEntries = directory.add(updated)
+        note("Updated ${updated.name}.")
+    }
+
+    fun removeDirectoryEntry(id: String) {
+        if (id == "self") {
+            note("The self entry is refreshed with Sync self, not removed.")
+            return
+        }
+        directoryEntries = directory.remove(id)
+        note("Removed from the local directory.")
+    }
+
+    // -- Ring 1: documents, folders and the Library --------------------------
+
+    /**
+     * Read a Markdown, text or PDF file on a background thread and keep it as a
+     * Library item. Nothing leaves the device; only extracted text is stored.
+     */
+    fun importDocument(uri: Uri, spaceId: String? = null, folderId: String? = null) {
+        if (importing) return
+        importing = true
+        viewModelScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                runCatching { DocumentReader(getApplication<Application>()).read(uri) }
+                    .getOrElse { DocumentImport.Failure("Origin could not read that file.") }
+            }
+            when (result) {
+                is DocumentImport.Success -> {
+                    val item = result.item.copy(spaceId = spaceId, folderId = folderId)
+                    items = sortItems(items + item)
+                    workspace.saveItems(items)
+                    notice = buildString {
+                        append("Added \u201C${item.title}\u201D")
+                        if (result.pages > 0) append(" \u00B7 ${result.pages} pages")
+                        if (result.truncated) {
+                            append(" \u00B7 first ${DocumentText.MAX_CHARS / 1000}k characters kept")
+                        }
+                    }
+                }
+                is DocumentImport.Failure -> notice = result.reason
+            }
+            importing = false
+        }
+    }
+
+    fun documentsIn(spaceId: String): Int = items.count { it.spaceId == spaceId }
+
+    fun folderName(folderId: String?): String? =
+        folderId?.let { id -> folders.firstOrNull { it.id == id }?.name }
+
+    fun togglePinned(id: String) {
+        items = sortItems(items.map { if (it.id == id) it.copy(pinned = !it.pinned) else it })
+        workspace.saveItems(items)
+    }
+
+    fun moveItem(id: String, folderId: String?) {
+        items = sortItems(items.map { if (it.id == id) it.copy(folderId = folderId) else it })
+        workspace.saveItems(items)
+    }
+
+    fun deleteItem(id: String) {
+        items = items.filterNot { it.id == id }
+        workspace.saveItems(items)
+        note("Removed from the Library.")
+    }
+
+    private fun sortItems(list: List<LibraryItem>): List<LibraryItem> =
+        list.sortedWith(compareByDescending<LibraryItem> { it.pinned }.thenByDescending { it.at })
+
     fun addSpace(name: String, purpose: String) {
         val trimmedName = name.trim()
         if (trimmedName.isEmpty()) return
@@ -175,8 +933,10 @@ class OriginViewModel(application: Application) : AndroidViewModel(application) 
     fun deleteSpace(id: String) {
         spaces = spaces.filterNot { it.id == id }
         memories = memories.map { if (it.spaceId == id) it.copy(spaceId = null) else it }
+        items = items.map { if (it.spaceId == id) it.copy(spaceId = null) else it }
         store.saveSpaces(spaces)
         store.saveMemories(memories)
+        workspace.saveItems(items)
     }
 
     fun memoriesIn(spaceId: String): Int = memories.count { it.spaceId == spaceId }
@@ -215,7 +975,15 @@ class OriginViewModel(application: Application) : AndroidViewModel(application) 
             device = device,
             card = agentCard(),
             token = token,
-            snapshot = OriginSnapshot(messages, memories, spaces),
+            snapshot = OriginSnapshot(
+                messages = messages,
+                memories = memories,
+                spaces = spaces,
+                folders = folders,
+                items = items,
+                plans = plans,
+                directory = directoryEntries,
+            ),
         ).toPrettyJson()
     }
 
@@ -251,7 +1019,7 @@ class OriginViewModel(application: Application) : AndroidViewModel(application) 
         linkedDevices = ecosystem.link(pkg.device)
         handoffCount = ecosystem.recordHandoff()
         notice = "Resumed from ${pkg.device.name}: ${pkg.snapshot.memories.size} memories, " +
-            "${pkg.snapshot.spaces.size} Spaces."
+            "${pkg.snapshot.spaces.size} Spaces, ${pkg.snapshot.items.size} files and notes."
         return true
     }
 
@@ -263,9 +1031,18 @@ class OriginViewModel(application: Application) : AndroidViewModel(application) 
         messages = snapshot.messages
         memories = snapshot.memories
         spaces = snapshot.spaces
+        folders = snapshot.folders
+        items = sortItems(snapshot.items)
+        plans = snapshot.plans.sortedByDescending { it.at }.take(24)
         store.saveMessages(messages)
         store.saveMemories(memories)
         store.saveSpaces(spaces)
+        workspace.saveFolders(folders)
+        workspace.saveItems(items)
+        autonomy.savePlans(plans)
+        // The self entry is always rebuilt from this device, never imported.
+        directory.save(snapshot.directory.filterNot { it.isSelf })
+        directoryEntries = directory.syncSelf(agentCard())
     }
 
     // -- Membership identity -------------------------------------------------
@@ -313,13 +1090,23 @@ class OriginViewModel(application: Application) : AndroidViewModel(application) 
 
     // -- Portability ---------------------------------------------------------
 
-    fun exportJson(): String = store.exportJson(messages, memories, spaces)
+    fun exportJson(): String = store.exportJson(
+        messages = messages,
+        memories = memories,
+        spaces = spaces,
+        folders = folders,
+        items = items,
+        plans = plans,
+        directory = directoryEntries,
+    )
 
     fun importJson(raw: String) {
         runCatching { store.importJson(raw) }
             .onSuccess { snapshot ->
                 applySnapshot(snapshot)
-                notice = "Imported ${messages.size} messages, ${memories.size} memories, ${spaces.size} Spaces."
+                notice = "Imported ${messages.size} messages, ${memories.size} memories, " +
+                    "${spaces.size} Spaces, ${items.size} files and notes, " +
+                    "${plans.size} plans and ${directoryEntries.count { !it.isSelf }} directory peers."
             }
             .onFailure { notice = "That file is not a valid Origin Agent backup." }
     }
@@ -335,3 +1122,6 @@ class OriginViewModel(application: Application) : AndroidViewModel(application) 
     val accessLabel: String
         get() = if (identity.mode == AccessMode.MEMBER) "Member" else "Guest"
 }
+
+private fun Plan.withStep(id: String, step: PlanStep): Plan =
+    copy(steps = steps.map { if (it.id == id) step else it })

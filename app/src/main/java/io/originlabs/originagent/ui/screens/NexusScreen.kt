@@ -198,9 +198,51 @@ private fun OverviewTab() {
         Capability(
             OriginIcons.Layers,
             "Spaces",
-            "Contextual environments that group memory by project or area of life.",
+            "Contextual environments that group memory and files by project or area of life.",
             "Local",
             ODL.Violet,
+        ),
+        Capability(
+            OriginIcons.BookOpen,
+            "Documents",
+            "Markdown, plain text and PDFs are read on this device, searchable and portable in a backup.",
+            "Local",
+            ODL.Sky,
+        ),
+        Capability(
+            OriginIcons.Cpu,
+            "Model Hub",
+            "Discover models on your own OpenAI-compatible endpoint, or search the public GGUF catalogue. Origin local always remains the floor.",
+            "Live",
+            ODL.Sky,
+        ),
+        Capability(
+            OriginIcons.WandSparkles,
+            "Planning & sub-agents",
+            "Visible multi-step plans with checkpoints, a stop control and specialist sub-agents.",
+            "Live",
+            ODL.Violet,
+        ),
+        Capability(
+            OriginIcons.Zap,
+            "Tools & skills",
+            "Reusable capabilities with declared permissions, run by hand or through a plan.",
+            "Live",
+            ODL.Amber,
+        ),
+        Capability(
+            OriginIcons.Globe,
+            "MCP / UTCP",
+            "Register an endpoint, probe exactly what answers, and keep secrets on this device.",
+            "Live",
+            ODL.Rose,
+        ),
+        Capability(
+            OriginIcons.Compass,
+            "Local directory",
+            "A structured, on-device list of agents with transport, skills and a self entry synced from the agent card.",
+            "Live",
+            ODL.Mint,
         ),
         Capability(
             OriginIcons.Compass,
@@ -227,39 +269,25 @@ private fun OverviewTab() {
 
     val ahead = listOf(
         Capability(
-            OriginIcons.Cpu,
-            "Model Hub",
-            "Local and cloud models behind one Origin-owned contract, chosen per task.",
-            "Ring 1",
-            ODL.Sky,
-        ),
-        Capability(
-            OriginIcons.WandSparkles,
-            "Planning & subagents",
-            "Multi-step work with visible steps, checkpoints and a stop control.",
-            "Ring 2",
-            ODL.Violet,
-        ),
-        Capability(
-            OriginIcons.Zap,
-            "Tools & skills",
-            "Reusable capabilities with explicit permissions and transparent execution.",
-            "Ring 2",
-            ODL.Amber,
+            OriginIcons.Radio,
+            "Hosted relay",
+            "An always-on relay is not shipped. Today you bring your own endpoint; nothing here pretends a hosted service exists.",
+            "Not shipped",
+            ODL.TextMuted,
         ),
         Capability(
             OriginIcons.Globe,
-            "MCP / UTCP",
-            "Open integration surfaces for tools and services, under your control.",
-            "Ring 2",
-            ODL.Rose,
+            "Hosted public directory",
+            "The directory is local and yours. A public discovery service would need hosting, moderation and a privacy model.",
+            "Not shipped",
+            ODL.TextMuted,
         ),
         Capability(
-            OriginIcons.Radio,
-            "Live relay & directory",
-            "Always-on pairing, a hosted agent directory and a distributable SDK package.",
-            "Ring 3",
-            ODL.Mint,
+            OriginIcons.Box,
+            "Play Store listing",
+            "Release APKs are signed with Origin's protected keystore. Publishing to Google Play still needs a Play Console listing and review.",
+            "Not shipped",
+            ODL.TextMuted,
         ),
     )
 
@@ -284,7 +312,7 @@ private fun OverviewTab() {
                 }
                 Spacer(Modifier.height(12.dp))
                 Text(
-                    text = "An agent card, a transfer token and a portable snapshot make continuity real today. Planning, tools and a live relay are tracked separately, so this surface never claims more than it ships.",
+                    text = "An agent card, a transfer token and a portable snapshot make continuity real today. Models, plans, skills and MCP run locally; only hosted infrastructure is marked as not shipped.",
                     style = MaterialTheme.typography.bodySmall,
                     color = ODL.TextMuted,
                 )
@@ -297,7 +325,7 @@ private fun OverviewTab() {
             CapabilityCard(capability)
         }
 
-        item { SectionHeading(eyebrow = "Roadmap", title = "The road ahead") }
+        item { SectionHeading(eyebrow = "Honest gaps", title = "Not shipped yet") }
 
         items(ahead, key = { it.title }) { capability ->
             CapabilityCard(capability, muted = true)

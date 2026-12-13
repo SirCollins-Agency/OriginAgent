@@ -3,14 +3,16 @@
 Ring 3 is the interoperability ring: an agent that can describe itself, exchange
 messages with other agents, carry its context between devices and join an
 ecosystem. This repository implements the **transport-neutral foundations** of
-that ring. A relay, a hosted agent directory and distributable SDK packages are
-deliberately not faked; they are the next milestone on top of the same
-contracts.
+that ring plus a structured **local agent directory**. A hosted relay, a hosted
+public directory and distributable SDK packages are deliberately not faked; they
+are the next milestone on top of the same contracts.
 
 Everything below lives in
 `app/src/main/java/io/originlabs/originagent/core/Ring3.kt` and
 `EcosystemRepository.kt`, and is exercised by
-`app/src/test/java/io/originlabs/originagent/core/Ring3Test.kt`.
+`app/src/test/java/io/originlabs/originagent/core/Ring3Test.kt`. The directory
+adds `DirectoryEntry`/`DirectoryRepository` in `EcosystemExt.kt` and the
+**Directory** tab in `SystemsScreen.kt`.
 
 ## What ships
 
@@ -36,7 +38,7 @@ not exist.
   "name": "Origin Agent",
   "description": "A local-first personal agent with 3 memories and 2 Spaces on Pixel.",
   "url": "local://origin-agent/a2a",
-  "version": "0.5.0",
+  "version": "1.0.0",
   "protocolVersion": "0.3.0",
   "preferredTransport": "JSONRPC",
   "defaultInputModes": ["text/plain"],
@@ -109,7 +111,7 @@ Schema id: `origin-agent/handoff/1`.
     "id": "device-uuid",
     "name": "Studio phone",
     "platform": "Android",
-    "appVersion": "0.5.0",
+    "appVersion": "1.0.0",
     "ring": 3
   },
   "agentCard": { "…": "see above" },
@@ -145,14 +147,26 @@ it survives a workspace restore. It records the stable device id, a display
 name, the pairing token, up to 12 linked devices and the handoff count. Nothing
 in this layer touches the network.
 
+## Local agent directory
+
+The **Directory** tab in Systems is a structured, editable list stored on the
+device: name, URL or local address, transport (`JSONRPC`, `HTTP+JSON`, `UTCP`,
+`LOCAL`) and skills. Entries can be added, edited, removed and exported in the
+snapshot. One entry is marked as self and is always rebuilt from the live agent
+card, so a restored snapshot never imports another device's identity.
+
+This is a local registry, not a discovery service. It ships and works offline;
+a shared, hosted directory does not.
+
 ## Honest boundary
 
 Not in this build:
 
 - a hosted relay or live pairing;
-- an agent directory;
+- a hosted public directory (the shipped directory is local to the device);
 - distributable SDK packages;
 - certified A2A interoperability with third-party agents.
 
 Those are the next Ring 3 milestone. The point of this milestone is that the
-contracts are real, tested and usable today, and that the UI says so plainly.
+contracts and the local directory are real, tested and usable today, and that
+the UI says so plainly.

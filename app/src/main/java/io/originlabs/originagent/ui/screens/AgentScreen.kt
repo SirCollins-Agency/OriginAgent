@@ -74,6 +74,7 @@ import java.time.format.DateTimeFormatter
 fun AgentScreen(
     viewModel: OriginViewModel,
     onSettings: () -> Unit,
+    onOpenModels: () -> Unit,
 ) {
     var input by remember { mutableStateOf("") }
     val listState = rememberLazyListState()
@@ -91,7 +92,7 @@ fun AgentScreen(
             .statusBarsPadding()
             .imePadding(),
     ) {
-        AgentHeader(viewModel, onSettings)
+        AgentHeader(viewModel, onSettings, onOpenModels)
 
         LazyColumn(
             state = listState,
@@ -158,7 +159,11 @@ fun AgentScreen(
 }
 
 @Composable
-private fun AgentHeader(viewModel: OriginViewModel, onSettings: () -> Unit) {
+private fun AgentHeader(
+    viewModel: OriginViewModel,
+    onSettings: () -> Unit,
+    onOpenModels: () -> Unit,
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -188,7 +193,17 @@ private fun AgentHeader(viewModel: OriginViewModel, onSettings: () -> Unit) {
                 )
             }
         }
-        StatusPill("Local", color = ODL.Mint)
+        Pressable(
+            onClick = onOpenModels,
+            modifier = Modifier
+                .clip(CircleShape)
+                .padding(3.dp),
+        ) {
+            StatusPill(
+                text = if (viewModel.modelRoute.runtime.name == "QVAC") "Model" else "Local",
+                color = if (viewModel.modelRoute.runtime.name == "QVAC") ODL.Sky else ODL.Mint,
+            )
+        }
         Spacer(Modifier.width(8.dp))
         OriginIconButton(
             icon = OriginIcons.Settings2,

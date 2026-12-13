@@ -317,6 +317,17 @@ class AutonomyRepository(context: Context) {
         prefs.edit().putString(KEY_PLANS, array.toString()).apply()
     }
 
+    fun disabledSkills(): Set<String> =
+        prefs.getStringSet(KEY_DISABLED_SKILLS, emptySet()).orEmpty()
+
+    fun setSkillEnabled(id: String, enabled: Boolean): Set<String> {
+        val next = disabledSkills().toMutableSet().apply {
+            if (enabled) remove(id) else add(id)
+        }
+        prefs.edit().putStringSet(KEY_DISABLED_SKILLS, next).apply()
+        return next
+    }
+
     private fun seed(): List<Automation> {
         val seeded = listOf(
             Automation.new(
@@ -337,6 +348,7 @@ class AutonomyRepository(context: Context) {
     companion object {
         private const val KEY_AUTOMATIONS = "automations"
         private const val KEY_PLANS = "plans"
+        private const val KEY_DISABLED_SKILLS = "disabled_skills"
     }
 }
 

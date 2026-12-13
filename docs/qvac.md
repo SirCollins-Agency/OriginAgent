@@ -54,5 +54,27 @@ queue: nothing claims to be installed until a runtime reports it.
 - No model is bundled with this build.
 - No automatic download or background fetch.
 - No silent cloud fallback.
-- The Model Hub picker UI is not part of v0.5.0; the adapter and repository are
-  the foundation for it.
+- The Model Hub lists and searches models, but it does not install weights or
+  run inference itself: your endpoint must serve the selected model id. When it
+  does not answer, Origin local replies and the interface says why.
+
+## The Model Hub surface
+
+Open **Models** from Explore or the Agent header.
+
+1. Choose an endpoint preset or type one. Presets cover QVAC, Ollama, LM Studio,
+   llama.cpp, OpenRouter, Groq, Together, Mistral, DeepSeek and OpenAI.
+2. **Save & probe** stores the endpoint and optional key on the device, then
+   calls `/v1/models`. Served model ids appear under **Served by your endpoint**;
+   the first one is selected automatically when Origin local was active.
+3. Pick **Use** on a served model. The Agent header badge changes to **Model**
+   and the Models card shows the active route and its privacy label.
+4. Optionally search the public Hugging Face GGUF catalogue. Results carry
+   downloads, likes, gating and a link; **Target** sets the model id you intend
+   to load into your endpoint.
+5. **Disconnect** returns to Origin local without deleting memory or documents.
+
+Endpoint privacy is a label, not a security boundary: local endpoints receive
+ranked memory context, remote endpoints receive only the person's prompt.
+Cleartext HTTP is allowed so local runtimes can answer; use HTTPS for a remote
+service that supports it.

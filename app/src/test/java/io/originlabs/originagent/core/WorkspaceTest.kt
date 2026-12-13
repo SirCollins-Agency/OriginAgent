@@ -46,17 +46,31 @@ class WorkspaceTest {
             folders = listOf(Folder("f1", "Projects", 1L, 0)),
             items = listOf(LibraryItem("i1", "Brief", "Body", LibraryKind.BRIEF, 1L)),
             automations = listOf(Automation.new("Morning brief", "Summarise.", Cadence.DAILY)),
+            plans = listOf(Planner.plan("Ship the beta", emptyList(), emptyList())),
+            directory = listOf(
+                DirectoryEntry(
+                    id = "peer-1",
+                    name = "Research peer",
+                    url = "https://peer.example/a2a",
+                    transport = "A2A HTTP",
+                    skills = listOf("recall", "brief"),
+                    addedAt = 2L,
+                ),
+            ),
         )
 
         val decoded = SnapshotCodec.decode(SnapshotCodec.encode(original))
 
-        assertEquals("origin-agent/0.5", SnapshotCodec.SCHEMA)
+        assertEquals("origin-agent/1.0", SnapshotCodec.SCHEMA)
         assertEquals("Origin local", decoded.messages.single().source)
         assertEquals("the launch is Friday", decoded.memories.single().text)
         assertEquals("Work", decoded.spaces.single().name)
         assertEquals("Projects", decoded.folders.single().name)
         assertEquals("Brief", decoded.items.single().title)
         assertEquals("Morning brief", decoded.automations.single().name)
+        assertEquals("Ship the beta", decoded.plans.single().goal)
+        assertEquals("Research peer", decoded.directory.single().name)
+        assertEquals(listOf("recall", "brief"), decoded.directory.single().skills)
     }
 
     @Test
@@ -68,6 +82,8 @@ class WorkspaceTest {
         assertTrue(decoded.folders.isEmpty())
         assertTrue(decoded.items.isEmpty())
         assertTrue(decoded.automations.isEmpty())
+        assertTrue(decoded.plans.isEmpty())
+        assertTrue(decoded.directory.isEmpty())
     }
 
     @Test

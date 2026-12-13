@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Origin talks to OpenAI-compatible runtimes a person runs themselves. Those
+  runtimes commonly serve plain HTTP on localhost or a LAN address (Ollama,
+  LM Studio, llama.cpp, QVAC). Android blocks cleartext traffic by default from
+  API 28, so allow it explicitly here.
+
+  The app never sends memory or documents to a remote endpoint: remote prompts
+  carry only the person's message. Endpoint privacy is labelled in the Model Hub
+  so a cleartext allowance does not become a hidden data path.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>
