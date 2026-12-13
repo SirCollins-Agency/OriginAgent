@@ -16,7 +16,7 @@ All notable changes to Origin Agent are recorded here. The format follows
   - short-lived, grouped **pairing tokens** with a non-reversible fingerprint;
   - a local **device registry** that remembers linked devices and handoff
     counts;
-  - a verified **cross-device handoff package** that carries device identity,
+  - a schema- and token-checked **cross-device handoff package** that carries device identity,
     the agent card, the transfer token and a portable snapshot.
 - **Nexus destination.** Replaces Discovery with three tabs: Overview
   (delivered vs. ahead), Continuity (device, token, handoff, registry) and

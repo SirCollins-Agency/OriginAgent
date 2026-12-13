@@ -34,9 +34,9 @@ local-first alpha.
   Space; search, filter and delete it in the Library.
 - **Ring 3 foundations (real, not staged).** An A2A-shaped agent card, a
   JSON-RPC 2.0 `message/send` envelope, a short-lived pairing token, a local
-  device registry, and a verified cross-device handoff package. There is no
-  relay or hosted directory yet; the card declares a local endpoint rather than
-  pretending to be reachable.
+  device registry, and a schema- and token-checked cross-device handoff package.
+  There is no relay or hosted directory yet; the card declares a local endpoint
+  rather than pretending to be reachable.
 - **Data portability.** Export and import a JSON backup through the system file
   picker; the same versioned snapshot powers Ring 3 handoff.
 - **Rust `origin-core`.** Rings, access modes, processing locality and device

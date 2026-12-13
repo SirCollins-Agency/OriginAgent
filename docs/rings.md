@@ -45,7 +45,7 @@ development is a build-time tool, not an in-app capability.
 | A2A agent card | Foundations delivered | `origin-agent/a2a-card/1`: identity, skills, modes, capabilities, provider. Declares a local endpoint; no hosted URL is faked. |
 | JSON-RPC envelope | Foundations delivered | `message/send` with a typed text part and routing metadata; serialises and decodes in tests. |
 | Pairing | Foundations delivered | Six-digit, grouped, 10-minute token with a SHA-256 fingerprint; a possession factor for a transfer, not a password. |
-| Cross-device continuity | Foundations delivered | A signed-by-schema handoff package carries device identity, card and snapshot; the receiver verifies schema and token, then applies the snapshot and registers the sender. |
+| Cross-device continuity | Foundations delivered | A self-describing handoff package carries device identity, card and snapshot; the receiver checks the schema and token, then applies the snapshot and registers the sender. |
 | Device registry | Foundations delivered | Local list of linked devices with transport, first link and last seen; capped at 12. |
 | Relay / live pairing | Not implemented | Needs a hosted service; the card is transport-neutral so a relay can serve it later. |
 | Agent directory | Not implemented | Depends on relay + publishing policy. |

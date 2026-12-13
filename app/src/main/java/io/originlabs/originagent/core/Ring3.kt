@@ -263,7 +263,7 @@ object PairingTokens {
 
     fun normalize(raw: String): String = raw.filter(Char::isDigit).take(DIGITS)
 
-    fun isWellFormed(raw: String): Boolean = normalize(raw).length == DIGITS
+    fun isWellFormed(raw: String): Boolean = raw.count(Char::isDigit) == DIGITS
 
     fun matches(a: String, b: String): Boolean =
         isWellFormed(a) && isWellFormed(b) && normalize(a) == normalize(b)

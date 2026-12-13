@@ -68,6 +68,8 @@ class Ring3Test {
         assertEquals(60, token.secondsLeft(now = 10_000L))
         assertTrue(PairingTokens.matches(token.code, PairingTokens.normalize(token.code)))
         assertFalse(PairingTokens.matches(token.code, "000000"))
+        assertFalse(PairingTokens.isWellFormed("1234567"))
+        assertFalse(PairingTokens.isWellFormed("12345"))
         assertEquals(6, token.fingerprint.length)
     }
 

@@ -23,6 +23,7 @@ import io.originlabs.originagent.core.OriginEngine
 import io.originlabs.originagent.core.OriginSnapshot
 import io.originlabs.originagent.core.OriginStore
 import io.originlabs.originagent.core.PairingToken
+import io.originlabs.originagent.core.PairingTokens
 import io.originlabs.originagent.core.Space
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -234,7 +235,11 @@ class OriginViewModel(application: Application) : AndroidViewModel(application) 
             notice = "That file is not an Origin handoff package."
             return false
         }
-        if (pkg.token != null && !pkg.token.isActive()) {
+        if (pkg.token == null || !PairingTokens.isWellFormed(pkg.token.code)) {
+            notice = "That handoff package is missing a valid transfer token."
+            return false
+        }
+        if (!pkg.token.isActive()) {
             notice = "That transfer token has expired. Ask the other device for a fresh handoff."
             return false
         }

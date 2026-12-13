@@ -21,7 +21,7 @@ Everything below lives in
 | Pairing token | `PairingToken` / `PairingTokens` | Short-lived, grouped transfer factor with a fingerprint. |
 | Device identity | `DeviceIdentity` | Stable id and display name for one installation. |
 | Linked device | `LinkedDevice` | A peer that has exchanged a handoff package. |
-| Handoff package | `ContinuityPackage` | Verified, self-describing snapshot transfer. |
+| Handoff package | `ContinuityPackage` | Schema- and token-checked, self-describing snapshot transfer. |
 
 ## Agent card
 
@@ -133,6 +133,10 @@ The import path is intentionally strict:
 
 The same snapshot codec powers JSON backup and restore, so the two paths cannot
 drift apart.
+
+The token check is structural — well-formed and unexpired — and is not a
+cryptographic proof that the sender is who the card claims. A future relay
+milestone adds authenticated pairing on top of the same document.
 
 ## Device registry
 

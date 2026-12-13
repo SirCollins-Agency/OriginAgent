@@ -433,7 +433,7 @@ private fun ContinuityTab(
                     }
                     Spacer(Modifier.height(12.dp))
                     Text(
-                        text = "The token is embedded in the handoff package and verified on the receiving device. It is a possession factor for a transfer, not a password.",
+                        text = "The token is embedded in the handoff package; the receiving device checks that it is well-formed and unexpired. It is a possession factor for a transfer, not a password.",
                         style = MaterialTheme.typography.bodySmall,
                         color = ODL.TextMuted,
                     )
@@ -520,7 +520,7 @@ private fun ContinuityTab(
                     Spacer(Modifier.height(12.dp))
                     StepRow(1, "Issue", "A short-lived token is issued for this device.")
                     StepRow(2, "Carry", "The handoff document travels by file or share sheet.")
-                    StepRow(3, "Verify", "The receiving device checks the token, applies the snapshot and registers the sender.")
+                    StepRow(3, "Check", "The receiving device checks the schema and token, applies the snapshot and registers the sender.")
                 }
             }
         }
@@ -651,7 +651,7 @@ private fun DeveloperTab(
                     }
                     Spacer(Modifier.height(10.dp))
                     Text(
-                        text = "There is no relay, hosted directory or live pairing in this build. What ships is the contract, the local registry and verified handoff; the card declares a local endpoint rather than pretending to be reachable.",
+                        text = "There is no relay, hosted directory or live pairing in this build. What ships is the contract, the local registry and checked handoff; the card declares a local endpoint rather than pretending to be reachable.",
                         style = MaterialTheme.typography.bodySmall,
                         color = ODL.TextMuted,
                     )
