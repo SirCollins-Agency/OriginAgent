@@ -103,8 +103,9 @@ Latest public Android build: **[Download page](https://sircollins-agency.github.
   stays realistic; Compose and PDFBox both support API 26.
 - All channels serve the same binary; verify with
   [`SHA256SUMS.txt`](https://github.com/SirCollins-Agency/OriginAgent-Downloads/releases/download/v1.0.0/SHA256SUMS.txt).
-- The `v1.0.0` tag publishes this build through the release workflow. Until that
-  workflow completes, the newest published binary remains v0.5.0.
+- The `v1.0.0` tag was built and published by the tag-triggered release
+  workflow; the GitHub release, the landing page and the Appwrite mirror serve
+  the same binary.
 - Direct builds are signed with Origin's protected release keystore in CI (the
   key is restored from an encrypted GitHub Actions secret). Debug builds keep
   the debug key. The 0.5.0 APK used the debug key, so upgrading from it needs a
