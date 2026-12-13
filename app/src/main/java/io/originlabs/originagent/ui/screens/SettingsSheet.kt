@@ -16,12 +16,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
@@ -38,18 +34,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import io.originlabs.originagent.core.AccessMode
 import io.originlabs.originagent.core.AppwriteConfig
+import io.originlabs.originagent.core.Ecosystem
 import io.originlabs.originagent.ui.OriginViewModel
 import io.originlabs.originagent.ui.components.GhostAction
 import io.originlabs.originagent.ui.components.GlassCard
 import io.originlabs.originagent.ui.components.GradientAction
+import io.originlabs.originagent.ui.components.IconTile
+import io.originlabs.originagent.ui.components.OriginIconButton
 import io.originlabs.originagent.ui.components.OriginSigil
 import io.originlabs.originagent.ui.components.StatusPill
+import io.originlabs.originagent.ui.icons.OriginIcons
 import io.originlabs.originagent.ui.theme.ODL
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -91,14 +90,13 @@ fun SettingsSheet(
                         color = ODL.TextMuted,
                     )
                 }
-                IconButton(onClick = onDismiss) {
-                    Icon(
-                        Icons.Rounded.Close,
-                        contentDescription = "Close",
-                        tint = ODL.TextMuted,
-                        modifier = Modifier.size(20.dp),
-                    )
-                }
+                OriginIconButton(
+                    icon = OriginIcons.X,
+                    contentDescription = "Close",
+                    onClick = onDismiss,
+                    diameter = 38.dp,
+                    iconSize = 17.dp,
+                )
             }
 
             Spacer(Modifier.height(22.dp))
@@ -106,18 +104,20 @@ fun SettingsSheet(
             GlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = 20.dp) {
                 Column {
                     Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconTile(OriginIcons.Fingerprint, ODL.Mint, size = 38.dp, iconSize = 17.dp)
+                        Spacer(Modifier.width(11.dp))
                         Text(
                             text = "Identity",
                             style = MaterialTheme.typography.titleMedium,
                             color = ODL.Text,
+                            modifier = Modifier.weight(1f),
                         )
-                        Spacer(Modifier.weight(1f))
                         StatusPill(
                             text = if (viewModel.identity.mode == AccessMode.MEMBER) "Member" else "Guest",
                             color = if (viewModel.identity.mode == AccessMode.MEMBER) ODL.Sky else ODL.Mint,
                         )
                     }
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(Modifier.height(12.dp))
                     Text(
                         text = when {
                             viewModel.identity.mode == AccessMode.MEMBER ->
@@ -133,6 +133,7 @@ fun SettingsSheet(
                         GhostAction(
                             text = "Sign out",
                             onClick = { viewModel.signOut() },
+                            icon = OriginIcons.LogOut,
                             modifier = Modifier.fillMaxWidth(),
                         )
                     } else {
@@ -153,15 +154,19 @@ fun SettingsSheet(
 
             GlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = 20.dp) {
                 Column {
-                    Text(
-                        text = "Local-first contract",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = ODL.Text,
-                    )
-                    Spacer(Modifier.height(10.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconTile(OriginIcons.ShieldCheck, ODL.Sky, size = 38.dp, iconSize = 17.dp)
+                        Spacer(Modifier.width(11.dp))
+                        Text(
+                            text = "Local-first contract",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = ODL.Text,
+                        )
+                    }
+                    Spacer(Modifier.height(12.dp))
                     ContractRow("Data stays local", "Memory, Spaces and conversation are stored on this device.")
                     ContractRow("No silent scraping", "Chat does not quietly become memory; you choose what to keep.")
-                    ContractRow("Portable by design", "JSON export and import work without an account.")
+                    ContractRow("Portable by design", "JSON export, import and Ring 3 handoff work without an account.")
                     ContractRow("Replaceable backend", "Appwrite is reached through one client seam, not the UI.")
                 }
             }
@@ -170,19 +175,47 @@ fun SettingsSheet(
 
             GlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = 20.dp) {
                 Column {
-                    Text(
-                        text = "About this build",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = ODL.Text,
-                    )
-                    Spacer(Modifier.height(10.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconTile(OriginIcons.Smartphone, ODL.Violet, size = 38.dp, iconSize = 17.dp)
+                        Spacer(Modifier.width(11.dp))
+                        Text(
+                            text = "This device",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = ODL.Text,
+                            modifier = Modifier.weight(1f),
+                        )
+                        StatusPill("Ring 3", color = ODL.Amber)
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    InfoRow("Name", viewModel.device.name)
+                    InfoRow("Device", viewModel.device.shortId)
+                    InfoRow("Platform", viewModel.device.platform)
+                    InfoRow("Linked", "${viewModel.linkedDevices.size} device(s)")
+                }
+            }
+
+            Spacer(Modifier.height(14.dp))
+
+            GlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = 20.dp) {
+                Column {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconTile(OriginIcons.Info, ODL.TextSecondary, size = 38.dp, iconSize = 17.dp)
+                        Spacer(Modifier.width(11.dp))
+                        Text(
+                            text = "About this build",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = ODL.Text,
+                        )
+                    }
+                    Spacer(Modifier.height(12.dp))
                     InfoRow("Version", AppwriteConfig.APP_VERSION)
+                    InfoRow("A2A", "v${Ecosystem.A2A_PROTOCOL_VERSION}")
                     InfoRow("Project", AppwriteConfig.PROJECT_NAME)
                     InfoRow("Region", "Appwrite Cloud · fra")
                     InfoRow("Endpoint", AppwriteConfig.ENDPOINT)
                     Spacer(Modifier.height(12.dp))
                     Text(
-                        text = "Ring 0 baseline and a Ring 1 interaction shell. Generative models, planning, tools and automation are not in this build.",
+                        text = "Ring 0 baseline, a Ring 1 interaction shell and Ring 3 foundations: an A2A agent card, device identity and verified cross-device handoff. Generative models, planning, tools and automation are not in this build.",
                         style = MaterialTheme.typography.bodySmall,
                         color = ODL.TextMuted,
                     )
@@ -343,22 +376,17 @@ private fun AuthField(
     label: String,
     password: Boolean = false,
 ) {
-    OutlinedTextField(
+    OriginField(
         value = value,
         onValueChange = onValueChange,
-        label = { Text(label) },
+        label = label,
+        placeholder = label,
         singleLine = true,
-        visualTransformation = if (password) PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None,
-        shape = RoundedCornerShape(14.dp),
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = ODL.Mint.copy(alpha = 0.7f),
-            unfocusedBorderColor = ODL.Line,
-            focusedLabelColor = ODL.Mint,
-            unfocusedLabelColor = ODL.TextMuted,
-            focusedContainerColor = ODL.Surface,
-            unfocusedContainerColor = ODL.Surface,
-            cursorColor = ODL.Mint,
-        ),
+        visualTransformation = if (password) {
+            PasswordVisualTransformation()
+        } else {
+            VisualTransformation.None
+        },
         modifier = Modifier.fillMaxWidth(),
     )
 }

@@ -7,6 +7,7 @@ lifecycle = "2.11.1"
 composeBom = "2026.12.00"
 appwrite = "32.0.0"
 junit = "4.13.2"
+orgJson = "20240303"
 coroutines = "1.11.0"
 
 [libraries]
@@ -25,6 +26,7 @@ androidx-compose-material-icons-core = { group = "androidx.compose.material", na
 appwrite-android = { group = "io.appwrite", name = "sdk-for-android", version.ref = "appwrite" }
 kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
+org-json = { group = "org.json", name = "json", version.ref = "orgJson" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

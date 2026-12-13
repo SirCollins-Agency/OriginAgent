@@ -14,15 +14,17 @@ Appwrite-backed for cloud services behind an Origin-owned adapter.
 
 ## Status
 
-**v0.3.1 — Ring 0 baseline + Ring 1 shell, redesigned.** An early, local-first alpha.
+**v0.4.0 — Ring 0 baseline, Ring 1 shell and Ring 3 foundations.** An early,
+local-first alpha.
 
-- **Origin Design Language surface.** Dark aurora canvas, glass surfaces,
-  bundled Inter/Space Grotesk type, and custom Canvas sigil and navigation
-  glyphs — an original interface, not a stock template.
-- **Five destinations.** Home, Agent, Spaces, Discovery and Library, with animated
+- **Origin Design Language 2.0.** A near-black aurora canvas, layered glass
+  surfaces, bundled Inter/Space Grotesk type, and a single 24dp Lucide-line icon
+  grid used across every surface. The custom Canvas sigil is the only drawn
+  mark; everything else is a quiet, consistent line icon.
+- **Five destinations.** Home, Agent, Spaces, Nexus and Library, with animated
   transitions and a floating glass nav bar.
-- **Guest Mode by default.** Agent, Spaces and Library work with no account and
-  no network; data stays on the device.
+- **Guest Mode by default.** Agent, Spaces, Nexus and Library work with no
+  account and no network; data stays on the device.
 - **Membership identity.** Email/password sign-in and sign-up through the
   Appwrite Android SDK (`IdentityRepository`), with sign-out, from the settings
   sheet.
@@ -30,18 +32,24 @@ Appwrite-backed for cloud services behind an Origin-owned adapter.
   (`OriginEngine`) that honestly reports it is not a generative model yet.
 - **Memory, Spaces and Library.** Keep context with `remember <text>` or from a
   Space; search, filter and delete it in the Library.
+- **Ring 3 foundations (real, not staged).** An A2A-shaped agent card, a
+  JSON-RPC 2.0 `message/send` envelope, a short-lived pairing token, a local
+  device registry, and a verified cross-device handoff package. There is no
+  relay or hosted directory yet; the card declares a local endpoint rather than
+  pretending to be reachable.
 - **Data portability.** Export and import a JSON backup through the system file
-  picker.
+  picker; the same versioned snapshot powers Ring 3 handoff.
 - **Rust `origin-core`.** Rings, access modes, processing locality and device
   baseline contracts, with tests.
 - **CI.** Android build/unit tests and Rust fmt/clippy/test.
 
-Planning, cloud models, MCP/UTCP, automation and the rest of Rings 1–2 are **not**
-implemented. See [docs/rings.md](docs/rings.md) for the honest breakdown.
+Generative models, planning, tool execution, MCP/UTCP and automation remain
+ahead. See [docs/rings.md](docs/rings.md) and [docs/ring3.md](docs/ring3.md) for
+the honest breakdown.
 
 ## Download
 
-Latest Android build: **[Download page](https://sircollins-agency.github.io/OriginAgent-Downloads/)** ·
+Latest public Android build: **[Download page](https://sircollins-agency.github.io/OriginAgent-Downloads/)** ·
 **[GitHub Releases](https://github.com/SirCollins-Agency/OriginAgent-Downloads/releases/latest)** ·
 **[Appwrite mirror](https://fra.cloud.appwrite.io/v1/storage/buckets/downloads/files/origin-agent-v0.3.1/download?project=6b1d1bf60017dd0ef7d7)**
 
@@ -49,6 +57,8 @@ Latest Android build: **[Download page](https://sircollins-agency.github.io/Orig
   (12.9 MB, SHA-256 `054b59be062be96b57ace0ebfe0145f355e360ba6557586e85dcdfe01ffdcdf1`)
 - Package: `io.originlabs.originagent`
 - Minimum: Android 8.0 (API 26)
+- The public download channel still serves v0.3.1; v0.4.0 is built from source
+  until its release workflow publishes the new APK.
 - All channels serve the same binary; verify with
   [`SHA256SUMS.txt`](https://github.com/SirCollins-Agency/OriginAgent-Downloads/releases/download/v0.3.1/SHA256SUMS.txt).
 - Alpha builds are signed with the Android debug key so they install directly.
@@ -64,15 +74,16 @@ the source stays in this private repository.
 .
 ├── app/                     Android application (Kotlin + Compose)
 │   └── src/main/java/io/originlabs/originagent/
-│       ├── core/            Store, identity, engine, Appwrite seam
+│       ├── core/            Store, identity, engine, Ring 3, Appwrite seam
 │       ├── ui/              OriginApp shell
-│       │   ├── screens/     Home, Agent, Spaces, Discovery, Library
+│       │   ├── screens/     Home, Agent, Spaces, Nexus, Library
 │       │   ├── components/  ODL components (sigil, glass, nav)
+│       │   ├── icons/       Generated Origin icon set (24dp grid)
 │       │   └── theme/       Origin Design Language tokens
 │       └── MainActivity.kt  Entry point
 ├── core/                    Rust workspace (Ring 0 contracts)
 │   └── origin-core/
-├── docs/                    Blueprint, architecture, ring status
+├── docs/                    Blueprint, architecture, Ring 3, ring status
 ├── gradle/libs.versions.toml
 ├── appwrite.config.json     Appwrite CLI project link
 └── .github/workflows/       CI + tag-triggered releases
@@ -153,6 +164,7 @@ license or shipping to a store.
 
 - [Blueprint v0.1.0](docs/blueprint-v0.1.0.md) — vision, experience and technical direction.
 - [Architecture](docs/architecture.md) — module boundaries and backend rules.
+- [Ring 3](docs/ring3.md) — agent card, envelope, pairing and handoff contracts.
 
 The four rings, in order:
 
@@ -161,7 +173,7 @@ The four rings, in order:
 | 0 | Trust, contracts, identity, data, recovery | Baseline delivered |
 | 1 | Interaction, models, memory, Spaces, Folders, Library | Interaction shell + Memory + Spaces |
 | 2 | Planning, skills, MCP/UTCP, automation, extensions | Planned |
-| 3 | A2A, SDKs, cross-device continuity, ecosystem | Planned |
+| 3 | A2A, SDKs, cross-device continuity, ecosystem | Foundations delivered (card, envelope, token, registry, handoff) |
 
 Build and validate each ring before later complexity is allowed to compromise
 the foundation.

@@ -6,11 +6,14 @@ import org.json.JSONObject
 import java.util.UUID
 
 /**
- * Local-first persistence for Ring 0 data.
+ * Local-first persistence for the user-owned workspace.
  *
  * Everything the user creates in Guest Mode lives here on the device. This is
  * intentionally independent of Appwrite: membership mode may add cloud sync
  * later, but local data must never depend on it.
+ *
+ * The wire format itself lives in [SnapshotCodec] so backup and Ring 3 handoff
+ * share exactly one definition of a workspace.
  */
 class OriginStore(context: Context) {
 
@@ -41,28 +44,9 @@ class OriginStore(context: Context) {
         messages: List<ChatMessage>,
         memories: List<Memory>,
         spaces: List<Space>,
-    ): String = JSONObject()
-        .put("schema", "origin-agent/0.2")
-        .put("exportedAt", System.currentTimeMillis())
-        .put("messages", messagesToJson(messages))
-        .put("memories", memoriesToJson(memories))
-        .put("spaces", spacesToJson(spaces))
-        .toString(2)
+    ): String = SnapshotCodec.pretty(OriginSnapshot(messages, memories, spaces))
 
-    fun importJson(raw: String): Snapshot {
-        val root = JSONObject(raw)
-        return Snapshot(
-            messages = root.optJSONArray("messages")?.let(::parseMessagesArray) ?: emptyList(),
-            memories = root.optJSONArray("memories")?.let(::parseMemoriesArray) ?: emptyList(),
-            spaces = root.optJSONArray("spaces")?.let(::parseSpacesArray) ?: emptyList(),
-        )
-    }
-
-    data class Snapshot(
-        val messages: List<ChatMessage>,
-        val memories: List<Memory>,
-        val spaces: List<Space>,
-    )
+    fun importJson(raw: String): OriginSnapshot = SnapshotCodec.parse(raw)
 
     private fun messagesToJson(list: List<ChatMessage>) = JSONArray().apply {
         list.forEach { message ->
@@ -101,63 +85,16 @@ class OriginStore(context: Context) {
     }
 
     private fun parseMessages(raw: String): List<ChatMessage> = runCatching {
-        parseMessagesArray(JSONArray(raw))
+        SnapshotCodec.decode(JSONObject().put("messages", JSONArray(raw))).messages
     }.getOrDefault(emptyList())
 
     private fun parseMemories(raw: String): List<Memory> = runCatching {
-        parseMemoriesArray(JSONArray(raw))
+        SnapshotCodec.decode(JSONObject().put("memories", JSONArray(raw))).memories
     }.getOrDefault(emptyList())
 
     private fun parseSpaces(raw: String): List<Space> = runCatching {
-        parseSpacesArray(JSONArray(raw))
+        SnapshotCodec.decode(JSONObject().put("spaces", JSONArray(raw))).spaces
     }.getOrDefault(emptyList())
-
-    private fun parseMessagesArray(array: JSONArray): List<ChatMessage> = buildList {
-        for (index in 0 until array.length()) {
-            val item = array.optJSONObject(index) ?: continue
-            add(
-                ChatMessage(
-                    id = item.optString("id", newId()),
-                    role = runCatching { MessageRole.valueOf(item.optString("role")) }
-                        .getOrDefault(MessageRole.ORIGIN),
-                    text = item.optString("text"),
-                    at = item.optLong("at", 0L),
-                ),
-            )
-        }
-    }
-
-    private fun parseMemoriesArray(array: JSONArray): List<Memory> = buildList {
-        for (index in 0 until array.length()) {
-            val item = array.optJSONObject(index) ?: continue
-            add(
-                Memory(
-                    id = item.optString("id", newId()),
-                    text = item.optString("text"),
-                    at = item.optLong("at", 0L),
-                    spaceId = if (item.has("spaceId") && !item.isNull("spaceId")) {
-                        item.optString("spaceId").takeIf { it.isNotBlank() }
-                    } else {
-                        null
-                    },
-                ),
-            )
-        }
-    }
-
-    private fun parseSpacesArray(array: JSONArray): List<Space> = buildList {
-        for (index in 0 until array.length()) {
-            val item = array.optJSONObject(index) ?: continue
-            add(
-                Space(
-                    id = item.optString("id", newId()),
-                    name = item.optString("name"),
-                    purpose = item.optString("purpose"),
-                    at = item.optLong("at", 0L),
-                ),
-            )
-        }
-    }
 
     companion object {
         private const val KEY_MESSAGES = "messages"

@@ -15,7 +15,7 @@ planned, so the product is never described as more complete than it is.
 | Recovery | Baseline delivered | JSON export/import through the system file picker; membership sign-out keeps local data |
 | Extension boundaries | Contracts only | Rules documented in `architecture.md`; enforcement lands with Ring 2 tooling |
 | Instrumentation | Minimal | Build/test gates in CI; structured telemetry not yet added |
-| ODL foundations | Delivered (alpha) | Original design system: bundled Inter/Space Grotesk, dark aurora + glass surfaces, custom Canvas glyphs, five-destination navigation, motion and empty states. Light and dark palettes both resolve through the same tokens and follow the system setting. |
+| ODL foundations | Delivered (alpha) | Original design system: bundled Inter/Space Grotesk, dark aurora + glass surfaces, one generated 24dp Lucide-line icon grid, five-destination navigation, motion and empty states. Light and dark palettes both resolve through the same tokens and follow the system setting. |
 
 ## Ring 1 — Essential Intelligence
 
@@ -37,6 +37,27 @@ Not implemented. Planning, multi-step execution, reusable skills, MCP/UTCP
 integration execution, browser/app automation, subagents, scheduling and secure
 extensions are all future work. The Appwrite MCP connection used during
 development is a build-time tool, not an in-app capability.
+
+## Ring 3 — Universal Ecosystem
+
+| Area | State | Notes |
+| --- | --- | --- |
+| A2A agent card | Foundations delivered | `origin-agent/a2a-card/1`: identity, skills, modes, capabilities, provider. Declares a local endpoint; no hosted URL is faked. |
+| JSON-RPC envelope | Foundations delivered | `message/send` with a typed text part and routing metadata; serialises and decodes in tests. |
+| Pairing | Foundations delivered | Six-digit, grouped, 10-minute token with a SHA-256 fingerprint; a possession factor for a transfer, not a password. |
+| Cross-device continuity | Foundations delivered | A signed-by-schema handoff package carries device identity, card and snapshot; the receiver verifies schema and token, then applies the snapshot and registers the sender. |
+| Device registry | Foundations delivered | Local list of linked devices with transport, first link and last seen; capped at 12. |
+| Relay / live pairing | Not implemented | Needs a hosted service; the card is transport-neutral so a relay can serve it later. |
+| Agent directory | Not implemented | Depends on relay + publishing policy. |
+| Distributable SDK | Not implemented | The card/envelope contract is stable enough to build against; packages land with the relay milestone. |
+| Third-party interoperability | Not implemented | No external agent has been connected; A2A conformance is structural, not yet certified. |
+
+### What Ring 3 means in this build
+
+Ring 3 was pulled ahead of Ring 2 for one reason: its foundations are
+transport-neutral. An agent card, an envelope, a token and a snapshot do not
+need planning or tool execution to be useful. The Nexus screen exposes them as
+a real, testable surface rather than a roadmap slide.
 
 ## What "delivered" means here
 

@@ -30,6 +30,11 @@ future adapters over the same contracts, not forks of the product.
    permissioned and visibly indicated.
 5. **Agent ↔ Tools.** Every MCP/UTCP/A2A integration passes through Origin's
    authorization, audit and sandbox rules. No integration bypasses them.
+6. **App ↔ Ecosystem.** Ring 3 contracts live in `core/Ring3.kt` and are
+   transport-neutral: an agent card, a JSON-RPC envelope, pairing tokens and a
+   handoff package. `EcosystemRepository` persists only device identity and
+   linkage locally, separate from user content, so a relay can be added behind
+   the same seam without changing the UI.
 
 ## Appwrite usage (candidate backend)
 
@@ -46,8 +51,9 @@ dependency:
 
 ## Data and secrets
 
-- Local data: a versioned JSON store in `OriginStore` (0.2.0), user-owned and
-  portable via export/import. Encrypted SQLite is the next data milestone.
+- Local data: a versioned JSON snapshot in `OriginStore`, defined once by
+  `SnapshotCodec` and shared by backup/restore and Ring 3 handoff. User-owned
+  and portable. Encrypted SQLite is the next data milestone.
 - Secrets: environment variables on the server; `.env` files are gitignored.
 - The repository must never contain API keys, keystores or personal data.
 

@@ -20,19 +20,13 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -44,7 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -55,10 +49,13 @@ import io.originlabs.originagent.ui.components.AuroraBrush
 import io.originlabs.originagent.ui.components.EmptyState
 import io.originlabs.originagent.ui.components.GlassCard
 import io.originlabs.originagent.ui.components.GradientAction
-import io.originlabs.originagent.ui.components.SectionHeading
+import io.originlabs.originagent.ui.components.IconTile
+import io.originlabs.originagent.ui.components.OriginIconButton
+import io.originlabs.originagent.ui.components.Pressable
 import io.originlabs.originagent.ui.components.StatusPill
 import io.originlabs.originagent.ui.components.accentFor
 import io.originlabs.originagent.ui.components.spaceBrush
+import io.originlabs.originagent.ui.icons.OriginIcons
 import io.originlabs.originagent.ui.theme.ODL
 import java.util.Locale
 
@@ -76,7 +73,7 @@ fun SpacesScreen(viewModel: OriginViewModel) {
             .statusBarsPadding(),
     ) {
         Row(
-            modifier = Modifier.padding(start = 20.dp, end = 12.dp, top = 18.dp, bottom = 4.dp),
+            modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
@@ -92,25 +89,26 @@ fun SpacesScreen(viewModel: OriginViewModel) {
                     color = ODL.Text,
                 )
             }
-            Box(
-                Modifier
-                    .size(46.dp)
-                    .clip(CircleShape)
-                    .background(AuroraBrush)
-                    .clickable { showCreate = true },
-                contentAlignment = Alignment.Center,
+            Pressable(
+                onClick = { showCreate = true },
+                modifier = Modifier
+                    .size(48.dp)
+                    .clip(RoundedCornerShape(17.dp))
+                    .background(AuroraBrush),
             ) {
-                Icon(
-                    Icons.Rounded.Add,
-                    contentDescription = "Create Space",
-                    tint = ODL.TextOnAccent,
-                    modifier = Modifier.size(22.dp),
-                )
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = OriginIcons.Plus,
+                        contentDescription = "Create Space",
+                        tint = ODL.TextOnAccent,
+                        modifier = Modifier.size(21.dp),
+                    )
+                }
             }
         }
 
         Text(
-            text = "Where and within what context your work happens. Memories attach to a Space without leaving the device.",
+            text = "Where your work happens. Memories attach to a Space without leaving the device.",
             style = MaterialTheme.typography.bodyMedium,
             color = ODL.TextSecondary,
             modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
@@ -123,6 +121,7 @@ fun SpacesScreen(viewModel: OriginViewModel) {
             if (viewModel.spaces.isEmpty()) {
                 item {
                     EmptyState(
+                        icon = OriginIcons.Layers,
                         title = "No Spaces yet",
                         body = "Create a Space to give a project, study or area of life its own context.",
                         modifier = Modifier.padding(top = 40.dp),
@@ -149,18 +148,29 @@ fun SpacesScreen(viewModel: OriginViewModel) {
             scrimColor = Color.Black.copy(alpha = 0.62f),
         ) {
             Column(Modifier.padding(horizontal = 24.dp, vertical = 8.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconTile(OriginIcons.Layers, ODL.Violet, size = 42.dp)
+                    Spacer(Modifier.width(13.dp))
+                    Column {
+                        Text(
+                            text = "New Space",
+                            style = MaterialTheme.typography.headlineMedium,
+                            color = ODL.Text,
+                        )
+                        Text(
+                            text = "A context, not a folder.",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = ODL.TextMuted,
+                        )
+                    }
+                }
+                Spacer(Modifier.height(18.dp))
                 Text(
-                    text = "New Space",
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = ODL.Text,
-                )
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    text = "A Space is a context, not a folder. Name the area of work or life it holds.",
+                    text = "Name the area of work or life this Space holds. Memory can attach to it from here or the Agent.",
                     style = MaterialTheme.typography.bodySmall,
                     color = ODL.TextMuted,
                 )
-                Spacer(Modifier.height(20.dp))
+                Spacer(Modifier.height(18.dp))
                 OriginField(
                     value = createName,
                     onValueChange = { createName = it },
@@ -185,6 +195,7 @@ fun SpacesScreen(viewModel: OriginViewModel) {
                         showCreate = false
                     },
                     enabled = createName.isNotBlank(),
+                    icon = OriginIcons.Plus,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Spacer(Modifier.height(32.dp))
@@ -216,57 +227,65 @@ fun SpacesScreen(viewModel: OriginViewModel) {
 
 @Composable
 private fun SpaceCard(space: Space, index: Int, memories: Int, onClick: () -> Unit) {
-    Box(
-        Modifier
+    Pressable(
+        onClick = onClick,
+        modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(26.dp))
             .background(spaceBrush(index))
             .border(
                 1.dp,
-                Brush.linearGradient(
-                    listOf(ODL.LineBright, ODL.LineSoft),
-                ),
+                Brush.linearGradient(listOf(ODL.LineBright, ODL.LineSoft)),
                 RoundedCornerShape(26.dp),
-            )
-            .clickable(onClick = onClick)
-            .padding(22.dp),
+            ),
     ) {
-        Text(
-            text = space.name.take(1).uppercase(Locale.getDefault()),
-            style = MaterialTheme.typography.displayLarge.copy(fontSize = 88.sp),
-            color = ODL.Text.copy(alpha = 0.04f),
-            modifier = Modifier.align(Alignment.CenterEnd),
-        )
-        Column {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                StatusPill(
-                    text = if (memories == 0) "Empty" else "$memories kept",
-                    color = accentFor(index),
-                )
-                Spacer(Modifier.weight(1f))
+        Box(Modifier.padding(22.dp)) {
+            Text(
+                text = space.name.take(1).uppercase(Locale.getDefault()),
+                style = MaterialTheme.typography.displayLarge.copy(fontSize = 92.sp),
+                color = ODL.Text.copy(alpha = 0.04f),
+                modifier = Modifier.align(Alignment.CenterEnd),
+            )
+            Column {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconTile(
+                        icon = OriginIcons.Layers,
+                        tint = accentFor(index),
+                        size = 36.dp,
+                        iconSize = 16.dp,
+                        radius = 12.dp,
+                    )
+                    Spacer(Modifier.width(10.dp))
+                    StatusPill(
+                        text = if (memories == 0) "Empty" else "$memories kept",
+                        color = accentFor(index),
+                    )
+                    Spacer(Modifier.weight(1f))
+                    Icon(
+                        imageVector = OriginIcons.ArrowRight,
+                        contentDescription = null,
+                        tint = ODL.TextSecondary,
+                        modifier = Modifier.size(17.dp),
+                    )
+                }
+                Spacer(Modifier.height(14.dp))
                 Text(
-                    text = "Open →",
-                    style = MaterialTheme.typography.labelSmall,
+                    text = space.name,
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = ODL.Text,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = space.purpose.ifBlank { "No purpose recorded." },
+                    style = MaterialTheme.typography.bodySmall,
                     color = ODL.TextSecondary,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.fillMaxWidth(0.78f),
                 )
             }
-            Spacer(Modifier.height(12.dp))
-            Text(
-                text = space.name,
-                style = MaterialTheme.typography.headlineSmall,
-                color = ODL.Text,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = space.purpose.ifBlank { "No purpose recorded." },
-                style = MaterialTheme.typography.bodySmall,
-                color = ODL.TextSecondary,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.fillMaxWidth(0.78f),
-            )
         }
     }
 }
@@ -282,6 +301,8 @@ private fun SpaceDetail(
     var text by remember { mutableStateOf("") }
     Column(Modifier.padding(horizontal = 24.dp, vertical = 8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
+            IconTile(OriginIcons.Layers, ODL.Violet, size = 46.dp, iconSize = 20.dp)
+            Spacer(Modifier.width(13.dp))
             Column(Modifier.weight(1f)) {
                 Text(
                     text = space.name,
@@ -294,14 +315,14 @@ private fun SpaceDetail(
                     color = ODL.TextMuted,
                 )
             }
-            IconButton(onClick = onDeleteSpace) {
-                Icon(
-                    Icons.Rounded.Delete,
-                    contentDescription = "Delete Space",
-                    tint = ODL.Rose,
-                    modifier = Modifier.size(20.dp),
-                )
-            }
+            OriginIconButton(
+                icon = OriginIcons.Trash2,
+                contentDescription = "Delete Space",
+                onClick = onDeleteSpace,
+                tint = ODL.Rose,
+                diameter = 40.dp,
+                iconSize = 17.dp,
+            )
         }
 
         Spacer(Modifier.height(18.dp))
@@ -314,32 +335,41 @@ private fun SpaceDetail(
                 modifier = Modifier.weight(1f),
             )
             Spacer(Modifier.width(10.dp))
-            Box(
-                Modifier
-                    .size(48.dp)
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(AuroraBrush)
-                    .clickable(enabled = text.isNotBlank()) {
+            Pressable(
+                onClick = {
+                    if (text.isNotBlank()) {
                         onAddMemory(text)
                         text = ""
-                    },
-                contentAlignment = Alignment.Center,
+                    }
+                },
+                enabled = text.isNotBlank(),
+                modifier = Modifier
+                    .size(48.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(
+                        if (text.isNotBlank()) AuroraBrush else Brush.verticalGradient(
+                            listOf(ODL.SurfaceRaised, ODL.SurfaceRaised),
+                        ),
+                    ),
             ) {
-                Icon(
-                    Icons.Rounded.Add,
-                    contentDescription = "Add memory",
-                    tint = ODL.TextOnAccent,
-                    modifier = Modifier.size(20.dp),
-                )
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = OriginIcons.Plus,
+                        contentDescription = "Add memory",
+                        tint = if (text.isNotBlank()) ODL.TextOnAccent else ODL.TextMuted,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
             }
         }
 
         Spacer(Modifier.height(18.dp))
         if (memories.isEmpty()) {
-            Text(
-                text = "No memories in this Space yet.",
-                style = MaterialTheme.typography.bodySmall,
-                color = ODL.TextMuted,
+            EmptyState(
+                icon = OriginIcons.Database,
+                title = "Nothing kept yet",
+                body = "Add the first memory to this Space.",
+                modifier = Modifier.padding(vertical = 18.dp),
             )
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -352,7 +382,7 @@ private fun SpaceDetail(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Box(
                                 Modifier
-                                    .size(7.dp)
+                                    .size(6.dp)
                                     .clip(CircleShape)
                                     .background(ODL.Mint),
                             )
@@ -363,12 +393,17 @@ private fun SpaceDetail(
                                 color = ODL.Text,
                                 modifier = Modifier.weight(1f),
                             )
-                            IconButton(onClick = { onDeleteMemory(memory.id) }) {
+                            Pressable(
+                                onClick = { onDeleteMemory(memory.id) },
+                                modifier = Modifier
+                                    .clip(CircleShape)
+                                    .padding(5.dp),
+                            ) {
                                 Icon(
-                                    Icons.Rounded.Close,
+                                    imageVector = OriginIcons.X,
                                     contentDescription = "Delete memory",
                                     tint = ODL.TextMuted,
-                                    modifier = Modifier.size(16.dp),
+                                    modifier = Modifier.size(14.dp),
                                 )
                             }
                         }
@@ -395,6 +430,10 @@ fun OriginField(
     placeholder: String,
     modifier: Modifier = Modifier,
     singleLine: Boolean = true,
+    leadingIcon: ImageVector? = null,
+    trailingIcon: (@Composable () -> Unit)? = null,
+    visualTransformation: androidx.compose.ui.text.input.VisualTransformation =
+        androidx.compose.ui.text.input.VisualTransformation.None,
 ) {
     OutlinedTextField(
         value = value,
@@ -402,7 +441,19 @@ fun OriginField(
         label = { Text(label) },
         placeholder = { Text(placeholder) },
         singleLine = singleLine,
+        visualTransformation = visualTransformation,
         shape = RoundedCornerShape(16.dp),
+        leadingIcon = leadingIcon?.let {
+            {
+                Icon(
+                    imageVector = it,
+                    contentDescription = null,
+                    tint = ODL.TextMuted,
+                    modifier = Modifier.size(17.dp),
+                )
+            }
+        },
+        trailingIcon = trailingIcon,
         colors = OutlinedTextFieldDefaults.colors(
             focusedBorderColor = ODL.Mint.copy(alpha = 0.7f),
             unfocusedBorderColor = ODL.LineSoft,

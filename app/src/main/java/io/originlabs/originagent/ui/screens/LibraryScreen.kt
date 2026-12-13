@@ -25,10 +25,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,7 +36,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -49,7 +45,10 @@ import io.originlabs.originagent.ui.components.EmptyState
 import io.originlabs.originagent.ui.components.GhostAction
 import io.originlabs.originagent.ui.components.GlassCard
 import io.originlabs.originagent.ui.components.GradientAction
+import io.originlabs.originagent.ui.components.IconTile
+import io.originlabs.originagent.ui.components.Pressable
 import io.originlabs.originagent.ui.components.StatusPill
+import io.originlabs.originagent.ui.icons.OriginIcons
 import io.originlabs.originagent.ui.theme.ODL
 import java.time.Instant
 import java.time.ZoneId
@@ -104,7 +103,7 @@ fun LibraryScreen(viewModel: OriginViewModel) {
         modifier = Modifier
             .fillMaxSize()
             .statusBarsPadding(),
-        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 124.dp),
+        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 124.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         item {
@@ -122,7 +121,7 @@ fun LibraryScreen(viewModel: OriginViewModel) {
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    text = "Everything you have chosen to keep. Searchable, local, and portable.",
+                    text = "Everything you have chosen to keep. Searchable, local and portable.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = ODL.TextSecondary,
                 )
@@ -135,6 +134,22 @@ fun LibraryScreen(viewModel: OriginViewModel) {
                 onValueChange = { query = it },
                 label = "Search memory",
                 placeholder = "launch, research, Friday…",
+                leadingIcon = OriginIcons.Search,
+                trailingIcon = if (query.isNotEmpty()) {
+                    {
+                        Icon(
+                            imageVector = OriginIcons.X,
+                            contentDescription = "Clear search",
+                            tint = ODL.TextMuted,
+                            modifier = Modifier
+                                .padding(end = 12.dp)
+                                .size(16.dp)
+                                .clickable { query = "" },
+                        )
+                    }
+                } else {
+                    null
+                },
             )
         }
 
@@ -157,6 +172,7 @@ fun LibraryScreen(viewModel: OriginViewModel) {
                         GradientAction(
                             text = "Export",
                             onClick = { exportLauncher.launch("origin-agent-backup.json") },
+                            icon = OriginIcons.Download,
                             modifier = Modifier.weight(1f),
                         )
                         GhostAction(
@@ -164,6 +180,7 @@ fun LibraryScreen(viewModel: OriginViewModel) {
                             onClick = {
                                 importLauncher.launch(arrayOf("application/json", "text/*"))
                             },
+                            icon = OriginIcons.Upload,
                             modifier = Modifier.weight(1f),
                         )
                     }
@@ -200,6 +217,7 @@ fun LibraryScreen(viewModel: OriginViewModel) {
         if (filtered.isEmpty()) {
             item {
                 EmptyState(
+                    icon = if (query.isBlank()) OriginIcons.Library else OriginIcons.Search,
                     title = if (query.isBlank()) "Nothing in the Library yet" else "No matches",
                     body = if (query.isBlank()) {
                         "Keep a memory from the Agent or a Space and it will appear here."
@@ -230,6 +248,14 @@ private fun MemoryRow(memory: Memory, spaceName: String?, onDelete: () -> Unit) 
     ) {
         Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
+                IconTile(
+                    icon = OriginIcons.Database,
+                    tint = if (spaceName != null) ODL.Violet else ODL.Mint,
+                    size = 28.dp,
+                    iconSize = 13.dp,
+                    radius = 9.dp,
+                )
+                Spacer(Modifier.width(9.dp))
                 if (spaceName != null) {
                     Text(
                         text = spaceName.uppercase(),
@@ -248,16 +274,21 @@ private fun MemoryRow(memory: Memory, spaceName: String?, onDelete: () -> Unit) 
                     color = ODL.TextMuted,
                 )
                 Spacer(Modifier.weight(1f))
-                IconButton(onClick = onDelete) {
+                Pressable(
+                    onClick = onDelete,
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .padding(5.dp),
+                ) {
                     Icon(
-                        Icons.Rounded.Close,
+                        imageVector = OriginIcons.Trash2,
                         contentDescription = "Delete memory",
                         tint = ODL.TextMuted,
-                        modifier = Modifier.size(16.dp),
+                        modifier = Modifier.size(15.dp),
                     )
                 }
             }
-            Spacer(Modifier.height(2.dp))
+            Spacer(Modifier.height(7.dp))
             Text(
                 text = memory.text,
                 style = MaterialTheme.typography.bodyMedium,
@@ -271,23 +302,26 @@ private fun MemoryRow(memory: Memory, spaceName: String?, onDelete: () -> Unit) 
 
 @Composable
 private fun FilterChip(label: String, selected: Boolean, onClick: () -> Unit) {
-    Text(
-        text = label,
-        style = MaterialTheme.typography.labelMedium,
-        color = if (selected) ODL.Mint else ODL.TextSecondary,
+    Pressable(
+        onClick = onClick,
         modifier = Modifier
             .clip(CircleShape)
             .background(
-                if (selected) ODL.Mint.copy(alpha = 0.14f) else ODL.SurfaceRaised.copy(alpha = 0.7f),
+                if (selected) ODL.Mint.copy(alpha = 0.12f) else ODL.SurfaceRaised.copy(alpha = 0.7f),
             )
             .border(
                 1.dp,
-                if (selected) ODL.Mint.copy(alpha = 0.32f) else ODL.LineSoft,
+                if (selected) ODL.Mint.copy(alpha = 0.30f) else ODL.LineSoft,
                 CircleShape,
-            )
-            .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 8.dp),
-    )
+            ),
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            color = if (selected) ODL.Mint else ODL.TextSecondary,
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+        )
+    }
 }
 
 private fun formatDate(at: Long): String {

@@ -6,27 +6,37 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import io.originlabs.originagent.core.A2AEnvelope
 import io.originlabs.originagent.core.AccessMode
+import io.originlabs.originagent.core.AgentCard
+import io.originlabs.originagent.core.AppwriteConfig
 import io.originlabs.originagent.core.ChatMessage
+import io.originlabs.originagent.core.ContinuityPackage
+import io.originlabs.originagent.core.DeviceIdentity
+import io.originlabs.originagent.core.EcosystemRepository
 import io.originlabs.originagent.core.Identity
 import io.originlabs.originagent.core.IdentityRepository
+import io.originlabs.originagent.core.LinkedDevice
 import io.originlabs.originagent.core.Memory
 import io.originlabs.originagent.core.MessageRole
 import io.originlabs.originagent.core.OriginEngine
+import io.originlabs.originagent.core.OriginSnapshot
 import io.originlabs.originagent.core.OriginStore
+import io.originlabs.originagent.core.PairingToken
 import io.originlabs.originagent.core.Space
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
- * Single state holder for the Ring 0/1 surface. It owns the local-first store,
- * the optional membership identity, and the interaction shell. No UI code talks
- * to Appwrite directly.
+ * Single state holder for the Origin surface. It owns the local-first store,
+ * the optional membership identity, the interaction shell and the Ring 3
+ * ecosystem layer. No UI code talks to Appwrite or the filesystem directly.
  */
 class OriginViewModel(application: Application) : AndroidViewModel(application) {
 
     private val store = OriginStore(application)
     private val identityRepository = IdentityRepository(application)
+    private val ecosystem = EcosystemRepository(application)
 
     var messages by mutableStateOf(store.loadMessages())
         private set
@@ -41,6 +51,15 @@ class OriginViewModel(application: Application) : AndroidViewModel(application) 
     var thinking by mutableStateOf(false)
         private set
     var notice by mutableStateOf<String?>(null)
+        private set
+
+    var device by mutableStateOf(ecosystem.device(AppwriteConfig.APP_VERSION))
+        private set
+    var pairingToken by mutableStateOf(ecosystem.token())
+        private set
+    var linkedDevices by mutableStateOf(ecosystem.linkedDevices())
+        private set
+    var handoffCount by mutableStateOf(ecosystem.totalHandoffs())
         private set
 
     init {
@@ -130,6 +149,11 @@ class OriginViewModel(application: Application) : AndroidViewModel(application) 
         store.saveMemories(memories)
     }
 
+    fun rememberMessage(message: ChatMessage) {
+        addMemory(message.text)
+        note("Saved to the Library.")
+    }
+
     fun deleteMemory(id: String) {
         memories = memories.filterNot { it.id == id }
         store.saveMemories(memories)
@@ -158,6 +182,88 @@ class OriginViewModel(application: Application) : AndroidViewModel(application) 
 
     fun spaceName(spaceId: String?): String? =
         spaceId?.let { id -> spaces.firstOrNull { it.id == id }?.name }
+
+    // -- Ring 3: ecosystem ---------------------------------------------------
+
+    fun agentCard(): AgentCard = AgentCard.local(
+        identity = device,
+        appVersion = AppwriteConfig.APP_VERSION,
+        memoryCount = memories.size,
+        spaceCount = spaces.size,
+    )
+
+    fun agentCardJson(): String = agentCard().toPrettyJson()
+
+    fun rotatePairingToken() {
+        pairingToken = ecosystem.rotateToken()
+        note("New transfer token issued.")
+    }
+
+    fun renameDevice(name: String) {
+        ecosystem.renameDevice(name)
+        device = ecosystem.device(AppwriteConfig.APP_VERSION)
+        note("Device name updated.")
+    }
+
+    /** Build a self-contained handoff document for another Origin device. */
+    fun handoffJson(): String {
+        val token = if (pairingToken.isActive()) pairingToken else ecosystem.rotateToken().also {
+            pairingToken = it
+        }
+        return ContinuityPackage(
+            device = device,
+            card = agentCard(),
+            token = token,
+            snapshot = OriginSnapshot(messages, memories, spaces),
+        ).toPrettyJson()
+    }
+
+    fun a2aEnvelopePreview(): String = A2AEnvelope.message(
+        text = "remember the launch is Friday",
+        from = device.id,
+        to = linkedDevices.firstOrNull()?.id ?: device.id,
+    ).toWire()
+
+    /**
+     * Restore a handoff package: verify its schema and live transfer token,
+     * apply the snapshot, then record the sending device in the registry.
+     */
+    fun importHandoff(raw: String): Boolean {
+        val pkg = runCatching { ContinuityPackage.parse(raw) }.getOrNull()
+        if (pkg == null) {
+            notice = "That file is not an Origin handoff package."
+            return false
+        }
+        if (pkg.token != null && !pkg.token.isActive()) {
+            notice = "That transfer token has expired. Ask the other device for a fresh handoff."
+            return false
+        }
+        if (pkg.device.id == device.id) {
+            notice = "This handoff came from this same device."
+            return false
+        }
+        applySnapshot(pkg.snapshot)
+        linkedDevices = ecosystem.link(pkg.device)
+        handoffCount = ecosystem.recordHandoff()
+        notice = "Resumed from ${pkg.device.name}: ${pkg.snapshot.memories.size} memories, " +
+            "${pkg.snapshot.spaces.size} Spaces."
+        return true
+    }
+
+    fun unlinkDevice(id: String) {
+        linkedDevices = ecosystem.unlink(id)
+    }
+
+    private fun applySnapshot(snapshot: OriginSnapshot) {
+        messages = snapshot.messages
+        memories = snapshot.memories
+        spaces = snapshot.spaces
+        store.saveMessages(messages)
+        store.saveMemories(memories)
+        store.saveSpaces(spaces)
+    }
+
+    // -- Membership identity -------------------------------------------------
 
     fun signIn(email: String, password: String) {
         if (email.isBlank() || password.isBlank()) {
@@ -200,17 +306,14 @@ class OriginViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    // -- Portability ---------------------------------------------------------
+
     fun exportJson(): String = store.exportJson(messages, memories, spaces)
 
     fun importJson(raw: String) {
         runCatching { store.importJson(raw) }
             .onSuccess { snapshot ->
-                messages = snapshot.messages
-                memories = snapshot.memories
-                spaces = snapshot.spaces
-                store.saveMessages(messages)
-                store.saveMemories(memories)
-                store.saveSpaces(spaces)
+                applySnapshot(snapshot)
                 notice = "Imported ${messages.size} messages, ${memories.size} memories, ${spaces.size} Spaces."
             }
             .onFailure { notice = "That file is not a valid Origin Agent backup." }

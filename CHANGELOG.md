@@ -4,6 +4,49 @@ All notable changes to Origin Agent are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and versions use
 [Semantic Versioning](https://semver.org/).
 
+## [0.4.0] - 2026-12-13
+
+### Added
+
+- **Ring 3 foundations.** Transport-neutral ecosystem primitives that ship and
+  are covered by JVM tests:
+  - an A2A-shaped **agent card** (`origin-agent/a2a-card/1`) with identity,
+    skills, modes, capabilities and a declared local endpoint;
+  - a **JSON-RPC 2.0** `message/send` envelope with a typed text part;
+  - short-lived, grouped **pairing tokens** with a non-reversible fingerprint;
+  - a local **device registry** that remembers linked devices and handoff
+    counts;
+  - a verified **cross-device handoff package** that carries device identity,
+    the agent card, the transfer token and a portable snapshot.
+- **Nexus destination.** Replaces Discovery with three tabs: Overview
+  (delivered vs. ahead), Continuity (device, token, handoff, registry) and
+  Developer (agent card, envelope, SDK boundary and honest limits).
+- **Shared snapshot codec.** Backup/restore and Ring 3 handoff now use one
+  versioned `SnapshotCodec`, so a workspace has exactly one definition.
+- **Ring 3 tests.** Agent-card contract, envelope round-trip, token expiry and
+  matching, handoff round-trip and foreign-document rejection.
+
+### Changed
+
+- **Premium icon system.** Every icon is now drawn on a single 24dp grid with a
+  1.8dp round stroke, generated into `OriginIcons.kt` from Lucide geometry.
+  Material icon dependencies and ad-hoc Canvas glyphs are gone from navigation
+  and controls; the Origin sigil remains the one drawn brand mark.
+- **Whole-surface redesign.** Home, Agent, Spaces, Library and the settings
+  sheet were rebuilt on the new design system:scale-on-press surfaces, layered
+  glass, segmented controls, code blocks, icon tiles and honest status pills.
+- Discovery was renamed to **Nexus** and moved to the middle of the navigation
+  bar (`Home · Agent · Spaces · Nexus · Library`).
+- Version `0.4.0` (`versionCode` 5).
+- Light and dark palettes were refined for contrast and calm.
+
+### Security
+
+- Handoff packages require the declared schema and reject expired tokens; a
+  package from the same device is refused rather than re-applied.
+- The pairing token is a short-lived possession factor for a transfer, not a
+  password, and only a fingerprint is displayed after issuance.
+
 ## [0.3.1] - 2026-12-13
 
 ### Fixed

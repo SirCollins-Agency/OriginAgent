@@ -1,15 +1,21 @@
 package io.originlabs.originagent.ui.components
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,13 +24,18 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.LocalContentColor
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -43,12 +54,17 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.originlabs.originagent.ui.icons.OriginIcons
 import io.originlabs.originagent.ui.theme.ODL
 import io.originlabs.originagent.ui.theme.OriginDisplay
 
@@ -56,7 +72,11 @@ val AuroraBrush: Brush
     @Composable @ReadOnlyComposable
     get() = Brush.linearGradient(listOf(ODL.Mint, ODL.Sky, ODL.Violet))
 
-/** Ambient background: near-black canvas with two slow aurora fields. */
+val PrimaryBrush: Brush
+    @Composable @ReadOnlyComposable
+    get() = Brush.linearGradient(listOf(ODL.Mint, ODL.Sky))
+
+/** Ambient background: near-black canvas with restrained aurora fields. */
 @Composable
 fun AuroraBackdrop(modifier: Modifier = Modifier) {
     val transition = rememberInfiniteTransition(label = "aurora")
@@ -64,7 +84,7 @@ fun AuroraBackdrop(modifier: Modifier = Modifier) {
         initialValue = -1f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
-            animation = tween(26000, easing = LinearEasing),
+            animation = tween(38000, easing = LinearEasing),
             repeatMode = RepeatMode.Reverse,
         ),
         label = "drift",
@@ -80,42 +100,42 @@ fun AuroraBackdrop(modifier: Modifier = Modifier) {
         drawRect(Brush.verticalGradient(listOf(top, bottom, top)))
         val unit = size.maxDimension
         val mintCenter = Offset(
-            x = size.width * (0.86f + 0.06f * drift),
-            y = size.height * (0.08f + 0.03f * drift),
+            x = size.width * (0.88f + 0.05f * drift),
+            y = size.height * (0.06f + 0.02f * drift),
         )
         drawCircle(
             brush = Brush.radialGradient(
-                colors = listOf(mint.copy(alpha = 0.13f), Color.Transparent),
+                colors = listOf(mint.copy(alpha = 0.11f), Color.Transparent),
                 center = mintCenter,
-                radius = unit * 0.52f,
+                radius = unit * 0.50f,
             ),
-            radius = unit * 0.52f,
+            radius = unit * 0.50f,
             center = mintCenter,
         )
         val violetCenter = Offset(
-            x = size.width * (0.06f - 0.05f * drift),
-            y = size.height * (0.66f + 0.04f * drift),
+            x = size.width * (0.04f - 0.04f * drift),
+            y = size.height * (0.62f + 0.03f * drift),
         )
         drawCircle(
             brush = Brush.radialGradient(
-                colors = listOf(violet.copy(alpha = 0.10f), Color.Transparent),
+                colors = listOf(violet.copy(alpha = 0.08f), Color.Transparent),
                 center = violetCenter,
-                radius = unit * 0.48f,
+                radius = unit * 0.46f,
             ),
-            radius = unit * 0.48f,
+            radius = unit * 0.46f,
             center = violetCenter,
         )
         val skyCenter = Offset(
-            x = size.width * (0.5f + 0.1f * drift),
-            y = size.height * 0.98f,
+            x = size.width * (0.55f + 0.08f * drift),
+            y = size.height * 1.02f,
         )
         drawCircle(
             brush = Brush.radialGradient(
-                colors = listOf(sky.copy(alpha = 0.07f), Color.Transparent),
+                colors = listOf(sky.copy(alpha = 0.05f), Color.Transparent),
                 center = skyCenter,
-                radius = unit * 0.42f,
+                radius = unit * 0.40f,
             ),
-            radius = unit * 0.42f,
+            radius = unit * 0.40f,
             center = skyCenter,
         )
     }
@@ -134,7 +154,7 @@ fun OriginSigil(
         initialValue = 0f,
         targetValue = 360f,
         animationSpec = infiniteRepeatable(
-            animation = tween(28000, easing = LinearEasing),
+            animation = tween(30000, easing = LinearEasing),
             repeatMode = RepeatMode.Restart,
         ),
         label = "spin",
@@ -143,16 +163,16 @@ fun OriginSigil(
 
     Canvas(modifier.size(diameter)) {
         val radius = this.size.minDimension / 2f
-        val stroke = (radius * 0.085f).coerceAtLeast(1f)
-        val core = radius * 0.30f
+        val stroke = (radius * 0.08f).coerceAtLeast(1f)
+        val core = radius * 0.28f
 
         drawCircle(
             brush = Brush.radialGradient(
-                colors = listOf(colors[0].copy(alpha = 0.30f), Color.Transparent),
+                colors = listOf(colors[0].copy(alpha = 0.26f), Color.Transparent),
                 center = center,
                 radius = radius,
             ),
-            radius = radius * 0.92f,
+            radius = radius * 0.94f,
         )
 
         rotate(angle) {
@@ -166,7 +186,7 @@ fun OriginSigil(
                 style = Stroke(width = stroke, cap = StrokeCap.Round),
             )
             drawArc(
-                color = colors[2].copy(alpha = 0.55f),
+                color = colors[2].copy(alpha = 0.52f),
                 startAngle = 196f,
                 sweepAngle = 62f,
                 useCenter = false,
@@ -178,7 +198,7 @@ fun OriginSigil(
 
         rotate(-angle * 0.55f) {
             drawArc(
-                color = colors[1].copy(alpha = 0.75f),
+                color = colors[1].copy(alpha = 0.72f),
                 startAngle = 300f,
                 sweepAngle = 74f,
                 useCenter = false,
@@ -190,7 +210,7 @@ fun OriginSigil(
 
         drawCircle(
             brush = Brush.radialGradient(
-                colors = listOf(colors[1].copy(alpha = 0.45f), colors[2].copy(alpha = 0.10f), Color.Transparent),
+                colors = listOf(colors[1].copy(alpha = 0.38f), colors[2].copy(alpha = 0.08f), Color.Transparent),
                 center = center,
                 radius = core * 2.4f,
             ),
@@ -223,7 +243,7 @@ fun PresenceOrb(diameter: Dp, modifier: Modifier = Modifier) {
         initialValue = 0.94f,
         targetValue = 1.04f,
         animationSpec = infiniteRepeatable(
-            animation = tween(4200, easing = androidx.compose.animation.core.FastOutSlowInEasing),
+            animation = tween(4800, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse,
         ),
         label = "breath",
@@ -234,7 +254,7 @@ fun PresenceOrb(diameter: Dp, modifier: Modifier = Modifier) {
             val radius = this.size.minDimension / 2f
             drawCircle(
                 brush = Brush.radialGradient(
-                    colors = listOf(mint.copy(alpha = 0.16f), Color.Transparent),
+                    colors = listOf(mint.copy(alpha = 0.14f), Color.Transparent),
                     center = center,
                     radius = radius,
                 ),
@@ -245,41 +265,71 @@ fun PresenceOrb(diameter: Dp, modifier: Modifier = Modifier) {
     }
 }
 
+/**
+ * Scale-on-press wrapper. Quiet, instant feedback instead of a heavy ripple;
+ * every tappable surface in the product uses it.
+ */
+@Composable
+fun Pressable(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    content: @Composable () -> Unit,
+) {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed && enabled) 0.97f else 1f,
+        animationSpec = spring(stiffness = 640f, dampingRatio = 0.72f),
+        label = "press",
+    )
+    Box(
+        modifier
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
+            .clickable(
+                interactionSource = interaction,
+                indication = LocalIndication.current,
+                enabled = enabled,
+                onClick = onClick,
+            ),
+    ) {
+        content()
+    }
+}
+
 /** Frosted panel with a lit top edge. */
 @Composable
 fun GlassCard(
     modifier: Modifier = Modifier,
-    shape: RoundedCornerShape = RoundedCornerShape(26.dp),
+    shape: RoundedCornerShape = RoundedCornerShape(28.dp),
     glow: Color? = null,
     onClick: (() -> Unit)? = null,
     contentPadding: Dp = 20.dp,
     content: @Composable () -> Unit,
 ) {
-    Box(
-        modifier
-            .clip(shape)
-            .background(
-                Brush.verticalGradient(
-                    listOf(
-                        ODL.SurfaceRaised.copy(alpha = 0.92f),
-                        ODL.Surface.copy(alpha = 0.96f),
-                    ),
+    val surface: Modifier = modifier
+        .clip(shape)
+        .background(
+            Brush.verticalGradient(
+                listOf(
+                    ODL.SurfaceRaised.copy(alpha = 0.88f),
+                    ODL.Surface.copy(alpha = 0.94f),
                 ),
-            )
-            .border(
-                width = 1.dp,
-                brush = Brush.verticalGradient(
-                    listOf(ODL.LineBright, ODL.LineSoft),
-                ),
-                shape = shape,
-            )
-            .then(
-                if (onClick != null) {
-                    Modifier.clickable(onClick = onClick)
-                } else {
-                    Modifier
-                },
             ),
+        )
+        .border(
+            width = 1.dp,
+            brush = Brush.verticalGradient(listOf(ODL.LineBright, ODL.LineSoft)),
+            shape = shape,
+        )
+
+    Box(
+        surface.then(
+            if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier,
+        ),
     ) {
         if (glow != null) {
             Box(
@@ -287,9 +337,9 @@ fun GlassCard(
                     .matchParentSize()
                     .background(
                         Brush.radialGradient(
-                            colors = listOf(glow.copy(alpha = 0.12f), Color.Transparent),
+                            colors = listOf(glow.copy(alpha = 0.10f), Color.Transparent),
                             center = Offset(0f, 0f),
-                            radius = 460f,
+                            radius = 520f,
                         ),
                     ),
             )
@@ -304,34 +354,53 @@ fun GradientAction(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    leading: (@Composable () -> Unit)? = null,
+    icon: ImageVector? = null,
+    trailingIcon: ImageVector? = null,
 ) {
     val shape = RoundedCornerShape(18.dp)
-    Row(
+    Pressable(
+        onClick = onClick,
+        enabled = enabled,
         modifier = modifier
             .clip(shape)
             .then(
                 if (enabled) {
-                    Modifier.background(AuroraBrush)
+                    Modifier.background(PrimaryBrush)
                 } else {
                     Modifier.background(ODL.SurfaceRaised)
                 },
-            )
-            .clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = 22.dp, vertical = 15.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center,
+            ),
     ) {
-        if (leading != null) {
-            leading()
-            Spacer(Modifier.width(10.dp))
+        Row(
+            modifier = Modifier.padding(horizontal = 22.dp, vertical = 15.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center,
+        ) {
+            if (icon != null) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = if (enabled) ODL.TextOnAccent else ODL.TextMuted,
+                    modifier = Modifier.size(18.dp),
+                )
+                Spacer(Modifier.width(9.dp))
+            }
+            Text(
+                text = text,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = if (enabled) ODL.TextOnAccent else ODL.TextMuted,
+            )
+            if (trailingIcon != null) {
+                Spacer(Modifier.width(8.dp))
+                Icon(
+                    imageVector = trailingIcon,
+                    contentDescription = null,
+                    tint = if (enabled) ODL.TextOnAccent else ODL.TextMuted,
+                    modifier = Modifier.size(17.dp),
+                )
+            }
         }
-        Text(
-            text = text,
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.SemiBold,
-            color = if (enabled) ODL.TextOnAccent else ODL.TextMuted,
-        )
     }
 }
 
@@ -340,28 +409,38 @@ fun GhostAction(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    leading: (@Composable () -> Unit)? = null,
+    enabled: Boolean = true,
+    icon: ImageVector? = null,
 ) {
     val shape = RoundedCornerShape(18.dp)
-    Row(
+    Pressable(
+        onClick = onClick,
+        enabled = enabled,
         modifier = modifier
             .clip(shape)
-            .background(ODL.SurfaceRaised.copy(alpha = 0.7f))
-            .border(1.dp, ODL.LineSoft, shape)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 20.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center,
+            .background(ODL.SurfaceRaised.copy(alpha = 0.66f))
+            .border(1.dp, ODL.LineSoft, shape),
     ) {
-        if (leading != null) {
-            leading()
-            Spacer(Modifier.width(10.dp))
+        Row(
+            modifier = Modifier.padding(horizontal = 20.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center,
+        ) {
+            if (icon != null) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = ODL.TextSecondary,
+                    modifier = Modifier.size(17.dp),
+                )
+                Spacer(Modifier.width(9.dp))
+            }
+            Text(
+                text = text,
+                style = MaterialTheme.typography.labelLarge,
+                color = if (enabled) ODL.Text else ODL.TextMuted,
+            )
         }
-        Text(
-            text = text,
-            style = MaterialTheme.typography.labelLarge,
-            color = ODL.Text,
-        )
     }
 }
 
@@ -375,8 +454,8 @@ fun StatusPill(
     Row(
         modifier = modifier
             .clip(CircleShape)
-            .background(color.copy(alpha = 0.12f))
-            .border(1.dp, color.copy(alpha = 0.28f), CircleShape)
+            .background(color.copy(alpha = 0.10f))
+            .border(1.dp, color.copy(alpha = 0.24f), CircleShape)
             .padding(horizontal = 11.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -405,8 +484,8 @@ fun Tag(text: String, color: Color = ODL.TextSecondary, modifier: Modifier = Mod
         style = MaterialTheme.typography.labelSmall,
         color = color,
         modifier = modifier
-            .clip(RoundedCornerShape(7.dp))
-            .background(color.copy(alpha = 0.10f))
+            .clip(RoundedCornerShape(8.dp))
+            .background(color.copy(alpha = 0.09f))
             .padding(horizontal = 8.dp, vertical = 4.dp),
     )
 }
@@ -447,9 +526,19 @@ fun StatTile(
     label: String,
     accent: Color,
     modifier: Modifier = Modifier,
+    icon: ImageVector? = null,
 ) {
-    GlassCard(modifier = modifier, shape = RoundedCornerShape(20.dp), contentPadding = 16.dp) {
+    GlassCard(modifier = modifier, shape = RoundedCornerShape(22.dp), contentPadding = 16.dp) {
         Column {
+            if (icon != null) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = accent,
+                    modifier = Modifier.size(17.dp),
+                )
+                Spacer(Modifier.height(10.dp))
+            }
             Text(
                 text = value,
                 style = MaterialTheme.typography.headlineMedium.copy(fontFamily = OriginDisplay),
@@ -470,12 +559,27 @@ fun EmptyState(
     title: String,
     body: String,
     modifier: Modifier = Modifier,
+    icon: ImageVector = OriginIcons.Sparkles,
 ) {
     Column(
         modifier = modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        OriginSigil(diameter = 56.dp, animated = false)
+        Box(
+            Modifier
+                .size(64.dp)
+                .clip(RoundedCornerShape(22.dp))
+                .background(ODL.SurfaceRaised.copy(alpha = 0.7f))
+                .border(1.dp, ODL.LineSoft, RoundedCornerShape(22.dp)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = ODL.TextSecondary,
+                modifier = Modifier.size(26.dp),
+            )
+        }
         Spacer(Modifier.height(18.dp))
         Text(
             text = title,
@@ -518,88 +622,127 @@ fun ThinkingDots(color: Color = ODL.Mint, modifier: Modifier = Modifier) {
     }
 }
 
-enum class NavKind { HOME, AGENT, SPACES, DISCOVER, LIBRARY }
-
-/** Stroke-drawn navigation glyphs, matching the sigil's geometry. */
+/** Round glass control for a single icon. */
 @Composable
-fun NavGlyph(kind: NavKind, tint: Color, modifier: Modifier = Modifier) {
-    Canvas(modifier.size(23.dp)) {
-        val w = size.width
-        val h = size.height
-        val stroke = w * 0.075f
-        val style = Stroke(width = stroke, cap = StrokeCap.Round)
-        when (kind) {
-            NavKind.HOME -> {
-                val path = Path().apply {
-                    moveTo(w * 0.16f, h * 0.46f)
-                    lineTo(w * 0.5f, h * 0.18f)
-                    lineTo(w * 0.84f, h * 0.46f)
-                    lineTo(w * 0.84f, h * 0.82f)
-                    lineTo(w * 0.16f, h * 0.82f)
-                    close()
-                }
-                drawPath(path, color = tint, style = style)
-            }
-            NavKind.AGENT -> {
-                drawRoundRect(
+fun OriginIconButton(
+    icon: ImageVector,
+    contentDescription: String?,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    tint: Color = ODL.TextSecondary,
+    diameter: Dp = 42.dp,
+    iconSize: Dp = 19.dp,
+    filled: Boolean = false,
+) {
+    Pressable(
+        onClick = onClick,
+        modifier = modifier
+            .size(diameter)
+            .clip(CircleShape)
+            .background(if (filled) ODL.SurfaceRaised else ODL.SurfaceRaised.copy(alpha = 0.62f))
+            .border(1.dp, ODL.LineSoft, CircleShape),
+    ) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Icon(
+                imageVector = icon,
+                contentDescription = contentDescription,
+                tint = tint,
+                modifier = Modifier.size(iconSize),
+            )
+        }
+    }
+}
+
+/** Rounded accent tile that gives an icon a place to live. */
+@Composable
+fun IconTile(
+    icon: ImageVector,
+    tint: Color,
+    modifier: Modifier = Modifier,
+    size: Dp = 42.dp,
+    iconSize: Dp = 19.dp,
+    radius: Dp = 14.dp,
+) {
+    Box(
+        modifier
+            .size(size)
+            .clip(RoundedCornerShape(radius))
+            .background(tint.copy(alpha = 0.11f))
+            .border(1.dp, tint.copy(alpha = 0.20f), RoundedCornerShape(radius)),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = tint,
+            modifier = Modifier.size(iconSize),
+        )
+    }
+}
+
+/** A small, quiet segmented control. */
+@Composable
+fun OriginSegmented(
+    options: List<String>,
+    selected: Int,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(18.dp))
+            .background(ODL.SurfaceRaised.copy(alpha = 0.55f))
+            .border(1.dp, ODL.LineSoft, RoundedCornerShape(18.dp))
+            .padding(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        options.forEachIndexed { index, label ->
+            val active = selected == index
+            val background by animateColorAsState(
+                targetValue = if (active) ODL.Surface else Color.Transparent,
+                animationSpec = tween(220),
+                label = "segment$index",
+            )
+            val tint by animateColorAsState(
+                targetValue = if (active) ODL.Text else ODL.TextMuted,
+                animationSpec = tween(220),
+                label = "segmentTint$index",
+            )
+            Pressable(
+                onClick = { onSelect(index) },
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(background)
+                    .then(
+                        if (active) {
+                            Modifier.border(1.dp, ODL.LineSoft, RoundedCornerShape(14.dp))
+                        } else {
+                            Modifier
+                        },
+                    ),
+            ) {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelMedium,
                     color = tint,
-                    topLeft = Offset(w * 0.15f, h * 0.20f),
-                    size = Size(w * 0.70f, h * 0.50f),
-                    cornerRadius = CornerRadius(w * 0.22f),
-                    style = style,
-                )
-                drawLine(
-                    color = tint,
-                    start = Offset(w * 0.34f, h * 0.70f),
-                    end = Offset(w * 0.30f, h * 0.86f),
-                    strokeWidth = stroke,
-                    cap = StrokeCap.Round,
-                )
-            }
-            NavKind.SPACES -> {
-                val gap = w * 0.06f
-                val cell = (w - gap * 3f) / 2f
-                repeat(2) { row ->
-                    repeat(2) { column ->
-                        drawRoundRect(
-                            color = tint.copy(alpha = if (row == 0 && column == 0) 1f else 0.55f),
-                            topLeft = Offset(gap + column * (cell + gap), gap + row * (cell + gap)),
-                            size = Size(cell, cell),
-                            cornerRadius = CornerRadius(w * 0.10f),
-                            style = Stroke(width = stroke * 0.9f),
-                        )
-                    }
-                }
-            }
-            NavKind.DISCOVER -> {
-                drawCircle(color = tint, radius = w * 0.36f, style = style)
-                val needle = Path().apply {
-                    moveTo(w * 0.62f, h * 0.38f)
-                    lineTo(w * 0.55f, h * 0.55f)
-                    lineTo(w * 0.38f, h * 0.62f)
-                    lineTo(w * 0.45f, h * 0.45f)
-                    close()
-                }
-                drawPath(needle, color = tint, style = Stroke(width = stroke * 0.85f, cap = StrokeCap.Round))
-            }
-            NavKind.LIBRARY -> {
-                drawRoundRect(
-                    color = tint,
-                    topLeft = Offset(w * 0.22f, h * 0.16f),
-                    size = Size(w * 0.56f, h * 0.68f),
-                    cornerRadius = CornerRadius(w * 0.12f),
-                    style = style,
-                )
-                drawLine(
-                    color = tint,
-                    start = Offset(w * 0.34f, h * 0.16f),
-                    end = Offset(w * 0.34f, h * 0.84f),
-                    strokeWidth = stroke * 0.8f,
-                    cap = StrokeCap.Round,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 10.dp),
                 )
             }
         }
     }
+}
+
+enum class NavKind(val label: String, val icon: ImageVector) {
+    HOME("Home", OriginIcons.House),
+    AGENT("Agent", OriginIcons.Sparkles),
+    SPACES("Spaces", OriginIcons.Layers),
+    NEXUS("Nexus", OriginIcons.Compass),
+    LIBRARY("Library", OriginIcons.Library),
 }
 
 @Composable
@@ -608,53 +751,71 @@ fun OriginNavBar(
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val items = listOf(
-        "Home" to NavKind.HOME,
-        "Agent" to NavKind.AGENT,
-        "Spaces" to NavKind.SPACES,
-        "Discovery" to NavKind.DISCOVER,
-        "Library" to NavKind.LIBRARY,
-    )
+    val haptics = LocalHapticFeedback.current
     Row(
         modifier = modifier
             .navigationBarsPadding()
-            .padding(horizontal = 18.dp, vertical = 10.dp)
+            .padding(horizontal = 16.dp, vertical = 10.dp)
             .fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
-            .background(ODL.Surface.copy(alpha = 0.94f))
-            .border(1.dp, ODL.LineSoft, RoundedCornerShape(24.dp))
-            .padding(horizontal = 8.dp, vertical = 8.dp),
+            .clip(RoundedCornerShape(28.dp))
+            .background(ODL.Surface.copy(alpha = 0.92f))
+            .border(1.dp, ODL.LineSoft, RoundedCornerShape(28.dp))
+            .padding(horizontal = 7.dp, vertical = 7.dp),
         horizontalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        items.forEachIndexed { index, (label, kind) ->
+        NavKind.entries.forEachIndexed { index, kind ->
             val active = selected == index
-            Column(
+            val tint by animateColorAsState(
+                targetValue = if (active) ODL.Mint else ODL.TextMuted,
+                animationSpec = tween(220),
+                label = "navTint$index",
+            )
+            val scale by animateFloatAsState(
+                targetValue = if (active) 1f else 0.94f,
+                animationSpec = spring(stiffness = 520f, dampingRatio = 0.7f),
+                label = "navScale$index",
+            )
+            val background by animateColorAsState(
+                targetValue = if (active) ODL.Mint.copy(alpha = 0.10f) else Color.Transparent,
+                animationSpec = tween(220),
+                label = "navBg$index",
+            )
+            Pressable(
+                onClick = {
+                    if (!active) {
+                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        onSelect(index)
+                    }
+                },
                 modifier = Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(
-                        if (active) {
-                            Brush.verticalGradient(
-                                listOf(ODL.Mint.copy(alpha = 0.16f), ODL.Sky.copy(alpha = 0.06f)),
-                            )
-                        } else {
-                            Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent))
-                        },
-                    )
-                    .clickable { onSelect(index) }
-                    .padding(vertical = 9.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(background),
             ) {
-                NavGlyph(
-                    kind = kind,
-                    tint = if (active) ODL.Mint else ODL.TextMuted,
-                )
-                Spacer(Modifier.height(5.dp))
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.5.sp),
-                    color = if (active) ODL.Mint else ODL.TextMuted,
-                )
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 9.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Icon(
+                        imageVector = kind.icon,
+                        contentDescription = kind.label,
+                        tint = tint,
+                        modifier = Modifier
+                            .size(21.dp)
+                            .graphicsLayer {
+                                scaleX = scale
+                                scaleY = scale
+                            },
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = kind.label,
+                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.5.sp),
+                        color = tint,
+                    )
+                }
             }
         }
     }
@@ -670,7 +831,7 @@ fun spaceBrush(index: Int): Brush {
         listOf(ODL.Amber, ODL.Mint),
     )
     val pair = palettes[index.mod(palettes.size)]
-    return Brush.linearGradient(pair.map { it.copy(alpha = 0.24f) } + listOf(ODL.SurfaceRaised.copy(alpha = 0.2f)))
+    return Brush.linearGradient(pair.map { it.copy(alpha = 0.20f) } + listOf(ODL.SurfaceRaised.copy(alpha = 0.16f)))
 }
 
 @Composable
@@ -702,4 +863,31 @@ fun AccentText(text: String, style: TextStyle = MaterialTheme.typography.bodyMed
         text = text,
         style = style.copy(brush = AuroraBrush),
     )
+}
+
+/** Monospaced block for protocol output and tokens. */
+@Composable
+fun CodeBlock(text: String, modifier: Modifier = Modifier, maxHeight: Dp = 260.dp) {
+    Box(
+        modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(18.dp))
+            .background(ODL.SurfaceSunken)
+            .border(1.dp, ODL.LineSoft, RoundedCornerShape(18.dp))
+            .padding(14.dp),
+    ) {
+        BasicText(
+            text = text,
+            style = MaterialTheme.typography.bodySmall.copy(
+                fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+                fontSize = 11.5.sp,
+                lineHeight = 17.sp,
+                color = ODL.TextSecondary,
+            ),
+            modifier = Modifier
+                .heightIn(max = maxHeight)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState()),
+        )
+    }
 }

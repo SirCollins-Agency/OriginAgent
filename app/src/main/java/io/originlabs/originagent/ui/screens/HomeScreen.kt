@@ -23,11 +23,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.ArrowForward
-import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -47,13 +44,17 @@ import io.originlabs.originagent.ui.OriginViewModel
 import io.originlabs.originagent.ui.components.AuroraBrush
 import io.originlabs.originagent.ui.components.GlassCard
 import io.originlabs.originagent.ui.components.GradientAction
+import io.originlabs.originagent.ui.components.IconTile
+import io.originlabs.originagent.ui.components.OriginIconButton
 import io.originlabs.originagent.ui.components.OriginSigil
 import io.originlabs.originagent.ui.components.PresenceOrb
+import io.originlabs.originagent.ui.components.Pressable
 import io.originlabs.originagent.ui.components.SectionHeading
 import io.originlabs.originagent.ui.components.StatTile
 import io.originlabs.originagent.ui.components.StatusPill
 import io.originlabs.originagent.ui.components.accentFor
 import io.originlabs.originagent.ui.components.spaceBrush
+import io.originlabs.originagent.ui.icons.OriginIcons
 import io.originlabs.originagent.ui.theme.ODL
 import io.originlabs.originagent.ui.theme.OriginDisplay
 import java.time.LocalDate
@@ -66,7 +67,8 @@ fun HomeScreen(
     viewModel: OriginViewModel,
     onOpenAgent: () -> Unit,
     onOpenSpaces: () -> Unit,
-    onOpenDiscover: () -> Unit,
+    onOpenNexus: () -> Unit,
+    onOpenLibrary: () -> Unit,
     onSettings: () -> Unit,
     onAsk: (String) -> Unit,
 ) {
@@ -80,8 +82,8 @@ fun HomeScreen(
         modifier = Modifier
             .fillMaxSize()
             .statusBarsPadding(),
-        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 124.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp),
+        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 128.dp),
+        verticalArrangement = Arrangement.spacedBy(22.dp),
     ) {
         item { BrandBar(viewModel, onSettings) }
 
@@ -99,22 +101,24 @@ fun HomeScreen(
                     color = ODL.Text,
                 )
                 Text(
-                    text = "Where should we begin?",
+                    text = "What should we make possible?",
                     style = MaterialTheme.typography.displaySmall.copy(brush = AuroraBrush),
                 )
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(12.dp))
                 Text(
-                    text = "Your local-first agent is ready. Nothing leaves this device unless you ask it to.",
+                    text = "One agent for thought, memory and action — private by default, on this device.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = ODL.TextSecondary,
                 )
             }
         }
 
+        item { AskBar(onOpenAgent) }
+
         item {
             GlassCard(glow = ODL.Mint, onClick = onOpenAgent, contentPadding = 22.dp) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    PresenceOrb(112.dp)
+                    PresenceOrb(92.dp)
                     Spacer(Modifier.width(18.dp))
                     Column(Modifier.weight(1f)) {
                         StatusPill("On-device")
@@ -126,7 +130,7 @@ fun HomeScreen(
                         )
                         Spacer(Modifier.height(4.dp))
                         Text(
-                            text = "Guest Mode · private by default · no account needed",
+                            text = "Guest Mode · no account needed · nothing leaves this device",
                             style = MaterialTheme.typography.bodySmall,
                             color = ODL.TextMuted,
                         )
@@ -137,14 +141,50 @@ fun HomeScreen(
                     text = "Talk to Origin",
                     onClick = onOpenAgent,
                     modifier = Modifier.fillMaxWidth(),
-                    leading = {
-                        Icon(
-                            Icons.Rounded.ArrowForward,
-                            contentDescription = null,
-                            tint = ODL.TextOnAccent,
-                            modifier = Modifier.size(18.dp),
-                        )
-                    },
+                    icon = OriginIcons.MessageSquare,
+                    trailingIcon = OriginIcons.ArrowUp,
+                )
+            }
+        }
+
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                QuickAction(
+                    "New chat",
+                    "Start with a thought",
+                    OriginIcons.Sparkles,
+                    ODL.Mint,
+                    onOpenAgent,
+                    Modifier.weight(1f),
+                )
+                QuickAction(
+                    "Spaces",
+                    "Context, grouped",
+                    OriginIcons.Layers,
+                    ODL.Sky,
+                    onOpenSpaces,
+                    Modifier.weight(1f),
+                )
+            }
+        }
+
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                QuickAction(
+                    "Nexus",
+                    "Ring 3 · continuity",
+                    OriginIcons.Compass,
+                    ODL.Violet,
+                    onOpenNexus,
+                    Modifier.weight(1f),
+                )
+                QuickAction(
+                    "Library",
+                    "Everything kept",
+                    OriginIcons.Library,
+                    ODL.Amber,
+                    onOpenLibrary,
+                    Modifier.weight(1f),
                 )
             }
         }
@@ -155,18 +195,21 @@ fun HomeScreen(
                     value = viewModel.messages.count { it.role == MessageRole.USER }.toString(),
                     label = "MESSAGES",
                     accent = ODL.Mint,
+                    icon = OriginIcons.MessageSquare,
                     modifier = Modifier.weight(1f),
                 )
                 StatTile(
                     value = viewModel.memories.size.toString(),
                     label = "MEMORIES",
                     accent = ODL.Sky,
+                    icon = OriginIcons.Database,
                     modifier = Modifier.weight(1f),
                 )
                 StatTile(
                     value = viewModel.spaces.size.toString(),
                     label = "SPACES",
                     accent = ODL.Violet,
+                    icon = OriginIcons.Layers,
                     modifier = Modifier.weight(1f),
                 )
             }
@@ -180,42 +223,17 @@ fun HomeScreen(
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    PromptChip("What can you do?", onAsk)
-                    PromptChip("Show my spaces", onAsk)
-                    PromptChip("Ring status", onAsk)
-                    PromptChip("Remember the launch is Friday", onAsk)
+                    PromptChip(OriginIcons.Sparkles, "What can you do?", onAsk)
+                    PromptChip(OriginIcons.Layers, "Show my spaces", onAsk)
+                    PromptChip(OriginIcons.Compass, "Ring status", onAsk)
+                    PromptChip(OriginIcons.Database, "Remember the launch is Friday", onAsk)
                 }
             }
         }
 
         if (lastAgent != null) {
             item {
-                GlassCard(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(24.dp),
-                    onClick = onOpenAgent,
-                    contentPadding = 20.dp,
-                ) {
-                    Column {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            StatusPill("Continue", color = ODL.Sky)
-                            Spacer(Modifier.weight(1f))
-                            Text(
-                                text = "Open agent →",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = ODL.TextMuted,
-                            )
-                        }
-                        Spacer(Modifier.height(12.dp))
-                        Text(
-                            text = lastAgent.text,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = ODL.TextSecondary,
-                            maxLines = 3,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                }
+                ContinueCard(lastAgent, onOpenAgent)
             }
         }
 
@@ -252,14 +270,14 @@ fun HomeScreen(
             }
         }
 
-        item { RingProgressCard(onOpenDiscover) }
+        item { RingProgressCard(onOpenNexus) }
     }
 }
 
 @Composable
 private fun BrandBar(viewModel: OriginViewModel, onSettings: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        OriginSigil(diameter = 36.dp, animated = false)
+        OriginSigil(diameter = 34.dp, animated = false)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(
@@ -281,31 +299,151 @@ private fun BrandBar(viewModel: OriginViewModel, onSettings: () -> Unit) {
             text = viewModel.accessLabel,
             color = if (viewModel.identity.email != null) ODL.Sky else ODL.Mint,
         )
-        Spacer(Modifier.width(6.dp))
-        IconButton(onClick = onSettings) {
-            Icon(
-                Icons.Rounded.Settings,
-                contentDescription = "Settings",
-                tint = ODL.TextSecondary,
-                modifier = Modifier.size(21.dp),
+        Spacer(Modifier.width(8.dp))
+        OriginIconButton(
+            icon = OriginIcons.Settings2,
+            contentDescription = "Settings",
+            onClick = onSettings,
+            diameter = 40.dp,
+        )
+    }
+}
+
+@Composable
+private fun AskBar(onOpenAgent: () -> Unit) {
+    GlassCard(
+        shape = RoundedCornerShape(24.dp),
+        contentPadding = 14.dp,
+        onClick = onOpenAgent,
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconTile(OriginIcons.Sparkles, ODL.Mint, size = 40.dp, iconSize = 18.dp)
+            Spacer(Modifier.width(13.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = "Ask Origin anything",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = ODL.TextSecondary,
+                )
+                Text(
+                    text = "Local intelligence, instantly available",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = ODL.TextMuted,
+                )
+            }
+            Box(
+                Modifier
+                    .size(36.dp)
+                    .clip(CircleShape)
+                    .background(ODL.SurfaceRaised)
+                    .border(1.dp, ODL.LineSoft, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = OriginIcons.ArrowUp,
+                    contentDescription = null,
+                    tint = ODL.Mint,
+                    modifier = Modifier.size(17.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun QuickAction(
+    title: String,
+    subtitle: String,
+    icon: ImageVector,
+    tint: Color,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Pressable(
+        onClick = onClick,
+        modifier = modifier
+            .clip(RoundedCornerShape(22.dp))
+            .background(ODL.Surface.copy(alpha = 0.72f))
+            .border(1.dp, ODL.LineSoft, RoundedCornerShape(22.dp)),
+    ) {
+        Column(Modifier.padding(16.dp)) {
+            IconTile(icon, tint, size = 38.dp, iconSize = 18.dp, radius = 13.dp)
+            Spacer(Modifier.height(13.dp))
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleSmall,
+                color = ODL.Text,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Spacer(Modifier.height(2.dp))
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.labelSmall,
+                color = ODL.TextMuted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }
 }
 
 @Composable
-private fun PromptChip(text: String, onAsk: (String) -> Unit) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.labelLarge,
-        color = ODL.TextSecondary,
+private fun PromptChip(icon: ImageVector, text: String, onAsk: (String) -> Unit) {
+    Row(
         modifier = Modifier
-            .clip(RoundedCornerShape(14.dp))
-            .background(ODL.SurfaceRaised.copy(alpha = 0.75f))
-            .border(1.dp, ODL.LineSoft, RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(15.dp))
+            .background(ODL.SurfaceRaised.copy(alpha = 0.72f))
+            .border(1.dp, ODL.LineSoft, RoundedCornerShape(15.dp))
             .clickable { onAsk(text) }
-            .padding(horizontal = 15.dp, vertical = 11.dp),
-    )
+            .padding(horizontal = 14.dp, vertical = 11.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = ODL.TextMuted,
+            modifier = Modifier.size(14.dp),
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelLarge,
+            color = ODL.TextSecondary,
+        )
+    }
+}
+
+@Composable
+private fun ContinueCard(message: ChatMessage, onOpenAgent: () -> Unit) {
+    GlassCard(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        onClick = onOpenAgent,
+        contentPadding = 20.dp,
+    ) {
+        Column {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconTile(OriginIcons.MessageSquare, ODL.Sky, size = 34.dp, iconSize = 15.dp, radius = 11.dp)
+                Spacer(Modifier.width(10.dp))
+                StatusPill("Continue", color = ODL.Sky)
+                Spacer(Modifier.weight(1f))
+                Icon(
+                    imageVector = OriginIcons.ArrowRight,
+                    contentDescription = null,
+                    tint = ODL.TextMuted,
+                    modifier = Modifier.size(16.dp),
+                )
+            }
+            Spacer(Modifier.height(12.dp))
+            Text(
+                text = message.text,
+                style = MaterialTheme.typography.bodyMedium,
+                color = ODL.TextSecondary,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
 }
 
 @Composable
@@ -316,48 +454,56 @@ private fun SpacePreviewCard(
     index: Int,
     onClick: () -> Unit,
 ) {
-    Box(
-        Modifier
-            .width(176.dp)
-            .height(150.dp)
+    Pressable(
+        onClick = onClick,
+        modifier = Modifier
+            .width(180.dp)
+            .height(156.dp)
             .clip(RoundedCornerShape(24.dp))
             .background(spaceBrush(index))
             .border(
                 1.dp,
                 Brush.linearGradient(listOf(ODL.LineBright, ODL.LineSoft)),
                 RoundedCornerShape(24.dp),
-            )
-            .clickable(onClick = onClick)
-            .padding(18.dp),
+            ),
     ) {
-        Text(
-            text = name.take(1).uppercase(Locale.getDefault()),
-            style = MaterialTheme.typography.displayLarge.copy(fontSize = 72.sp),
-            color = ODL.Text.copy(alpha = 0.05f),
-            modifier = Modifier.align(Alignment.BottomEnd),
-        )
-        Column {
+        Box(Modifier.padding(18.dp)) {
             Text(
-                text = name,
-                style = MaterialTheme.typography.titleMedium,
-                color = ODL.Text,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                text = name.take(1).uppercase(Locale.getDefault()),
+                style = MaterialTheme.typography.displayLarge.copy(fontSize = 76.sp),
+                color = ODL.Text.copy(alpha = 0.045f),
+                modifier = Modifier.align(Alignment.BottomEnd),
             )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = purpose.ifBlank { "A space for context." },
-                style = MaterialTheme.typography.bodySmall,
-                color = ODL.TextSecondary.copy(alpha = 0.9f),
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Spacer(Modifier.weight(1f))
-            Text(
-                text = "$memories ${if (memories == 1) "memory" else "memories"}",
-                style = MaterialTheme.typography.labelSmall,
-                color = accentFor(index),
-            )
+            Column {
+                Icon(
+                    imageVector = OriginIcons.Layers,
+                    contentDescription = null,
+                    tint = accentFor(index),
+                    modifier = Modifier.size(17.dp),
+                )
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    text = name,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = ODL.Text,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = purpose.ifBlank { "A space for context." },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = ODL.TextSecondary.copy(alpha = 0.9f),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Spacer(Modifier.weight(1f))
+                Text(
+                    text = "$memories ${if (memories == 1) "memory" else "memories"}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = accentFor(index),
+                )
+            }
         }
     }
 }
@@ -371,12 +517,12 @@ private data class RingRow(
 )
 
 @Composable
-private fun RingProgressCard(onOpenDiscover: () -> Unit) {
+private fun RingProgressCard(onOpenNexus: () -> Unit) {
     val rows = listOf(
         RingRow(0, "Trust & foundation", "Delivered", 1f, ODL.Mint),
-        RingRow(1, "Essential intelligence", "Shell", 0.35f, ODL.Sky),
-        RingRow(2, "Autonomous intelligence", "Planned", 0f, ODL.Violet),
-        RingRow(3, "Universal ecosystem", "Planned", 0f, ODL.Amber),
+        RingRow(1, "Essential intelligence", "Live shell", 0.55f, ODL.Sky),
+        RingRow(2, "Autonomous intelligence", "Ahead", 0f, ODL.Violet),
+        RingRow(3, "Universal ecosystem", "Foundations", 0.4f, ODL.Amber),
     )
     GlassCard(contentPadding = 22.dp) {
         Column {
@@ -393,7 +539,7 @@ private fun RingProgressCard(onOpenDiscover: () -> Unit) {
                     color = ODL.TextMuted,
                     modifier = Modifier
                         .clip(RoundedCornerShape(8.dp))
-                        .clickable(onClick = onOpenDiscover)
+                        .clickable(onClick = onOpenNexus)
                         .padding(4.dp),
                 )
             }
@@ -452,7 +598,7 @@ private fun RingProgressCard(onOpenDiscover: () -> Unit) {
                 Spacer(Modifier.height(14.dp))
             }
             Text(
-                text = "Ring 1 shell means interaction, Memory and Spaces only. Models, tools and automation are not in this build.",
+                text = "Ring 3 foundations are in this build: an A2A agent card, device identity and verified cross-device handoff. Ring 2 planning, tools and automation remain ahead.",
                 style = MaterialTheme.typography.bodySmall,
                 color = ODL.TextMuted,
             )
