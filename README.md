@@ -79,14 +79,28 @@ working without Appwrite.
 
 ### Appwrite MCP
 
-The hosted MCP server (`https://mcp.appwrite.io`, OAuth) is configured under
-`mcp.servers` in the OpenCode global config at
-`~/.config/opencode/opencode.json`. Authenticate once per machine from
-OpenCode: run `/mcps`, select **appwrite**, and complete the browser sign-in.
-The CLI equivalent is `opencode mcp auth appwrite`.
+The hosted MCP server (`https://mcp.appwrite.io`, OAuth) is configured in the
+OpenCode global config at `~/.config/opencode/opencode.json`:
 
-Config changes apply live, so no restart is needed. Once connected, verify with
-the `appwrite_get_context` tool.
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "appwrite": {
+      "type": "remote",
+      "enabled": true,
+      "url": "https://mcp.appwrite.io"
+    }
+  }
+}
+```
+
+Authenticate once per machine: open the Appwrite console authorization link
+issued by `opencode mcp auth appwrite` (or `/mcps` → **appwrite**), sign in, and
+approve. Credentials are stored as an OAuth token; no API key is used.
+
+Config changes apply live. Once connected, verify with `appwrite_get_context`
+(the Appwrite tools appear automatically in the agent session).
 
 ## Appwrite SDK licensing
 
