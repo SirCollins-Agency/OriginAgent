@@ -4,9 +4,11 @@ QVAC appears in Origin Agent in two distinct ways, and the app keeps them
 separate instead of blurring them into one claim:
 
 1. **A bundled runtime for GGUF models.** QVAC's preview Android LLM SDK
-   (`io.tether:qvac-sdk-android-llm:0.26.0`) is vendored unmodified under
-   `third_party/qvac-maven` and packaged in the APK. It runs `.gguf` files
-   entirely on the phone.
+   (`io.tether:qvac-sdk-android-llm:0.26.0`) is unmodified Tether's published
+   Maven archive. `scripts/fetch-qvac.sh` fetches it into `third_party/qvac-maven`
+   (gitignored; Gradle runs the script when the tree is absent) and verifies the
+   archive against Tether's published SHA-256 before unpacking. It is packaged in
+   the APK and runs `.gguf` files entirely on the phone.
 2. **An endpoint adapter.** A QVAC node, Ollama, LM Studio or any
    OpenAI-compatible server can still be configured and probed over HTTP.
 

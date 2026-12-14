@@ -172,7 +172,7 @@ the source stays in this private repository.
 │       └── MainActivity.kt  Entry point
 ├── core/                    Rust workspace (Ring 0 contracts)
 │   └── origin-core/
-├── third_party/qvac-maven/   Vendored QVAC preview SDK (GitHub Release archive)
+├── third_party/qvac-maven/   QVAC preview SDK, fetched by scripts/fetch-qvac.sh (gitignored)
 ├── docs/                    Blueprint, roadmap, architecture, Ring 3, ring status
 ├── gradle/libs.versions.toml
 ├── appwrite.config.json     Appwrite CLI project link
@@ -199,6 +199,11 @@ cargo test --manifest-path core/Cargo.toml
 The Android baseline is **Android 8.0 (API 26)** with a **4 GB RAM** reference
 device. That is a floor, not a promise of optimized performance; real-device
 testing decides what each device can support.
+
+The first Gradle sync downloads QVAC's published Maven archive
+(`scripts/fetch-qvac.sh`) into `third_party/qvac-maven`, checks it against
+Tether's published SHA-256 and unpacks it. That tree is gitignored, so a build
+needs network access once; later builds reuse it.
 
 ## Appwrite
 

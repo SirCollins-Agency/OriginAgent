@@ -70,9 +70,10 @@ are not bundled in the application.
 
 ## Bundled QVAC runtime
 
-`qvac-sdk-android-llm` 0.26.0 and `qvac-sdk-kotlin` 0.26.0 are vendored
-unmodified from Tether's published Maven archive under
-`third_party/qvac-maven` and packaged in the APK. QVAC is Apache-2.0. Its
+`qvac-sdk-android-llm` 0.26.0 and `qvac-sdk-kotlin` 0.26.0 are unmodified
+Tether's published Maven archive. `scripts/fetch-qvac.sh` fetches the archive
+into `third_party/qvac-maven` at build time (the tree is gitignored and checked
+against Tether's published SHA-256), and the result is packaged in the APK. QVAC is Apache-2.0. Its
 license text and NOTICE ship inside the AAR (`assets/qvac/LICENSE` and
 `assets/qvac/NOTICE`) and remain part of the application.
 

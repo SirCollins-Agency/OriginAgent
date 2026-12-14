@@ -1,0 +1,4 @@
+# QVAC's published Maven tree is fetched at build time (scripts/fetch-qvac.sh),
+# never committed: it is ~52 MB of binaries.
+/qvac-maven/
+/*.zip
