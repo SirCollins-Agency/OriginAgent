@@ -140,6 +140,8 @@ Latest public Android build: **[Download page](https://sircollins-agency.github.
   the landing page and GitHub Releases serve the same binary.
 - This build is **130,067,731 bytes** with SHA-256
   `76c8c52d7beab181bf768dff28e1bd32fd57b63aeb697126cd6a8ed947b415d7`.
+- The same checksum file is mirrored in Appwrite Storage:
+  [`SHA256SUMS-v1.1.0.txt`](https://fra.cloud.appwrite.io/v1/storage/buckets/downloads/files/sha256sums-v1.1.0/download?project=6b1d1bf60017dd0ef7d7).
 - The `v1.1.0` tag is built and published by the tag-triggered release workflow.
   The Appwrite `downloads` bucket keeps 1.0.0 and earlier builds and the 1.1.0
   checksums; its free-plan limit is 50 MB per file, so the larger 1.1.0 APK is
