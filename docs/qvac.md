@@ -1,28 +1,66 @@
 # QVAC local inference
 
-QVAC is the first-choice local model runtime in Origin Agent. It is adopted
-strategically, not decoratively:
+QVAC appears in Origin Agent in two distinct ways, and the app keeps them
+separate instead of blurring them into one claim:
 
-- **One seam.** Every model call goes through `QvacClient`. The rest of the app
-  never talks to a model endpoint directly, so the runtime can be swapped
-  without touching conversation, planning or memory code.
-- **Provider-neutral transport.** The adapter speaks the OpenAI-compatible HTTP
-  shape that QVAC nodes and local model servers commonly expose: `GET /v1/models`
-  and `POST /v1/chat/completions`. No native binaries are bundled, so the APK
-  stays small and the app still builds on constrained machines.
-- **Honest fallback.** If QVAC is disabled or the node is unreachable, the
-  deterministic `OriginEngine` answers. Guest Mode never depends on a model or
-  a network.
-- **Explicit configuration.** A person chooses the endpoint, model id and
-  optional bearer token. Nothing is scanned, discovered or silently routed to
-  a cloud service.
-- **Visible routing.** `IntelligenceRouter` returns the decision and the reason
-  (QVAC local, requested-but-unreachable, or Origin local) so the interface can
-  show which intelligence answered.
+1. **A bundled runtime for GGUF models.** QVAC's preview Android LLM SDK
+   (`io.tether:qvac-sdk-android-llm:0.26.0`) is vendored unmodified under
+   `third_party/qvac-maven` and packaged in the APK. It runs `.gguf` files
+   entirely on the phone.
+2. **An endpoint adapter.** A QVAC node, Ollama, LM Studio or any
+   OpenAI-compatible server can still be configured and probed over HTTP.
 
-## Configuration
+The deterministic `OriginEngine` remains the floor when neither path can answer.
 
-`ModelHubRepository` stores the QVAC profile locally:
+## Bundled GGUF runtime
+
+- `QvacLocalEngine` connects to `QvacWorkerService` through
+  `AndroidServiceTransport`. The runtime lives in its own `:qvac_worker`
+  process, so native addon memory never enters the UI process.
+- A GGUF is loaded with `models.load(source = <app-private path>,
+  modelType = "llamacpp-completion", modelConfig = {threads, ctxSize, device})`,
+  the prompt is sent as a system message plus recent turns, and
+  `completion.run(..., stream = false)` returns the answer.
+- One model stays resident between turns and is unloaded when the format or
+  file changes. LiteRT-LM and MediaPipe are closed before QVAC is used, and
+  QVAC is closed before either of them loads: a 4 GB phone never holds two
+  engines.
+- Every failure is surfaced with its reason. A model that cannot load, a
+  worker that stops, or an unsupported device produces text in the Agent reply
+  instead of silence.
+
+### Device support
+
+| Device | GGUF via QVAC | `.litertlm` via LiteRT-LM | `.task` via MediaPipe |
+| --- | --- | --- | --- |
+| Android 9+ (API 29+), 64-bit ARM | Yes | Yes | Yes |
+| Android 8 (API 26–28), 64-bit ARM | No — runtime refuses with a reason | Yes | Yes |
+| 32-bit ARM only | No — runtime refuses with a reason | No (no 32-bit LiteRT-LM build) | Yes |
+
+The Models screen marks a GGUF file as unavailable on a device that cannot run
+it, before a download starts. The APK installs on all of the devices above.
+
+QVAC's AAR declares `minSdkVersion 29`; the app's manifest uses
+`tools:overrideLibrary` for `io.tether.qvac.sdk.barekit` and the runtime is
+never touched below API 29. The ABI filter ships `arm64-v8a` and `armeabi-v7a`.
+
+## Model discovery and catalogue
+
+- `LocalModelCatalogue` holds six hand-checked models with pinned size and
+  SHA-256, from 176 MB to 1.6 GB.
+- `ModelBrowser` searches the public Hugging Face LiteRT and GGUF
+  text-generation catalogues, reads each repository's real file tree, and
+  lists `.litertlm`, `.task` and `.gguf` files with size, quantisation and the
+  publisher's SHA-256.
+- `recommend()` picks the smallest quantised file that fits the phone's free
+  storage and physical memory; the interface marks it and still lets a person
+  choose another file.
+- No weights are bundled in the APK. Downloads go directly to the publisher
+  over HTTPS, resume from a `.part` file, and are verified before install.
+
+## Endpoint configuration
+
+`ModelHubRepository` stores the endpoint profile locally:
 
 | Field | Default | Meaning |
 | --- | --- | --- |
@@ -33,7 +71,7 @@ strategically, not decoratively:
 
 The adapter appends `/v1` when the endpoint does not already end with it.
 
-## Health and completion
+### Health and completion
 
 - `health()` calls `/v1/models` with a 2.5 s connect timeout and a 12 s read
   timeout, returning latency and the advertised model ids.
@@ -42,39 +80,41 @@ The adapter appends `/v1` when the endpoint does not already end with it.
 - Both return a structured result instead of throwing, so the UI can explain
   exactly what happened.
 
-## Model catalogue
+## Routing
 
-`ModelCatalog` lists QVAC profiles (Llama 3.2 1B, Qwen 3 0.6B, Gemma 3 1B),
-LiteRT, ONNX and GGUF alternatives, the deterministic Origin floor and an
-optional managed cloud profile. A catalogue entry is a plan, not a download
-queue: nothing claims to be installed until a runtime reports it.
+`IntelligenceRouter` and the ViewModel prefer, in order:
+
+1. a selected installed on-device model (GGUF, LiteRT-LM or MediaPipe),
+2. the configured endpoint,
+3. the deterministic `OriginEngine`.
+
+The Agent reply names the route that answered. Local models receive ranked
+memory and the explicit personalisation block; remote endpoints receive only
+the prompt and the profile the person wrote out. Nothing is sent to a cloud
+service without that configuration.
 
 ## What is not claimed
 
-- No model is bundled with this build.
-- No automatic download or background fetch.
-- No silent cloud fallback.
-- The Model Hub lists and searches models, but it does not install weights or
-  run inference itself: your endpoint must serve the selected model id. When it
-  does not answer, Origin local replies and the interface says why.
+- No model weights are bundled; only the QVAC runtime code is.
+- QVAC is a preview third-party runtime. It has not been executed on physical
+  hardware during this release's build; only its capability gate and pure
+  parsing logic are covered by unit tests.
+- No silent cloud fallback and no background model download.
+- Endpoint privacy is a label, not a security boundary. Cleartext HTTP is
+  allowed so local runtimes can answer; use HTTPS for a remote service.
 
-## The Model Hub surface
+## The Models surface
 
 Open **Models** from Explore or the Agent header.
 
-1. Choose an endpoint preset or type one. Presets cover QVAC, Ollama, LM Studio,
-   llama.cpp, OpenRouter, Groq, Together, Mistral, DeepSeek and OpenAI.
-2. **Save & probe** stores the endpoint and optional key on the device, then
-   calls `/v1/models`. Served model ids appear under **Served by your endpoint**;
-   the first one is selected automatically when Origin local was active.
-3. Pick **Use** on a served model. The Agent header badge changes to **Model**
-   and the Models card shows the active route and its privacy label.
-4. Optionally search the public Hugging Face GGUF catalogue. Results carry
-   downloads, likes, gating and a link; **Target** sets the model id you intend
-   to load into your endpoint.
+1. Type a search term to query the public LiteRT and GGUF catalogues. Open a
+   result to see its real files, size, format and recommended fit; **Get**
+   downloads that file.
+2. Or pick one of the curated models. The card shows the runtime that will run
+   it and the exact download size.
+3. **Use** makes an installed model the on-device answerer. The Agent header
+   badge changes to **Model** and the Models card shows the active route.
+4. Optionally choose an endpoint preset or type one. **Save & probe** stores the
+   endpoint and optional key, then calls `/v1/models`. Served model ids appear
+   under **Served by your endpoint**.
 5. **Disconnect** returns to Origin local without deleting memory or documents.
-
-Endpoint privacy is a label, not a security boundary: local endpoints receive
-ranked memory context, remote endpoints receive only the person's prompt.
-Cleartext HTTP is allowed so local runtimes can answer; use HTTPS for a remote
-service that supports it.

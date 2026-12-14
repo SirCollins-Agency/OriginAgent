@@ -6,6 +6,10 @@ own license; nothing in this repository changes those terms.
 | Component | Version | License |
 | --- | --- | --- |
 | Appwrite Android SDK (`io.appwrite:sdk-for-android`) | 32.0.0 | GPL-3.0 |
+| QVAC Android LLM SDK (`io.tether:qvac-sdk-android-llm`) | 0.26.0 | Apache-2.0 |
+| LiteRT-LM (`com.google.ai.edge.litertlm`) | 0.20.1 | Apache-2.0 |
+| MediaPipe Tasks GenAI (`com.google.mediapipe:tasks-genai`) | 0.10.35 | Apache-2.0 |
+| PDFBox-Android (`com.tom-roush:pdfbox-android`) | 2.0.27.0 | Apache-2.0 |
 | AndroidX / Jetpack Compose | 2026.12.00 BOM | Apache-2.0 |
 | Kotlin | 2.5.0 | Apache-2.0 |
 | OkHttp (transitive) | 5.5.1 | Apache-2.0 |
@@ -63,3 +67,16 @@ example the web SDK) if a different license is required.
 
 The Appwrite CLI, MCP server and hosted service are used as tools/services and
 are not bundled in the application.
+
+## Bundled QVAC runtime
+
+`qvac-sdk-android-llm` 0.26.0 and `qvac-sdk-kotlin` 0.26.0 are vendored
+unmodified from Tether's published Maven archive under
+`third_party/qvac-maven` and packaged in the APK. QVAC is Apache-2.0. Its
+license text and NOTICE ship inside the AAR (`assets/qvac/LICENSE` and
+`assets/qvac/NOTICE`) and remain part of the application.
+
+The runtime contains native components from the GGML/llama.cpp, Bare and RocksDB
+ecosystems. Their own licenses are included in the QVAC NOTICE file. Origin
+Agent only loads this code on Android 9+ arm64 devices and only for GGUF files.
+

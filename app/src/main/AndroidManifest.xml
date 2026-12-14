@@ -1,7 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- QVAC's preview AARs and the Holepunch Bare libraries they use declare
+         minSdk 29. The app supports Android 8 by never loading any of them
+         below API 29; the manifest merger needs to be told that this is
+         deliberate. -->
+    <uses-sdk tools:overrideLibrary="io.tether.qvac.sdk,io.tether.qvac.sdk.barekit,to.holepunch.bare.rpc,to.holepunch.bare.kit,to.holepunch.compactEncoding,to.holepunch.bare.stow.host" />
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:allowBackup="true"

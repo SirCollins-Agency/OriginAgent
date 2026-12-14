@@ -58,6 +58,9 @@ fun ExploreScreen(
     onOpenNexus: () -> Unit,
     onOpenLibrary: () -> Unit,
     onOpenSystems: (Int) -> Unit,
+    onOpenAutomation: () -> Unit,
+    onOpenPersonalisation: () -> Unit,
+    onOpenExplorer: () -> Unit,
     onSettings: () -> Unit,
 ) {
     LazyColumn(
@@ -167,6 +170,38 @@ fun ExploreScreen(
                     "Discover models · use local"
                 },
                 onClick = { onOpenSystems(0) },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                ModuleCard(
+                    icon = OriginIcons.Clock,
+                    tint = ODL.Mint,
+                    title = "Automation",
+                    subtitle = "${viewModel.automations.count { it.enabled }} running",
+                    onClick = onOpenAutomation,
+                    modifier = Modifier.weight(1f),
+                )
+                ModuleCard(
+                    icon = OriginIcons.WandSparkles,
+                    tint = ODL.Violet,
+                    title = "Personalisation",
+                    subtitle = if (viewModel.profile.isEmpty) "Not set" else "Profile stated",
+                    onClick = onOpenPersonalisation,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+
+        item {
+            ModuleCard(
+                icon = OriginIcons.Folder,
+                tint = ODL.Amber,
+                title = "Explorer",
+                subtitle = "${viewModel.folders.size} folders · ${viewModel.items.size} items",
+                onClick = onOpenExplorer,
                 modifier = Modifier.fillMaxWidth(),
             )
         }

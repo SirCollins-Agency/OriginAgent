@@ -2,17 +2,17 @@
 
 Ring 3 is the interoperability ring: an agent that can describe itself, exchange
 messages with other agents, carry its context between devices and join an
-ecosystem. This repository implements the **transport-neutral foundations** of
-that ring plus a structured **local agent directory**. A hosted relay, a hosted
-public directory and distributable SDK packages are deliberately not faked; they
-are the next milestone on top of the same contracts.
+ecosystem. This repository implements the transport-neutral foundations, a
+structured local directory, a hosted public directory and a short-lived live
+pairing relay. The hosted pieces are real Appwrite services, not a mock; they
+require a connection and say so when unavailable. Distributable SDK packages are
+still ahead.
 
 Everything below lives in
-`app/src/main/java/io/originlabs/originagent/core/Ring3.kt` and
-`EcosystemRepository.kt`, and is exercised by
-`app/src/test/java/io/originlabs/originagent/core/Ring3Test.kt`. The directory
-adds `DirectoryEntry`/`DirectoryRepository` in `EcosystemExt.kt` and the
-**Directory** tab in `SystemsScreen.kt`.
+`app/src/main/java/io/originlabs/originagent/core/Ring3.kt`,
+`EcosystemRepository.kt`, `EcosystemExt.kt` and `Network.kt`, and is exercised by
+`app/src/test/java/io/originlabs/originagent/core/Ring3Test.kt`. The **Directory**
+tab in `SystemsScreen.kt` hosts both the local list and the hosted directory.
 
 ## What ships
 
@@ -24,6 +24,8 @@ adds `DirectoryEntry`/`DirectoryRepository` in `EcosystemExt.kt` and the
 | Device identity | `DeviceIdentity` | Stable id and display name for one installation. |
 | Linked device | `LinkedDevice` | A peer that has exchanged a handoff package. |
 | Handoff package | `ContinuityPackage` | Schema- and token-checked, self-describing snapshot transfer. |
+| Hosted agent listing | `OriginNetworkRepository` | Public Appwrite directory of published agent endpoints. |
+| Live pairing relay | `OriginNetworkRepository` | Ten-minute session plus encrypted handoff replies; the code is stored only as a hash. |
 
 ## Agent card
 
@@ -38,7 +40,7 @@ not exist.
   "name": "Origin Agent",
   "description": "A local-first personal agent with 3 memories and 2 Spaces on Pixel.",
   "url": "local://origin-agent/a2a",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "protocolVersion": "0.3.0",
   "preferredTransport": "JSONRPC",
   "defaultInputModes": ["text/plain"],
@@ -111,7 +113,7 @@ Schema id: `origin-agent/handoff/1`.
     "id": "device-uuid",
     "name": "Studio phone",
     "platform": "Android",
-    "appVersion": "1.0.0",
+    "appVersion": "1.1.0",
     "ring": 3
   },
   "agentCard": { "…": "see above" },
@@ -155,18 +157,67 @@ device: name, URL or local address, transport (`JSONRPC`, `HTTP+JSON`, `UTCP`,
 snapshot. One entry is marked as self and is always rebuilt from the live agent
 card, so a restored snapshot never imports another device's identity.
 
-This is a local registry, not a discovery service. It ships and works offline;
-a shared, hosted directory does not.
+This is a local registry and it works offline. It is not a discovery service by
+itself; the hosted directory below is the shared half.
+
+## Hosted public directory
+
+The **Directory** tab also talks to a real Appwrite collection,
+`origin_network/agents`. Publishing creates a document owned by the app's
+anonymous Appwrite session; the document is readable by anyone using the app and
+deletable only by its owner. A listing carries:
+
+| Field | Meaning |
+| --- | --- |
+| `name`, `description` | What the agent is called and what it can do. |
+| `url`, `transport` | Where it can be reached and how (`JSONRPC`, `HTTP+JSON`, `UTCP`, `LOCAL`). |
+| `skills` | Comma-separated skill ids from the live agent card. |
+| `deviceId`, `appVersion`, `platform` | Provenance for the listing. |
+| `kind`, `contact`, `publishedAt` | Kind, optional contact and publication time. |
+
+The tab lists the newest 60 listings, saves a peer to the local directory and
+removes the current session's own listing. The directory is public by design:
+treat everything published as visible to anyone with the app, and never put a
+secret in the description or contact field. A listing is a discovery hint, not
+proof that the endpoint is online or safe.
+
+## Live pairing relay
+
+Live pairing moves a handoff between two online devices without exporting a
+file. It uses two Appwrite collections:
+
+- `origin_network/pairing_sessions` holds `code` (a SHA-256 hash of the
+  normalised ten-character code), `hostDeviceId`, `hostName`, `hostPlatform`,
+  `hostUserId`, `expiresAt`, `state` and `createdAt`.
+- `origin_network/pairing_replies` holds `sessionId`, `fromDeviceId`,
+  `fromName`, `payload` and `createdAt`.
+
+The host generates a code from an unambiguous alphabet, creates the session and
+polls for replies every 2.5 seconds until the ten-minute TTL expires. The guest
+normalises the code, finds the session by hash, derives an AES-256 key from the
+code with SHA-256, encrypts the handoff JSON with AES-GCM (12-byte IV, 128-bit
+tag) and posts the ciphertext. The host decrypts it, imports the snapshot only
+if the schema and token checks pass, then deletes the replies and the session.
+
+The service never receives the code in plaintext, so it cannot derive the key or
+read the payload. It does see session metadata and ciphertext. A payload larger
+than the relay limit is rejected with a message telling the person to use
+**Create handoff** instead. If the service is unreachable, the offline handoff
+path still works.
 
 ## Honest boundary
 
 Not in this build:
 
-- a hosted relay or live pairing;
-- a hosted public directory (the shipped directory is local to the device);
 - distributable SDK packages;
-- certified A2A interoperability with third-party agents.
+- certified A2A interoperability with third-party agents;
+- a durable, authenticated peer identity beyond the Appwrite session that owns a
+  listing;
+- moderation or verification of hosted directory listings;
+- guaranteed relay delivery: both devices must be online, and a session expires
+  after ten minutes.
 
-Those are the next Ring 3 milestone. The point of this milestone is that the
-contracts and the local directory are real, tested and usable today, and that
-the UI says so plainly.
+The contracts, the local directory, the hosted directory and the encrypted relay
+are real, tested where they can be tested in this environment, and described
+plainly in the UI. Hardware testing of the full pairing flow is still required
+before it is called store-ready.

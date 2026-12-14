@@ -39,8 +39,15 @@ android {
         applicationId = "io.originlabs.originagent"
         minSdk = 26
         targetSdk = 37
-        versionCode = 7
-        versionName = "1.0.0"
+        versionCode = 8
+        versionName = "1.1.0"
+
+        // The APK targets real phones. QVAC's preview runtime is arm64-only;
+        // LiteRT-LM has no 32-bit build. Keeping armeabi-v7a here means an
+        // Android 8 32-bit phone still installs and runs the MediaPipe path.
+        ndk {
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+        }
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -83,8 +90,16 @@ android {
     }
 
     packaging {
+        // QVAC ships ~120 MB of arm64 native code. Compressing it in the APK
+        // keeps the download near 130 MB; the installer extracts it once.
+        jniLibs {
+            useLegacyPackaging = true
+        }
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
+            excludes += "/META-INF/*.kotlin_module"
+            excludes += "/META-INF/LICENSE*"
+            excludes += "/META-INF/NOTICE*"
         }
     }
 
@@ -109,6 +124,13 @@ dependencies {
     implementation(libs.androidx.compose.material.icons.core)
     implementation(libs.appwrite.android)
     implementation(libs.pdfbox.android)
+    implementation(libs.mediapipe.tasks.genai)
+    implementation(libs.litertlm.android)
+    // QVAC's preview runtime. It is loaded only on Android 9+ arm64; older
+    // devices keep the MediaPipe/LiteRT-LM paths and never touch its classes.
+    implementation(libs.qvac.sdk.android.llm)
+    implementation(libs.kotlinx.serialization.json)
+    implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.kotlinx.coroutines.android)
 
     testImplementation(libs.junit)

@@ -2,6 +2,7 @@ package io.originlabs.originagent.ui
 
 import android.app.Application
 import android.net.Uri
+import android.os.Build
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -12,8 +13,13 @@ import io.originlabs.originagent.core.AccessMode
 import io.originlabs.originagent.core.AgentCard
 import io.originlabs.originagent.core.AppwriteConfig
 import io.originlabs.originagent.core.Automation
+import io.originlabs.originagent.core.AutomationScheduler
 import io.originlabs.originagent.core.AutonomyRepository
 import io.originlabs.originagent.core.BriefComposer
+import io.originlabs.originagent.core.BrowseFile
+import io.originlabs.originagent.core.BrowseFormat
+import io.originlabs.originagent.core.BrowseModel
+import io.originlabs.originagent.core.Cadence
 import io.originlabs.originagent.core.ChatMessage
 import io.originlabs.originagent.core.Conformance
 import io.originlabs.originagent.core.ConnectRepository
@@ -28,6 +34,7 @@ import io.originlabs.originagent.core.DocumentText
 import io.originlabs.originagent.core.EcosystemRepository
 import io.originlabs.originagent.core.EndpointProbe
 import io.originlabs.originagent.core.Folder
+import io.originlabs.originagent.core.HostedAgent
 import io.originlabs.originagent.core.HuggingFaceClient
 import io.originlabs.originagent.core.Identity
 import io.originlabs.originagent.core.IdentityRepository
@@ -36,19 +43,38 @@ import io.originlabs.originagent.core.IntelligenceRouter
 import io.originlabs.originagent.core.LibraryItem
 import io.originlabs.originagent.core.LibraryKind
 import io.originlabs.originagent.core.LinkedDevice
+import io.originlabs.originagent.core.LocalGeneration
+import io.originlabs.originagent.core.LocalLlm
+import io.originlabs.originagent.core.LocalModelCatalogue
+import io.originlabs.originagent.core.LocalModelDownload
+import io.originlabs.originagent.core.LocalModelDownloader
+import io.originlabs.originagent.core.LocalModelInstall
+import io.originlabs.originagent.core.LocalModelRuntime
+import io.originlabs.originagent.core.LocalModelSpec
+import io.originlabs.originagent.core.LocalModelStore
+import io.originlabs.originagent.core.LocalPrompt
+import io.originlabs.originagent.core.LocalRequest
 import io.originlabs.originagent.core.McpServer
 import io.originlabs.originagent.core.Memory
 import io.originlabs.originagent.core.MemoryRanker
 import io.originlabs.originagent.core.MessageRole
 import io.originlabs.originagent.core.ModelEndpoints
+import io.originlabs.originagent.core.ModelBrowser
+import io.originlabs.originagent.core.ModelFiles
 import io.originlabs.originagent.core.ModelHubRepository
+import io.originlabs.originagent.core.ModelRuntime
 import io.originlabs.originagent.core.ModelSource
 import io.originlabs.originagent.core.OriginEngine
+import io.originlabs.originagent.core.OriginNetworkRepository
 import io.originlabs.originagent.core.OriginSkill
 import io.originlabs.originagent.core.OriginSnapshot
 import io.originlabs.originagent.core.OriginStore
+import io.originlabs.originagent.core.PairingCipher
+import io.originlabs.originagent.core.PairingSessionInfo
 import io.originlabs.originagent.core.PairingToken
 import io.originlabs.originagent.core.PairingTokens
+import io.originlabs.originagent.core.PersonalProfile
+import io.originlabs.originagent.core.PersonalisationRepository
 import io.originlabs.originagent.core.Plan
 import io.originlabs.originagent.core.PlanStatus
 import io.originlabs.originagent.core.PlanStep
@@ -56,6 +82,9 @@ import io.originlabs.originagent.core.Planner
 import io.originlabs.originagent.core.QvacClient
 import io.originlabs.originagent.core.QvacConfig
 import io.originlabs.originagent.core.QvacHealth
+import io.originlabs.originagent.core.QvacRuntime
+import io.originlabs.originagent.core.ResponseLength
+import io.originlabs.originagent.core.ResponseTone
 import io.originlabs.originagent.core.SkillPermission
 import io.originlabs.originagent.core.SkillRegistry
 import io.originlabs.originagent.core.Space
@@ -64,7 +93,9 @@ import io.originlabs.originagent.core.StepStatus
 import io.originlabs.originagent.core.SubagentCatalog
 import io.originlabs.originagent.core.WorkspaceRepository
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -75,6 +106,8 @@ import kotlinx.coroutines.withContext
  */
 class OriginViewModel(application: Application) : AndroidViewModel(application) {
 
+    private val app: Application = application
+
     private val store = OriginStore(application)
     private val identityRepository = IdentityRepository(application)
     private val ecosystem = EcosystemRepository(application)
@@ -83,6 +116,11 @@ class OriginViewModel(application: Application) : AndroidViewModel(application) 
     private val autonomy = AutonomyRepository(application)
     private val connect = ConnectRepository(application)
     private val directory = DirectoryRepository(application)
+    private val localModels = LocalModelStore(application)
+    private val localDownloader = LocalModelDownloader(application, localModels)
+    private val localLlm = LocalLlm(application)
+    private val personalisation = PersonalisationRepository(application)
+    private val network = OriginNetworkRepository(application)
 
     var messages by mutableStateOf(store.loadMessages())
         private set
@@ -130,6 +168,60 @@ class OriginViewModel(application: Application) : AndroidViewModel(application) 
     var modelDiscoveryQuery by mutableStateOf("llama")
         private set
 
+    // -- Ring 1: discovery of public runnable models -------------------------
+
+    var browseResults by mutableStateOf<List<BrowseModel>>(emptyList())
+        private set
+    var browseQuery by mutableStateOf("")
+        private set
+    var browseLoading by mutableStateOf(false)
+        private set
+    var browseError by mutableStateOf<String?>(null)
+        private set
+    var browseFiles by mutableStateOf<Map<String, List<BrowseFile>>>(emptyMap())
+        private set
+    var browseOpenRepo by mutableStateOf<String?>(null)
+        private set
+    var browseBusyRepo by mutableStateOf<String?>(null)
+        private set
+    var browseLoaded by mutableStateOf(false)
+        private set
+    var localFreeBytes by mutableStateOf(ModelFiles.freeBytes(app))
+        private set
+    val deviceRamGb: Int = LocalLlm.deviceRamGb(app)
+
+    // -- Ring 1: real on-device model weights --------------------------------
+
+    var localInstalls by mutableStateOf(localModels.installed())
+        private set
+    var customLocalSpecs by mutableStateOf(localModels.customSpecs())
+        private set
+    var activeLocalId by mutableStateOf(localModels.activeId())
+        private set
+    var modelDownloads by mutableStateOf<Map<String, LocalModelDownload>>(emptyMap())
+        private set
+    var localGenerating by mutableStateOf(false)
+        private set
+    var lastLocalGeneration by mutableStateOf<LocalGeneration?>(null)
+        private set
+
+    // -- Personalisation -----------------------------------------------------
+
+    var profile by mutableStateOf(personalisation.profile())
+        private set
+
+    // -- Ring 3: hosted directory and live pairing ---------------------------
+
+    var hostedAgents by mutableStateOf<List<HostedAgent>>(emptyList())
+        private set
+    var hostedBusy by mutableStateOf(false)
+        private set
+    var hostedError by mutableStateOf<String?>(null)
+        private set
+    var livePairing by mutableStateOf<LivePairing?>(null)
+        private set
+    private var pairingPollJob: Job? = null
+
     // -- Ring 2/3: visible autonomy, skills, endpoints and directory --------
 
     var plans by mutableStateOf(autonomy.plans())
@@ -165,6 +257,8 @@ class OriginViewModel(application: Application) : AndroidViewModel(application) 
         seedWorkspace()
         refreshIdentity()
         directoryEntries = directory.syncSelf(agentCard())
+        if (activeLocalId.isNotBlank()) refreshRoute()
+        AutomationScheduler.syncAll(app)
         if (modelConfig.enabled) refreshModels(announce = false)
     }
 
@@ -242,14 +336,58 @@ class OriginViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     /**
-     * Try the model endpoint the person configured; fall back to the
-     * deterministic floor with an honest reason. Local endpoints receive the
-     * ranked memory context; remote endpoints receive only the prompt.
+     * Answer with the strongest intelligence that is genuinely available:
+     * an installed on-device model first, then the endpoint the person
+     * configured, then the deterministic floor with an honest reason.
      */
     private suspend fun answerWithBestIntelligence(prompt: String): Pair<String, String> {
+        val install = activeLocalInstall()
+        if (install != null) {
+            val spec = localSpec(install.modelId)
+            val context = MemoryRanker.contextBlock(memories, spaces, prompt, limit = 5)
+            // The current request is already appended to messages; do not send
+            // it twice as both history and the new turn.
+            val recent = messages.dropLast(1).takeLast(6)
+                .map { it.role.name.lowercase() to it.text }
+            localGenerating = true
+            val generation = try {
+                localLlm.generate(
+                    modelPath = install.path,
+                    modelName = spec?.name ?: "On-device model",
+                    request = LocalRequest(
+                        system = profile.systemBlock(),
+                        context = context,
+                        recent = recent,
+                        request = prompt,
+                    ),
+                    contextTokens = spec?.contextTokens ?: 1280,
+                )
+            } finally {
+                localGenerating = false
+            }
+            lastLocalGeneration = generation
+            localModels.touch(install.modelId)
+            if (generation.ok) {
+                modelRoute = IntelligenceRoute(
+                    label = "On-device model",
+                    detail = "${spec?.name ?: "Local model"} answered on this device in " +
+                        "${generation.elapsedMs}ms. The prompt and memory never left the phone.",
+                    runtime = ModelRuntime.LITERT,
+                )
+                return generation.text to "On-device · ${spec?.name ?: "LiteRT"}"
+            }
+            notice = "The on-device model could not answer, so Origin fell back. ${generation.detail}"
+        }
+
         val wantsEndpoint = modelConfig.enabled && activeModelId != "origin-local"
         if (!wantsEndpoint) {
             delay(500)
+            modelRoute = IntelligenceRouter.route(
+                activeModelId,
+                modelHealth,
+                qvacEnabled = modelConfig.enabled,
+                endpoint = modelConfig.endpoint,
+            )
             return OriginEngine.respond(prompt, memories, spaces) to "Origin local"
         }
 
@@ -263,8 +401,14 @@ class OriginViewModel(application: Application) : AndroidViewModel(application) 
             append("You are Origin Agent, a personal assistant. ")
             append("Answer the person directly and concisely. ")
             append("Use the local context only when it is relevant; never claim to have taken an action you did not take. ")
-            append("If the context is empty, say what you do not know instead of inventing it.\n\n")
-            append("Local context:\n")
+            append("If the context is empty, say what you do not know instead of inventing it.\n")
+            val personal = profile.systemBlock()
+            if (personal.isNotBlank()) {
+                appendLine()
+                appendLine(personal)
+            }
+            appendLine()
+            appendLine("Local context:")
             append(context)
         }
 
@@ -300,6 +444,31 @@ class OriginViewModel(application: Application) : AndroidViewModel(application) 
             notice = "The model endpoint did not answer, so Origin local replied. " +
                 reply.detail.ifBlank { "Check the endpoint and model id." }
             OriginEngine.respond(prompt, memories, spaces) to "Origin local · fallback"
+        }
+    }
+
+    private fun activeLocalInstall(): LocalModelInstall? =
+        activeLocalId.takeIf { it.isNotBlank() }?.let { localModels.install(it) }
+
+    private fun localSpec(id: String): LocalModelSpec? =
+        LocalModelCatalogue.find(id, customLocalSpecs)
+
+    private fun refreshRoute() {
+        val install = activeLocalInstall()
+        modelRoute = if (install != null) {
+            IntelligenceRoute(
+                label = "On-device model",
+                detail = "${localSpec(install.modelId)?.name ?: "Local model"} is installed and verified. " +
+                    "Prompts and ranked memory stay on this phone.",
+                runtime = ModelRuntime.LITERT,
+            )
+        } else {
+            IntelligenceRouter.route(
+                activeModelId,
+                modelHealth,
+                qvacEnabled = modelConfig.enabled,
+                endpoint = modelConfig.endpoint,
+            )
         }
     }
 
@@ -367,6 +536,7 @@ class OriginViewModel(application: Application) : AndroidViewModel(application) 
                 qvacEnabled = modelConfig.enabled,
                 endpoint = modelConfig.endpoint,
             )
+            refreshRoute()
             if (announce) {
                 notice = if (health.reachable) {
                     "${health.detail}. ${endpointModels.size} model" +
@@ -410,6 +580,8 @@ class OriginViewModel(application: Application) : AndroidViewModel(application) 
         modelConfig = next
         activeModelId = id
         modelHub.saveActiveModel(id)
+        activeLocalId = ""
+        localModels.saveActiveId("")
         modelRoute = IntelligenceRouter.route(
             id,
             modelHealth,
@@ -422,6 +594,8 @@ class OriginViewModel(application: Application) : AndroidViewModel(application) 
     fun useOriginLocal() {
         activeModelId = "origin-local"
         modelHub.saveActiveModel(activeModelId)
+        activeLocalId = ""
+        localModels.saveActiveId("")
         modelRoute = IntelligenceRouter.route(
             activeModelId,
             modelHealth,
@@ -439,6 +613,8 @@ class OriginViewModel(application: Application) : AndroidViewModel(application) 
         endpointModels = emptyList()
         activeModelId = "origin-local"
         modelHub.saveActiveModel(activeModelId)
+        activeLocalId = ""
+        localModels.saveActiveId("")
         modelRoute = IntelligenceRouter.route(activeModelId, null, qvacEnabled = false)
         notice = "Model endpoint disconnected. Origin local still works offline."
     }
@@ -467,6 +643,533 @@ class OriginViewModel(application: Application) : AndroidViewModel(application) 
                 }
             searchingModels = false
         }
+    }
+
+    // -- Ring 1: real model weights ------------------------------------------
+
+    private val localDownloadJobs = mutableMapOf<String, Job>()
+
+    /** Load the public catalogue once, when the Models tab is first opened. */
+    fun ensureBrowseLoaded() {
+        if (browseLoaded || browseLoading) return
+        searchLocalModels("")
+    }
+
+    fun searchLocalModels(query: String) {
+        browseQuery = query
+        browseLoading = true
+        browseError = null
+        browseOpenRepo = null
+        viewModelScope.launch {
+            runCatching { ModelBrowser.search(query) }
+                .onSuccess { models ->
+                    browseResults = models.filterNot { it.gated }
+                    browseLoaded = true
+                    if (browseResults.isEmpty()) {
+                        browseError = if (query.isBlank()) {
+                            "The public catalogue returned nothing. Check the connection and try again."
+                        } else {
+                            "No public models matched “$query”. Try a broader term."
+                        }
+                    }
+                }
+                .onFailure { error ->
+                    browseResults = emptyList()
+                    browseError = error.message ?: "The model catalogue could not be reached."
+                }
+            browseLoading = false
+        }
+    }
+
+    /** Expand a repository and fetch its real file list, once. */
+    fun toggleBrowseRepo(repo: String) {
+        if (browseOpenRepo == repo) {
+            browseOpenRepo = null
+            return
+        }
+        browseOpenRepo = repo
+        if (browseFiles[repo] != null) return
+        val model = browseResults.firstOrNull { it.repo == repo } ?: return
+        browseBusyRepo = repo
+        viewModelScope.launch {
+            runCatching { ModelBrowser.files(model) }
+                .onSuccess { files ->
+                    browseFiles = browseFiles + (repo to files)
+                    if (files.isEmpty()) {
+                        notice = "That repository publishes no portable .litertlm, .task or .gguf file."
+                    }
+                }
+                .onFailure { error ->
+                    browseError = error.message ?: "The file list could not be loaded."
+                }
+            browseBusyRepo = null
+        }
+    }
+
+    fun recommendedBrowseFile(repo: String): BrowseFile? = ModelBrowser.recommend(
+        files = browseFiles[repo].orEmpty(),
+        freeBytes = localFreeBytes,
+        ramGb = LocalLlm.deviceRamGb(app),
+    )
+
+    /**
+     * Install one file discovered in the public catalogue. The SHA-256 comes
+     * from Hugging Face's own metadata, so the download is verified exactly like
+     * a curated model.
+     */
+    fun installBrowseFile(file: BrowseFile) {
+        if (file.sha256.isBlank()) {
+            notice = "That file has no published SHA-256, so Origin will not install it unverified."
+            return
+        }
+        if (file.format == BrowseFormat.GGUF) {
+            QvacRuntime.unsupportedReason()?.let { reason ->
+                notice = reason
+                return
+            }
+        }
+        val spec = file.toSpec()
+        if (customLocalSpecs.none { it.id == spec.id }) {
+            customLocalSpecs = localModels.saveCustom(spec)
+        }
+        installLocalModel(spec.id)
+    }
+
+    fun installLocalModel(id: String) {
+        val spec = localSpec(id)
+        if (spec == null) {
+            notice = "That model is not in the catalogue."
+            return
+        }
+        if (localDownloadJobs[id]?.isActive == true) return
+        if (localModels.install(id) != null) {
+            selectLocalModel(id)
+            return
+        }
+        localFreeBytes = ModelFiles.freeBytes(app)
+        modelDownloads = modelDownloads + (id to LocalModelDownload(id))
+        localDownloadJobs[id] = viewModelScope.launch {
+            val result = localDownloader.download(spec) { progress ->
+                modelDownloads = modelDownloads + (id to progress)
+            }
+            result.onSuccess { install ->
+                localInstalls = localModels.installed()
+                selectLocalModel(install.modelId)
+                notice = "${spec.name} downloaded, verified and ready on this device."
+            }.onFailure { error ->
+                notice = error.message ?: "The model download did not finish."
+            }
+            if (result.isSuccess) {
+                modelDownloads = modelDownloads - id
+            }
+            localFreeBytes = ModelFiles.freeBytes(app)
+            localDownloadJobs.remove(id)
+        }
+    }
+
+    fun cancelLocalDownload(id: String) {
+        localDownloadJobs.remove(id)?.cancel()
+        modelDownloads = modelDownloads - id
+        notice = "Download stopped. The partial file is kept so you can resume."
+    }
+
+    fun selectLocalModel(id: String) {
+        if (localModels.install(id) == null) {
+            notice = "Download that model before using it."
+            return
+        }
+        activeLocalId = id
+        localModels.saveActiveId(id)
+        refreshRoute()
+        notice = "${localSpec(id)?.name ?: "The model"} is answering on this device."
+    }
+
+    fun deleteLocalModel(id: String) {
+        if (activeLocalId == id) {
+            activeLocalId = ""
+            localModels.saveActiveId("")
+        }
+        localInstalls = localModels.removeInstall(id)
+        localFreeBytes = ModelFiles.freeBytes(app)
+        refreshRoute()
+        notice = "Model removed from this device. Downloads are never run in the background."
+    }
+
+    fun verifyLocalModel(id: String) {
+        val spec = localSpec(id) ?: return
+        viewModelScope.launch {
+            localDownloader.verify(spec)
+                .onSuccess {
+                    localInstalls = localModels.installed()
+                    notice = "${spec.name} matches its published SHA-256."
+                }
+                .onFailure { error ->
+                    localInstalls = localModels.installed()
+                    notice = error.message ?: "Verification failed."
+                }
+        }
+    }
+
+    /**
+     * Add a model from any public URL. The file must be a MediaPipe `.task`, a
+     * LiteRT-LM `.litertlm` or a GGUF file that this device can run; a checksum
+     * is strongly recommended because it is the only way Origin can prove the
+     * bytes are the model you meant.
+     */
+    fun addCustomLocalModel(name: String, url: String, sha256: String, sizeMb: String) {
+        val cleanUrl = url.trim()
+        if (!cleanUrl.startsWith("https://") && !cleanUrl.startsWith("http://")) {
+            notice = "Enter a direct http(s) link to a .task, .litertlm or .gguf file."
+            return
+        }
+        val fileName = cleanUrl.substringBefore('?').substringAfterLast('/')
+        val extension = fileName.substringAfterLast('.', "").lowercase()
+        if (extension !in setOf("task", "litertlm", "gguf")) {
+            notice = "Origin can load MediaPipe .task, LiteRT-LM .litertlm or GGUF .gguf files."
+            return
+        }
+        if (extension == "gguf") {
+            QvacRuntime.unsupportedReason()?.let { reason ->
+                notice = reason
+                return
+            }
+        }
+        val size = sizeMb.trim().toDoubleOrNull()?.let { (it * 1_000_000).toLong() } ?: 0L
+        val spec = LocalModelSpec(
+            id = "custom-${OriginStore.newId()}",
+            name = name.trim().ifBlank { fileName },
+            family = "Custom",
+            parameters = "—",
+            quantisation = "As published",
+            contextTokens = if (extension == "gguf") 2048 else 1280,
+            sizeBytes = size,
+            sha256 = sha256.trim(),
+            url = cleanUrl,
+            fileName = fileName,
+            license = "Check the source",
+            description = "Added from $cleanUrl. Origin verifies the download before it is used.",
+            runtime = if (extension == "gguf") LocalModelRuntime.QVAC else LocalModelRuntime.CUSTOM,
+            minimumFreeBytes = if (size > 0L) size + size / 10 + 64L * 1024L * 1024L else 0L,
+        )
+        customLocalSpecs = localModels.saveCustom(spec)
+        notice = "${spec.name} added. Download it to use it on this device."
+    }
+
+    fun removeCustomLocalModel(id: String) {
+        if (!LocalModelCatalogue.isCurated(id)) {
+            deleteLocalModel(id)
+            customLocalSpecs = localModels.removeCustom(id)
+        }
+    }
+
+    fun localModelFor(id: String): LocalModelSpec? = localSpec(id)
+
+    // -- Personalisation -----------------------------------------------------
+
+    fun savePersonalProfile(
+        displayName: String,
+        pronouns: String,
+        tone: ResponseTone,
+        length: ResponseLength,
+        about: String,
+        boundaries: String,
+    ) {
+        profile = personalisation.save(
+            PersonalProfile(
+                displayName = displayName.trim().take(60),
+                pronouns = pronouns.trim().take(40),
+                tone = tone,
+                length = length,
+                about = about.trim().take(2000),
+                boundaries = boundaries.trim().take(1200),
+            ),
+        )
+        notice = "Personalisation saved. It is kept on this device and added to every model prompt."
+    }
+
+    fun clearPersonalProfile() {
+        profile = personalisation.clear()
+        notice = "Personalisation cleared. Origin is back to its neutral instructions."
+    }
+
+    // -- Ring 2: automation execution ---------------------------------------
+
+    fun refreshAutomations() {
+        automations = autonomy.automations()
+    }
+
+    fun upsertAutomation(id: String?, name: String, prompt: String, cadence: Cadence) {
+        if (name.isBlank()) {
+            notice = "Give the automation a name."
+            return
+        }
+        val existing = id?.let { key -> automations.firstOrNull { it.id == key } }
+        val automation = existing?.copy(
+            name = name.trim().take(80),
+            prompt = prompt.trim().take(2000),
+            cadence = cadence,
+        ) ?: Automation.new(name, prompt, cadence)
+        automations = automations.filterNot { it.id == automation.id } + automation
+        autonomy.saveAutomations(automations)
+        AutomationScheduler.sync(getApplication<Application>(), automations)
+        notice = "${automation.name} saved. Background work is scheduled on this device."
+    }
+
+    fun toggleAutomation(id: String) {
+        automations = automations.map {
+            if (it.id == id) it.copy(enabled = !it.enabled) else it
+        }
+        autonomy.saveAutomations(automations)
+        AutomationScheduler.sync(getApplication<Application>(), automations)
+        val automation = automations.firstOrNull { it.id == id }
+        maybeNotify(automation)
+    }
+
+    private fun maybeNotify(automation: Automation?) {
+        if (automation == null) return
+        notice = if (automation.enabled) {
+            "${automation.name} enabled. ${automation.cadence.label} work is queued."
+        } else {
+            "${automation.name} paused. Scheduled work was cancelled."
+        }
+    }
+
+    fun deleteAutomation(id: String) {
+        automations = automations.filterNot { it.id == id }
+        autonomy.saveAutomations(automations)
+        AutomationScheduler.cancel(getApplication<Application>(), id)
+        AutomationScheduler.sync(getApplication<Application>(), automations)
+        notice = "Automation removed."
+    }
+
+    fun runAutomationNow(id: String) {
+        if (automations.none { it.id == id }) return
+        AutomationScheduler.runNow(getApplication<Application>(), id)
+        notice = "Running in the background. The result will appear in the Library."
+    }
+
+    fun refreshWorkspaceFromDisk() {
+        items = sortItems(workspace.items())
+        folders = workspace.folders()
+    }
+
+    // -- Ring 3: hosted directory and live pairing ---------------------------
+
+    fun refreshHostedDirectory() {
+        if (hostedBusy) return
+        hostedBusy = true
+        hostedError = null
+        viewModelScope.launch {
+            network.list()
+                .onSuccess { hostedAgents = it }
+                .onFailure { error ->
+                    hostedError = error.message ?: "The public directory could not be reached."
+                }
+            hostedBusy = false
+        }
+    }
+
+    fun publishToHostedDirectory(name: String, description: String, contact: String) {
+        if (hostedBusy) return
+        hostedBusy = true
+        hostedError = null
+        val card = agentCard()
+        viewModelScope.launch {
+            network.publish(
+                name = name.ifBlank { card.name },
+                description = description,
+                url = card.url,
+                transport = card.preferredTransport,
+                skills = card.skills.map { it.id },
+                deviceId = device.id,
+                appVersion = AppwriteConfig.APP_VERSION,
+                platform = "Android ${Build.VERSION.RELEASE}",
+                contact = contact,
+            )
+                .onSuccess { agent ->
+                    hostedAgents = (listOf(agent) + hostedAgents.filterNot {
+                        it.documentId == agent.documentId
+                    })
+                    notice = "Published to the public directory. It can be removed at any time."
+                }
+                .onFailure { error ->
+                    hostedError = error.message ?: "Publishing failed."
+                    notice = hostedError
+                }
+            hostedBusy = false
+        }
+    }
+
+    fun removeHostedAgent(documentId: String) {
+        viewModelScope.launch {
+            network.remove(documentId)
+                .onSuccess {
+                    hostedAgents = hostedAgents.filterNot { it.documentId == documentId }
+                    directoryEntries = directory.remove("hosted-$documentId")
+                    notice = "Removed from the public directory."
+                }
+                .onFailure { notice = it.message ?: "Could not remove that directory entry." }
+        }
+    }
+
+    fun adoptHostedAgent(agent: HostedAgent) {
+        if (agent.deviceId == device.id) {
+            notice = "That is this device's own directory entry."
+            return
+        }
+        directoryEntries = directory.add(agent.toDirectoryEntry())
+        notice = "${agent.name} saved to the local directory."
+    }
+
+    data class LivePairing(
+        val role: String,
+        val code: String,
+        val sessionId: String,
+        val peerName: String,
+        val status: String,
+        val expiresAt: Long,
+    )
+
+    fun startLivePairing() {
+        if (livePairing != null) {
+            notice = "A pairing is already open. Cancel it before starting another."
+            return
+        }
+        val code = PairingCipher.newCode()
+        viewModelScope.launch {
+            network.createPairing(
+                code = code,
+                hostDeviceId = device.id,
+                hostName = device.name,
+                hostPlatform = "Android ${Build.VERSION.RELEASE}",
+            )
+                .onSuccess { session ->
+                    livePairing = LivePairing(
+                        role = "host",
+                        code = code,
+                        sessionId = session.documentId,
+                        peerName = "Waiting for a device",
+                        status = "Share the code. It expires in ten minutes.",
+                        expiresAt = session.expiresAt,
+                    )
+                    pollPairingHost(session.documentId, code, session.expiresAt)
+                }
+                .onFailure { notice = it.message ?: "Could not open a live pairing session." }
+        }
+    }
+
+    private fun pollPairingHost(sessionId: String, code: String, expiresAt: Long) {
+        pairingPollJob?.cancel()
+        pairingPollJob = viewModelScope.launch {
+            while (isActive && System.currentTimeMillis() < expiresAt) {
+                val current = livePairing ?: break
+                if (current.sessionId != sessionId) break
+                val replies = network.pollReplies(sessionId).getOrDefault(emptyList())
+                val reply = replies.firstOrNull()
+                if (reply != null) {
+                    val payload = runCatching { PairingCipher.decrypt(reply.payload, code) }.getOrNull()
+                    if (payload == null) {
+                        livePairing = current.copy(
+                            status = "A handoff arrived but the code did not decrypt it.",
+                        )
+                    } else if (importHandoff(payload)) {
+                        network.closePairing(sessionId, replies.map { it.documentId })
+                        livePairing = current.copy(
+                            peerName = reply.fromName.ifBlank { "Another Origin device" },
+                            status = "Linked. The handoff was applied on this device.",
+                        )
+                    } else {
+                        livePairing = current.copy(
+                            status = "A handoff arrived but could not be applied. See the notice above.",
+                        )
+                    }
+                    break
+                }
+                delay(2500)
+            }
+            val current = livePairing
+            if (current != null && current.sessionId == sessionId &&
+                current.status.startsWith("Share the code")
+            ) {
+                livePairing = current.copy(status = "Expired. Start a new pairing code.")
+            }
+        }
+    }
+
+    /** Guest side: look up the code, encrypt the handoff, and relay it. */
+    fun joinLivePairing(rawCode: String) {
+        if (livePairing != null) {
+            notice = "A pairing is already open."
+            return
+        }
+        val code = PairingCipher.normalize(rawCode)
+        if (!PairingCipher.isWellFormed(code)) {
+            notice = "Enter the complete ten-character pairing code."
+            return
+        }
+        viewModelScope.launch {
+            network.findPairing(code)
+                .onSuccess { session: PairingSessionInfo? ->
+                    if (session == null) {
+                        notice = "No live session matches that code. Check it and try again."
+                        return@onSuccess
+                    }
+                    if (!session.isActive()) {
+                        notice = "That pairing session has expired. Ask for a new code."
+                        return@onSuccess
+                    }
+                    livePairing = LivePairing(
+                        role = "guest",
+                        code = code,
+                        sessionId = session.documentId,
+                        peerName = session.hostName,
+                        status = "Encrypting and sending the handoff…",
+                        expiresAt = session.expiresAt,
+                    )
+                    val payload = runCatching { PairingCipher.encrypt(handoffJson(), code) }
+                    if (payload.isFailure) {
+                        livePairing = livePairing?.copy(status = "Could not encrypt the handoff.")
+                        return@onSuccess
+                    }
+                    network.sendReply(
+                        sessionId = session.documentId,
+                        fromDeviceId = device.id,
+                        fromName = device.name,
+                        payload = payload.getOrThrow(),
+                    )
+                        .onSuccess {
+                            livePairing = livePairing?.copy(
+                                status = "Handoff sent to ${session.hostName}. " +
+                                    "The receiving device must apply it.",
+                            )
+                        }
+                        .onFailure { error ->
+                            livePairing = livePairing?.copy(
+                                status = error.message ?: "The relay rejected the handoff.",
+                            )
+                        }
+                }
+                .onFailure { notice = it.message ?: "Could not reach the pairing relay." }
+        }
+    }
+
+    fun cancelLivePairing() {
+        val session = livePairing
+        pairingPollJob?.cancel()
+        pairingPollJob = null
+        livePairing = null
+        if (session != null && session.role == "host") {
+            viewModelScope.launch { network.cancelPairing(session.sessionId) }
+            notice = "Live pairing closed."
+        } else if (session != null) {
+            notice = "Pairing closed on this device."
+        }
+    }
+
+    fun clearLivePairing() {
+        pairingPollJob?.cancel()
+        pairingPollJob = null
+        livePairing = null
     }
 
     // -- Ring 2: plans, subagents and skills --------------------------------
@@ -907,6 +1610,35 @@ class OriginViewModel(application: Application) : AndroidViewModel(application) 
     fun moveItem(id: String, folderId: String?) {
         items = sortItems(items.map { if (it.id == id) it.copy(folderId = folderId) else it })
         workspace.saveItems(items)
+    }
+
+    fun addFolder(name: String) {
+        val clean = name.trim()
+        if (clean.isEmpty()) return
+        if (folders.any { it.name.equals(clean, ignoreCase = true) }) {
+            notice = "A folder called “$clean” already exists."
+            return
+        }
+        folders = folders + Folder.new(clean, folders.size)
+        workspace.saveFolders(folders)
+        notice = "Folder “$clean” created."
+    }
+
+    fun renameFolder(id: String, name: String) {
+        val clean = name.trim()
+        if (clean.isEmpty()) return
+        folders = folders.map { if (it.id == id) it.copy(name = clean) else it }
+        workspace.saveFolders(folders)
+        notice = "Folder renamed to “$clean”."
+    }
+
+    fun deleteFolder(id: String) {
+        val folder = folders.firstOrNull { it.id == id } ?: return
+        folders = folders.filterNot { it.id == id }
+        items = items.map { if (it.folderId == id) it.copy(folderId = null) else it }
+        workspace.saveFolders(folders)
+        workspace.saveItems(items)
+        notice = "Folder “${folder.name}” removed. Its items moved to Unfiled."
     }
 
     fun deleteItem(id: String) {

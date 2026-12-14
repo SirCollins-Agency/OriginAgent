@@ -26,6 +26,12 @@ data class DirectoryEntry(
     val skills: List<String>,
     val addedAt: Long,
     val isSelf: Boolean = false,
+    /** True when this entry mirrors a document in the hosted public directory. */
+    val hosted: Boolean = false,
+    /** The Appwrite document id when [hosted] is true. */
+    val documentId: String = "",
+    /** The publishing device, kept for de-duplication and display. */
+    val deviceId: String = "",
 ) {
     fun toJson(): JSONObject = JSONObject()
         .put("id", id)
@@ -35,6 +41,9 @@ data class DirectoryEntry(
         .put("skills", JSONArray(skills))
         .put("addedAt", addedAt)
         .put("isSelf", isSelf)
+        .put("hosted", hosted)
+        .put("documentId", documentId)
+        .put("deviceId", deviceId)
 
     companion object {
         fun fromJson(json: JSONObject): DirectoryEntry {
@@ -51,6 +60,9 @@ data class DirectoryEntry(
                 },
                 addedAt = json.optLong("addedAt", 0L),
                 isSelf = json.optBoolean("isSelf", false),
+                hosted = json.optBoolean("hosted", false),
+                documentId = json.optString("documentId"),
+                deviceId = json.optString("deviceId"),
             )
         }
     }

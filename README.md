@@ -14,13 +14,14 @@ Appwrite-backed for cloud services behind an Origin-owned adapter.
 
 ## Status
 
-**v1.0.0 — the local-first document workspace.** The first stable release.
+**v1.1.0 — real local models, background automation and the hosted network.**
 
 - **One front door.** Home shows exactly one action: **Explore**. Agent,
-  Spaces, Nexus and Library live behind it, and the dock mirrors that choice
-  (Home · Explore) instead of competing with five shortcuts.
-- **Explore hub.** A featured Agent card followed by the three rooms of the
-  workspace, with settings and the local-first contract in one place.
+  Spaces, Nexus, Library, Automation, Personalisation and Explorer live behind
+  it, and the dock mirrors that choice (Home · Explore) instead of competing
+  with every shortcut.
+- **Explore hub.** A featured Agent card followed by the rooms of the workspace,
+  with settings and the local-first contract in one place.
 - **Bring your own files.** Add **Markdown, plain-text or PDF** files from the
   system picker into the Library or directly into a Space. Text is extracted on
   the device (PDFBox-Android), so files become searchable, portable and usable
@@ -29,22 +30,46 @@ Appwrite-backed for cloud services behind an Origin-owned adapter.
 - **A Library for memory and files.** Switch between **Memory** and **Files**,
   search titles, page text and filenames, filter by Space and folder, pin what
   matters, open a readable detail sheet and move an item between folders.
-- **Origin Design Language 2.0.** A near-black aurora canvas, layered glass
-  surfaces, bundled Inter/Space Grotesk type, and a single 24dp line-icon grid
-  used across every surface. The custom Canvas sigil is the only drawn mark;
-  everything else is a quiet, consistent line icon.
-- **Guest Mode by default.** Agent, Spaces, Nexus and Library work with no
-  account and no network; data stays on the device.
-- **Membership identity.** Email/password sign-in and sign-up through the
-  Appwrite Android SDK (`IdentityRepository`), with sign-out, from the settings
-  sheet.
-- **Model Hub, live and usable.** Open **Models** from Explore or the Agent
-  header. Connect any OpenAI-compatible runtime (QVAC, Ollama, LM Studio,
-  llama.cpp, OpenRouter, Groq, Together, Mistral, DeepSeek, OpenAI), probe its
-  real `/v1/models` list, pick a served model and chat. Search the public Hugging
-  Face GGUF catalogue for leads, open a model card and target it. Origin bundles
-  no weights; the endpoint does the inference, and a visible fallback keeps the
-  Agent working when it does not answer.
+- **On-device models that really run.** Open **Models** and pull a public
+  model straight from its source. A curated set of verified LiteRT-LM
+  `.litertlm` and MediaPipe `.task` builds runs from 176 MB to 1.6 GB, and a
+  search over the public Hugging Face LiteRT and GGUF catalogues shows the real
+  files a repository publishes, with size, quantisation and a recommended fit
+  for the phone. Downloads resume after interruption, are checked against the
+  published SHA-256 and installed in app-private storage. `.litertlm` runs
+  through LiteRT-LM, `.task` through MediaPipe, and `.gguf` through the bundled
+  QVAC preview runtime on Android 9+ 64-bit ARM devices; Android 8 and 32-bit
+  phones keep the first two paths. A selected model answers on the phone with
+  ranked memory and the stated personalisation block; the prompt and memory
+  never leave the device. A custom URL can be added with a checksum. Origin
+  bundles no model weights in the APK.
+- **Model Hub, live and usable.** The same screen can connect any
+  OpenAI-compatible runtime (QVAC, Ollama, LM Studio, llama.cpp, OpenRouter,
+  Groq, Together, Mistral, DeepSeek, OpenAI), probe its real `/v1/models` list,
+  pick a served model and chat. Search the public Hugging Face LiteRT and GGUF
+  catalogues, inspect the real file list and pull the file that fits. If
+  nothing answers, the deterministic responder keeps the Agent working and
+  names the fallback.
+- **Personalisation you state yourself.** Display name, pronouns, tone, response
+  length, context and boundaries are edited on a dedicated screen, stored
+  on-device and added to every prompt. Nothing is inferred silently and clearing
+  the profile returns Origin to neutral instructions.
+- **An Explorer for the workspace.** Create, rename and delete folders, filter
+  by folder or Unfiled, and move any Library item. Deleting a folder never
+  deletes its contents.
+- **Automation that keeps happening.** A dedicated Automation screen creates,
+  edits, pauses and deletes automations. Enabled daily/weekly jobs are scheduled
+  as unique WorkManager work, survive process death and reboot, write a real
+  brief to the Library, update run history and notify when notification
+  permission is granted. On-open automations run on demand.
+- **A hosted public directory.** Publish this device's agent card to a real
+  Appwrite collection, browse the newest public listings, save a peer locally or
+  remove your own listing. The directory is public by design; it does not
+  publish local content.
+- **Live pairing.** A ten-minute relay carries an AES-GCM encrypted handoff
+  between two online devices. The service stores only a SHA-256 hash of the
+  code, so it cannot read the code or the payload. The receiving device applies
+  the handoff and closes the session.
 - **Plans and sub-agents.** Write a goal, optionally choose a specialist role
   (researcher, planner, librarian, connector) and get a visible plan with
   Recall → Frame → Organise → Act → Capture → Verify steps. Safe steps run with
@@ -54,28 +79,28 @@ Appwrite-backed for cloud services behind an Origin-owned adapter.
 - **MCP and UTCP.** Add an endpoint, probe it with a real JSON-RPC 2.0
   `initialize` request or a UTCP manual fetch, switch it on or off and remove it.
   Secrets stay on the device.
-- **A dynamic local directory.** Add agents with transport and skills, update or
-  remove them, and resync the self entry from the live agent card. It is a local
-  structured list, not a hosted service.
+- **A dynamic directory.** A local structured list of agents with transport and
+  skills, plus the hosted public directory above and the self entry rebuilt from
+  the live agent card.
 - **Membership identity.** Email/password sign-in and sign-up through the
   Appwrite Android SDK (`IdentityRepository`), with sign-out, from the settings
   sheet.
 - **Local interaction shell.** A deterministic on-device responder
-  (`OriginEngine`) that honestly reports it is not a generative model.
-- **Essential intelligence runtime.** Explainable memory ranking,
-  personalisation profiles, folder and library-item models, and a versioned
-  `origin-agent/1.0` snapshot that carries them.
+  (`OriginEngine`) that honestly reports when it is not a generative model and
+  why it was used.
+- **Essential intelligence runtime.** Explainable memory ranking, personalisation
+  profiles, folder and library-item models, and a versioned `origin-agent/1.0`
+  snapshot that carries them.
 - **Autonomous intelligence runtime.** A planner with visible steps, a skill
-  registry with explicit permissions, persisted automations and subagent roles.
-- **Ecosystem runtime.** An MCP/UTCP endpoint registry with a real JSON-RPC 2.0
-  probe, a local agent directory, a bring-your-own relay profile and structural
-  conformance checks, alongside the existing Ring 3 card/envelope/token/handoff.
+  registry with explicit permissions, persisted automations with background
+  execution, and subagent roles.
+- **Ecosystem runtime.** A real hosted public directory and encrypted live relay
+  on top of the local directory, MCP/UTCP probes, a bring-your-own relay profile
+  and structural conformance checks.
 - **Ring 3 foundations (real, not staged).** An A2A-shaped agent card, a
   JSON-RPC 2.0 `message/send` envelope, a short-lived pairing token, a local
   device registry, and a schema- and token-checked cross-device handoff package
-  that now carries files and folders. There is no relay or hosted directory
-  yet; the card declares a local endpoint rather than pretending to be
-  reachable.
+  that carries files, folders, plans and directory entries.
 - **Data portability.** Export and import one JSON snapshot containing memory,
   files, folders, Spaces, conversations, plans and directory entries; the same
   snapshot powers Ring 3 handoff.
@@ -83,33 +108,48 @@ Appwrite-backed for cloud services behind an Origin-owned adapter.
   baseline contracts, with tests.
 - **CI.** Android build/unit tests and Rust fmt/clippy/test.
 
-Hosted infrastructure — a relay, a public directory service and a Play Store
-listing — is explicitly not shipped and is called out as such in
-[docs/rings.md](docs/rings.md). Everything else described above is in this
-build and reachable from Explore. See [docs/roadmap.md](docs/roadmap.md) for the
-remaining gaps.
+The hosted directory and live pairing are real services, but they are not
+offline features: they need a connection and say so when unavailable. On-device
+inference builds and is unit-tested, but has not yet been run on physical
+Android hardware in this environment. A Play Store listing is still not shipped.
+See [docs/rings.md](docs/rings.md) for the honest state and
+[docs/roadmap.md](docs/roadmap.md) for the remaining gaps.
 
 ## Download
 
 Latest public Android build: **[Download page](https://sircollins-agency.github.io/OriginAgent-Downloads/)** ·
-**[GitHub Releases](https://github.com/SirCollins-Agency/OriginAgent-Downloads/releases/latest)** ·
-**[Appwrite mirror](https://fra.cloud.appwrite.io/v1/storage/buckets/downloads/files/origin-agent-v1.0.0/download?project=6b1d1bf60017dd0ef7d7)**
+**[GitHub Releases](https://github.com/SirCollins-Agency/OriginAgent-Downloads/releases/latest)**
 
-- Direct APK: [`origin-agent-v1.0.0.apk`](https://github.com/SirCollins-Agency/OriginAgent-Downloads/releases/download/v1.0.0/origin-agent-v1.0.0.apk)
+- Direct APK: [`origin-agent-v1.1.0.apk`](https://github.com/SirCollins-Agency/OriginAgent-Downloads/releases/download/v1.1.0/origin-agent-v1.1.0.apk)
   (SHA-256 published in `SHA256SUMS.txt`)
 - Package: `io.originlabs.originagent`
 - Minimum: **Android 8.0 (API 26)**, reference hardware **4 GB RAM or more**.
   Large heap is enabled so PDF text extraction at the documented 40 MB limit
   stays realistic; Compose and PDFBox both support API 26.
-- All channels serve the same binary; verify with
-  [`SHA256SUMS.txt`](https://github.com/SirCollins-Agency/OriginAgent-Downloads/releases/download/v1.0.0/SHA256SUMS.txt).
-- The `v1.0.0` tag was built and published by the tag-triggered release
-  workflow; the GitHub release, the landing page and the Appwrite mirror serve
-  the same binary.
+- **GGUF support is Android 9+ on 64-bit ARM** because the bundled QVAC preview
+  runtime publishes arm64 native code for API 29 and newer. Android 8 and
+  32-bit phones install and run the same APK, but LiteRT-LM `.litertlm` and
+  MediaPipe `.task` models are their on-device path; the Models screen says so
+  before a GGUF download starts. No other feature is gated by this.
+- **The APK is larger than 1.0.0** because it carries QVAC's arm64 native
+  runtime. Native code is stored compressed in the APK; the installer expands
+  it to roughly 120 MB of app storage on top of the download. Android 8 devices
+  still receive it and simply never load it.
+- Verify the download with
+  [`SHA256SUMS.txt`](https://github.com/SirCollins-Agency/OriginAgent-Downloads/releases/download/v1.1.0/SHA256SUMS.txt);
+  the landing page and GitHub Releases serve the same binary.
+- This build is **130,067,731 bytes** with SHA-256
+  `ef02696e0a543d3d3476afab40c08b88d3731aa63549fe7a45235bd2f61bd6d1`.
+- The `v1.1.0` tag is built and published by the tag-triggered release workflow.
+  The Appwrite `downloads` bucket keeps 1.0.0 and earlier builds and the 1.1.0
+  checksums; its free-plan limit is 50 MB per file, so the larger 1.1.0 APK is
+  served from GitHub Releases only.
 - Direct builds are signed with Origin's protected release keystore in CI (the
   key is restored from an encrypted GitHub Actions secret). Debug builds keep
   the debug key. The 0.5.0 APK used the debug key, so upgrading from it needs a
   workspace export and a fresh install.
+- Version 1.1.0 (`versionCode` 8) upgrades 1.0.0 in place: the workspace schema
+  is unchanged (`origin-agent/1.0`) and local data is kept.
 - Google Play distribution still needs a Play Console listing and review; that
   is a store process, not a build gap.
 
@@ -132,6 +172,7 @@ the source stays in this private repository.
 │       └── MainActivity.kt  Entry point
 ├── core/                    Rust workspace (Ring 0 contracts)
 │   └── origin-core/
+├── third_party/qvac-maven/   Vendored QVAC preview SDK (GitHub Release archive)
 ├── docs/                    Blueprint, roadmap, architecture, Ring 3, ring status
 ├── gradle/libs.versions.toml
 ├── appwrite.config.json     Appwrite CLI project link
@@ -223,9 +264,9 @@ The four rings, in order:
 | Ring | Focus | State |
 | --- | --- | --- |
 | 0 | Trust, contracts, identity, data, recovery | Baseline delivered |
-| 1 | Interaction, models, memory, Spaces, Files, Library | Delivered: shell, documents, Model Hub, memory ranking |
-| 2 | Planning, skills, MCP/UTCP, automation, extensions | Delivered: plans, sub-agents, skills, MCP/UTCP; automations persist but have no editor or background scheduler |
-| 3 | A2A, SDKs, cross-device continuity, ecosystem | Delivered: card, envelope, token, handoff, directory, conformance; not shipped: hosted relay and SDK package |
+| 1 | Interaction, models, memory, Spaces, Files, Library | Delivered: shell, documents, on-device model downloads and inference, endpoint Model Hub, memory ranking, Personalisation, Explorer |
+| 2 | Planning, skills, MCP/UTCP, automation, extensions | Delivered: plans, sub-agents, skills, MCP/UTCP, automation editor and WorkManager background execution |
+| 3 | A2A, SDKs, cross-device continuity, ecosystem | Delivered: card, envelope, token, handoff, local and hosted directory, encrypted live pairing, conformance; not shipped: SDK package, certified third-party interoperability |
 
 Build and validate each ring before later complexity is allowed to compromise
 the foundation.

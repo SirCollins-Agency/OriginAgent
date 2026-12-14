@@ -149,7 +149,11 @@ private fun ModelsTab(viewModel: OriginViewModel) {
                                 color = ODL.Text,
                             )
                             Text(
-                                text = if (viewModel.activeModelId == "origin-local") {
+                                text = if (viewModel.activeLocalId.isNotBlank()) {
+                                    "On-device · " +
+                                        (viewModel.localModelFor(viewModel.activeLocalId)?.name
+                                            ?: "installed model")
+                                } else if (viewModel.activeModelId == "origin-local") {
                                     "No model required · works offline"
                                 } else {
                                     viewModel.activeModelId
@@ -198,6 +202,8 @@ private fun ModelsTab(viewModel: OriginViewModel) {
                 }
             }
         }
+
+        onDeviceModelsSection(viewModel)
 
         item {
             SectionTitle("YOUR ENDPOINT", "Any OpenAI-compatible runtime: QVAC, Ollama, LM Studio, llama.cpp or a hosted API.")
@@ -1163,6 +1169,10 @@ private fun DirectoryTab(viewModel: OriginViewModel) {
                 }
             }
         }
+
+        item { HostedDirectoryCard(viewModel) }
+
+        item { LivePairingCard(viewModel) }
 
         item {
             GlassCard(contentPadding = 18.dp) {

@@ -4,6 +4,119 @@ All notable changes to Origin Agent are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and versions use
 [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-12-13
+
+This release turns the remaining runtime-only pieces into working surfaces. It
+does not bundle model weights, does not invent a hosted service, and does not
+claim hardware testing that has not happened.
+
+### Added
+
+- **On-device model downloads.** The Models tab now offers a curated catalogue
+  of six public models, smallest first: LFM2.5 230M and 350M (INT4, `.litertlm`),
+  Qwen3 0.6B (INT4 dynamic, `.litertlm`), Qwen2.5 0.5B Instruct (Q8, `.task`),
+  Qwen3.5 0.8B (INT8 dynamic, `.litertlm`) and Qwen2.5 1.5B Instruct (Q8,
+  `.task`). Origin pulls the file from the model's public source over HTTPS,
+  resumes a `.part` file after interruption, checks the published SHA-256
+  before install, and stores the verified file in app-private storage. Storage
+  is preflighted before a download starts.
+- **Public model discovery.** A search field covers the public Hugging Face
+  LiteRT and GGUF text-generation catalogues. Results show the real repository,
+  downloads and date; opening one lists the actual `.litertlm`, `.task` and
+  `.gguf` files with size, format, quantisation and SHA-256 from the publisher,
+  marks the best fit for the phone's free storage and memory, and downloads the
+  chosen file through the same verified path. Vision projectors,
+  backend-specific bundles and non-chat models are filtered out.
+- **Bundled GGUF runtime.** QVAC's preview Android LLM SDK `0.26.0` is vendored
+  under `third_party/qvac-maven` and loaded only on Android 9+ 64-bit ARM
+  devices. GGUF files run in QVAC's own worker process; LiteRT-LM and MediaPipe
+  keep their engines, and only one engine is loaded at a time. Android 8 and
+  32-bit phones install the same APK and use the `.litertlm`/`.task` paths; the
+  Models screen labels GGUF files that this device cannot run instead of hiding
+  them or starting a download that could not work.
+- **Custom model sources.** Add any public direct `.task`, `.litertlm` or
+  `.gguf` URL, with an optional SHA-256 and size. The same verification path
+  applies, and a file that fails verification is deleted rather than run.
+- **Local inference.** The on-device runtime routes by file format: `.gguf`
+  through QVAC, `.litertlm` through LiteRT-LM and `.task` through MediaPipe's
+  LLM Inference API. The Agent prefers a selected on-device model, then a
+  configured endpoint, then the deterministic responder, and shows which route
+  answered and why. Ranked memory and the stated personalisation block are
+  included only for local inference; remote endpoints receive no stored memory.
+- **Personalisation screen.** State a display name, pronouns, tone, response
+  length, context and boundaries. The profile is editable, stored on-device,
+  added to every prompt and can be cleared. Nothing is inferred in the
+  background.
+- **Automation screen and scheduler.** Create, edit, pause and delete
+  automations. Enabled daily/weekly automations become unique WorkManager work
+  that survives process death and reboot; each run composes a brief from the
+  instruction, ranked memory and Spaces, writes it to the Library, updates run
+  history and posts a notification when permission is granted. On-open
+  automations run on demand.
+- **Explorer.** A dedicated folder surface: create, rename, delete, filter by
+  folder or Unfiled, and move any Library item. Deleting a folder moves its
+  items to Unfiled rather than deleting them.
+- **Hosted public directory.** Publish the current agent card, browse the newest
+  public listings, save a peer locally and remove your own listing through
+  `origin_network/agents` in Appwrite. Public reads, owner-only writes and
+  document-level permissions.
+- **Live pairing.** A ten-minute Appwrite relay (`pairing_sessions` and
+  `pairing_replies`) carries an AES-GCM encrypted handoff between two online
+  devices. Only a SHA-256 hash of the ten-character code is stored; the service
+  cannot derive the key. Oversized handoffs are rejected with guidance to use
+  the file handoff instead.
+- **Tests** for catalogue invariants, prompt assembly and trimming,
+  personalisation text, pairing encryption/normalisation, automation brief
+  composition, Hugging Face result/file parsing, device-fit recommendation and
+  QVAC capability gating (no native calls).
+
+### Changed
+
+- Version `1.1.0` (`versionCode` 8); `AppwriteConfig.APP_VERSION` and the agent
+  card report the same version.
+- README, ring status, Ring 3 notes and the roadmap now distinguish local,
+  hosted and untested behaviour instead of listing the hosted directory, relay,
+  background execution and dedicated screens as unbuilt.
+- The Models tab shows both on-device models and endpoint models in one screen;
+  the Directory tab shows the local list, the hosted directory and live pairing.
+- The app requests `POST_NOTIFICATIONS` on Android 13+ for automation results;
+  denying it does not stop a run or its Library brief.
+- The APK now carries QVAC's arm64 native code, so it is considerably larger
+  than 1.0.0. Native libraries are stored compressed in the APK
+  (`jniLibs.useLegacyPackaging`), the ABI filter is `arm64-v8a` and
+  `armeabi-v7a`, and no x86 code is shipped.
+- QVAC is a preview runtime published by Tether; it is vendored unmodified from
+  its published Maven archive. The app does not require it for any feature
+  other than running GGUF files.
+
+### Security
+
+- Model downloads are HTTPS-only, verified against a published SHA-256 and
+  never loaded before verification. Custom sources without a checksum say so.
+- GGUF models run in QVAC's isolated `:qvac_worker` process. The runtime is
+  loaded only on Android 9+ arm64; on every other device the classes are never
+  reached.
+- The live relay stores a truncated SHA-256 lookup hash of the pairing code, not
+  the code, and encrypts the handoff payload with a key derived from the code.
+  Session metadata and ciphertext are visible to the service; local content is
+  not uploaded unless a person explicitly sends a handoff.
+- Hosted directory listings are public by design. The app states that contact
+  details and descriptions are visible to anyone with the app.
+
+### Known limits
+
+- No emulator or physical Android device was available in the development
+  environment. On-device inference builds and its pure logic is unit-tested, but
+  MediaPipe, LiteRT-LM and QVAC backend behaviour and per-device compatibility
+  still need hardware validation. QVAC's arm64 worker in particular has not
+  been executed on a phone here.
+- WorkManager follows platform battery rules; an OEM may defer a scheduled run.
+  The Library brief records what actually ran.
+- The hosted directory and relay require a connection. The relay expires after
+  ten minutes and is not a durable message queue.
+- Distributable SDK packages, certified third-party A2A interoperability and a
+  Play Store listing remain unshipped.
+
 ## [1.0.0] - 2026-12-13
 
 The first stable release. Origin Agent is no longer an alpha: the local

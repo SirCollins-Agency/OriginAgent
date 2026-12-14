@@ -33,10 +33,13 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import io.originlabs.originagent.ui.components.AuroraBackdrop
 import io.originlabs.originagent.ui.components.OriginNavBar
 import io.originlabs.originagent.ui.screens.AgentScreen
+import io.originlabs.originagent.ui.screens.AutomationScreen
+import io.originlabs.originagent.ui.screens.ExplorerScreen
 import io.originlabs.originagent.ui.screens.ExploreScreen
 import io.originlabs.originagent.ui.screens.HomeScreen
 import io.originlabs.originagent.ui.screens.LibraryScreen
 import io.originlabs.originagent.ui.screens.NexusScreen
+import io.originlabs.originagent.ui.screens.PersonalisationScreen
 import io.originlabs.originagent.ui.screens.SettingsSheet
 import io.originlabs.originagent.ui.screens.SpacesScreen
 import io.originlabs.originagent.ui.screens.SystemsScreen
@@ -49,6 +52,9 @@ private const val DEST_SPACES = 3
 private const val DEST_NEXUS = 4
 private const val DEST_LIBRARY = 5
 private const val DEST_SYSTEMS = 6
+private const val DEST_AUTOMATION = 7
+private const val DEST_PERSONALISATION = 8
+private const val DEST_EXPLORER = 9
 
 /**
  * Root navigation.
@@ -122,6 +128,9 @@ fun OriginApp(viewModel: OriginViewModel = viewModel()) {
                             systemsTab = tab
                             selected = DEST_SYSTEMS
                         },
+                        onOpenAutomation = { selected = DEST_AUTOMATION },
+                        onOpenPersonalisation = { selected = DEST_PERSONALISATION },
+                        onOpenExplorer = { selected = DEST_EXPLORER },
                         onSettings = { showSettings = true },
                     )
                     DEST_AGENT -> AgentScreen(
@@ -135,6 +144,9 @@ fun OriginApp(viewModel: OriginViewModel = viewModel()) {
                     DEST_SPACES -> SpacesScreen(viewModel)
                     DEST_NEXUS -> NexusScreen(viewModel)
                     DEST_SYSTEMS -> SystemsScreen(viewModel, initialTab = systemsTab)
+                    DEST_AUTOMATION -> AutomationScreen(viewModel)
+                    DEST_PERSONALISATION -> PersonalisationScreen(viewModel)
+                    DEST_EXPLORER -> ExplorerScreen(viewModel)
                     else -> LibraryScreen(viewModel)
                 }
             }

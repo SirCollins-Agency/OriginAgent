@@ -20,8 +20,9 @@ future adapters over the same contracts, not forks of the product.
    competing source of truth.
 2. **App ↔ Backend.** Appwrite is reached through `io.originlabs.originagent.core`
    (`Appwrite` + `AppwriteConfig` for transport, `IdentityRepository` for
-   membership auth). Nothing in the UI talks to Appwrite directly, so the
-   provider can be replaced behind the same seam.
+   membership auth, `OriginNetworkRepository` for the hosted directory and live
+   pairing relay). Nothing in the UI talks to Appwrite directly, so the provider
+   can be replaced behind the same seam.
 3. **Client ↔ Server.** Client builds carry the endpoint and project ID only.
    Privileged credentials and entitlements live server-side and are enforced
    server-side.
@@ -35,12 +36,19 @@ future adapters over the same contracts, not forks of the product.
    handoff package. `EcosystemRepository` persists only device identity and
    linkage locally, separate from user content, so a relay can be added behind
    the same seam without changing the UI.
-7. **Runtime layers.** `Intelligence.kt` owns the Model Hub, the QVAC adapter
-   and memory ranking; `Autonomy.kt` owns planning, skills, automations and
-   subagents; `Workspace.kt` owns folders and library items; `Connect.kt` owns
-   MCP/UTCP registration and probing; `EcosystemExt.kt` owns the directory,
-   relay profile and conformance checks. The UI state holder composes these
-   repositories; none of them talks to another's storage.
+7. **Runtime layers.** `Intelligence.kt` owns the endpoint Model Hub, the QVAC
+   adapter and memory ranking; `LocalModels.kt` owns the on-device catalogue,
+   verified downloads and install store; `ModelBrowse.kt` owns public LiteRT and
+   GGUF discovery; `LocalInference.kt` owns engine routing and prompt assembly;
+   `QvacLocal.kt` owns the bundled QVAC GGUF worker and its capability gate;
+   `Autonomy.kt` owns planning, skills, automations
+   and subagents; `AutomationRuntime.kt` owns WorkManager scheduling and
+   execution; `Workspace.kt` owns folders and library items; `Personalisation.kt`
+   owns the explicit profile; `Connect.kt` owns MCP/UTCP registration and
+   probing; `EcosystemExt.kt` owns the local directory, relay profile and
+   conformance checks; `Network.kt` owns the hosted public directory and live
+   pairing relay. The UI state holder composes these repositories; none of them
+   talks to another's storage.
 
 ## Appwrite usage (candidate backend)
 
