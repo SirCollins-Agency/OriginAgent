@@ -4,7 +4,7 @@ All notable changes to Origin Agent are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and versions use
 [Semantic Versioning](https://semver.org/).
 
-## [1.1.0] - 2026-12-13
+## [1.1.0] - 2026-12-14
 
 This release turns the remaining runtime-only pieces into working surfaces. It
 does not bundle model weights, does not invent a hosted service, and does not
@@ -27,8 +27,8 @@ claim hardware testing that has not happened.
   marks the best fit for the phone's free storage and memory, and downloads the
   chosen file through the same verified path. Vision projectors,
   backend-specific bundles and non-chat models are filtered out.
-- **Bundled GGUF runtime.** QVAC's preview Android LLM SDK `0.26.0` is vendored
-  under `third_party/qvac-maven` and loaded only on Android 9+ 64-bit ARM
+- **Bundled GGUF runtime.** QVAC's preview Android LLM SDK `0.26.0` is fetched
+  at build time into `third_party/qvac-maven` and loaded only on Android 9+ 64-bit ARM
   devices. GGUF files run in QVAC's own worker process; LiteRT-LM and MediaPipe
   keep their engines, and only one engine is loaded at a time. Android 8 and
   32-bit phones install the same APK and use the `.litertlm`/`.task` paths; the
@@ -85,8 +85,8 @@ claim hardware testing that has not happened.
   than 1.0.0. Native libraries are stored compressed in the APK
   (`jniLibs.useLegacyPackaging`), the ABI filter is `arm64-v8a` and
   `armeabi-v7a`, and no x86 code is shipped.
-- QVAC is a preview runtime published by Tether; it is vendored unmodified from
-  its published Maven archive. The app does not require it for any feature
+- QVAC is a preview runtime published by Tether; its Maven archive is unpacked
+  unmodified at build time and checked against Tether's published SHA-256. The app does not require it for any feature
   other than running GGUF files.
 
 ### Security

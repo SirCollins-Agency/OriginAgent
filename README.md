@@ -139,7 +139,7 @@ Latest public Android build: **[Download page](https://sircollins-agency.github.
   [`SHA256SUMS.txt`](https://github.com/SirCollins-Agency/OriginAgent-Downloads/releases/download/v1.1.0/SHA256SUMS.txt);
   the landing page and GitHub Releases serve the same binary.
 - This build is **130,067,731 bytes** with SHA-256
-  `ef02696e0a543d3d3476afab40c08b88d3731aa63549fe7a45235bd2f61bd6d1`.
+  `76c8c52d7beab181bf768dff28e1bd32fd57b63aeb697126cd6a8ed947b415d7`.
 - The `v1.1.0` tag is built and published by the tag-triggered release workflow.
   The Appwrite `downloads` bucket keeps 1.0.0 and earlier builds and the 1.1.0
   checksums; its free-plan limit is 50 MB per file, so the larger 1.1.0 APK is
