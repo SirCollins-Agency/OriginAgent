@@ -1,10 +1,18 @@
+> **Legacy document — fully superseded.** [Blueprint v0.2.0](blueprint-v0.2.0.md)
+> is the **preferred and superior blueprint**: the definitive, authoritative
+> source of Origin Agent's product and architecture direction. This v0.1.0
+> edition is retained for historical reference only. Wherever it differs from
+> v0.2.0, **v0.2.0 governs and must be followed**.
+
 # ORIGIN AGENT
 
 ## The Universal Personal Agent
 
 **Pioneered by OriginLabs · Within the OneOrigin Ecosystem**
 
-**Blueprint v0.1.0 — Consolidated Foundational Vision, Product Experience and Technical Direction**
+**Blueprint v0.1.0 — Original Foundational Vision, Product Experience and Technical Direction**
+
+> See the notice above: v0.2.0 is the preferred blueprint; this edition is historical.
 
 ---
 

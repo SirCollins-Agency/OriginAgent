@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
 import io.originlabs.originagent.core.MessageRole
 import io.originlabs.originagent.core.SkillRegistry
@@ -80,7 +81,7 @@ fun ExploreScreen(
                     )
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        text = "Everything, one tap away",
+                        text = "Your world, one tap away",
                         style = MaterialTheme.typography.headlineMedium.copy(
                             fontFamily = OriginDisplay,
                             fontSize = 27.sp,
@@ -99,6 +100,29 @@ fun ExploreScreen(
 
         item {
             AgentCard(viewModel = viewModel, onClick = onOpenAgent)
+        }
+
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                SignalTile(
+                    label = "Mode",
+                    value = viewModel.accessLabel,
+                    tint = ODL.Mint,
+                    modifier = Modifier.weight(1f),
+                )
+                SignalTile(
+                    label = "Memory",
+                    value = "${viewModel.memories.size} kept",
+                    tint = ODL.Sky,
+                    modifier = Modifier.weight(1f),
+                )
+                SignalTile(
+                    label = "Intelligence",
+                    value = if (viewModel.activeLocalId.isNotBlank() || viewModel.activeModelId != "origin-local") "Model ready" else "Local",
+                    tint = ODL.Violet,
+                    modifier = Modifier.weight(1f),
+                )
+            }
         }
 
         item {
@@ -359,6 +383,32 @@ private fun AgentCard(viewModel: OriginViewModel, onClick: () -> Unit) {
                     modifier = Modifier.size(18.dp),
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun SignalTile(
+    label: String,
+    value: String,
+    tint: Color,
+    modifier: Modifier = Modifier,
+) {
+    GlassCard(modifier = modifier, shape = RoundedCornerShape(20.dp), contentPadding = 14.dp) {
+        Column {
+            Text(
+                text = label.uppercase(),
+                style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.2.sp, fontSize = 9.sp),
+                color = ODL.TextMuted,
+            )
+            Spacer(Modifier.height(6.dp))
+            Text(
+                text = value,
+                style = MaterialTheme.typography.titleSmall,
+                color = tint,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+            )
         }
     }
 }

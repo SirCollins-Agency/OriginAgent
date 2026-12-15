@@ -7,12 +7,19 @@ the **OneOrigin** ecosystem: a unified intelligence and execution environment
 that brings models, tools, knowledge and services into one coherent, adaptive,
 human-centred experience.
 
-This repository is the product's canonical home. It opens with the Ring 0
-foundation described in [Blueprint v0.1.0](docs/blueprint-v0.1.0.md):
-Android-first, Rust-first where it matters, local-first by policy, and
-Appwrite-backed for cloud services behind an Origin-owned adapter.
+This repository is the product's canonical home. It is governed by the
+**preferred and definitive** [Blueprint v0.2.0](docs/blueprint-v0.2.0.md), the
+updated and consolidated statement of product and architecture direction. Its
+Ring 0 foundation is Android-first, Rust-first where it matters, local-first by
+policy, and Appwrite-backed for cloud services behind an Origin-owned adapter.
 
 ## Status
+
+**v1.2.0 — a calmer, more premium universal home, with real local/endpoint intelligence underneath.**
+
+- **A new first moment.** A darker, quieter home with one clear door: **Explore Origin**. The existing Origin palette stays, but the hierarchy is simpler and more intentional — identity, promise, trust signals, then action.
+- **A more universal Explore hub.** Agent first, then workspace and intelligence systems, with the local-first/privacy contract stated plainly.
+- **Chat that respects your control.** Every message can be copied, edited, reviewed, resent/rerun or deleted inline. Replies render as structured, scannable answers with contextual next steps into Spaces, Library, Automation, Models and Nexus.
 
 **v1.1.0 — real local models, background automation and the hosted network.**
 
@@ -259,7 +266,8 @@ license or shipping to a store.
 
 ## Blueprint and direction
 
-- [Blueprint v0.1.0](docs/blueprint-v0.1.0.md) — vision, experience and technical direction.
+- [Blueprint v0.2.0](docs/blueprint-v0.2.0.md) — **preferred and superior blueprint**; the definitive, authoritative vision, experience, architecture and technical direction. It governs where other documents differ.
+- [Blueprint v0.1.0](docs/blueprint-v0.1.0.md) — legacy foundational edition, fully superseded by v0.2.0; retained for historical reference only.
 - [Roadmap](docs/roadmap.md) — sequenced milestones with acceptance criteria.
 - [Ring status](docs/rings.md) — what ships, what is groundwork, what is not built.
 - [Architecture](docs/architecture.md) — module boundaries and backend rules.

@@ -140,6 +140,10 @@ fun OriginApp(viewModel: OriginViewModel = viewModel()) {
                             systemsTab = 0
                             selected = DEST_SYSTEMS
                         },
+                        onOpenSpaces = { selected = DEST_SPACES },
+                        onOpenLibrary = { selected = DEST_LIBRARY },
+                        onOpenAutomation = { selected = DEST_AUTOMATION },
+                        onOpenNexus = { selected = DEST_NEXUS },
                     )
                     DEST_SPACES -> SpacesScreen(viewModel)
                     DEST_NEXUS -> NexusScreen(viewModel)

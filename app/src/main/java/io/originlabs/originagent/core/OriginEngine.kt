@@ -26,7 +26,7 @@ object OriginEngine {
             lower.contains("hello") || lower == "hi" || lower == "hey" ->
                 "Hello. I'm Origin, running locally on your device. Ask for `help` to see what works in this build."
             lower.startsWith("who are you") || lower.contains("what are you") ->
-                "I'm Origin Agent: a local-first personal agent. This build runs the Ring 0 foundation and the Ring 1 interaction shell; cloud models and automation come later."
+                "I'm Origin Agent: a local-first personal agent. I can keep context, organize your workspace, run visible plans and automations, and use models or endpoints you choose — while keeping your data on this device by default."
             lower.startsWith("note ") || lower.startsWith("remember:") ->
                 "I can keep that. Say `remember <text>` and it is stored locally; find it in the Library."
             else -> {
@@ -41,17 +41,18 @@ object OriginEngine {
     }
 
     fun welcome(): String =
-        "Welcome to Origin Agent. This build is local-first: your conversation, memories and Spaces stay on this device. " +
-            "Guest Mode needs no account. Sign in from Settings for membership identity. Type `help` to see what works."
+        "Welcome to Origin Agent. This is a local-first personal agent: your conversation, memory, Spaces and files stay on this device. " +
+            "Guest Mode needs no account. You can chat, keep context, run plans and automations, connect models, and explore the workspace. Type `help` to see what works."
 
     private fun help(): String = buildString {
-        appendLine("Local capabilities in this build:")
-        appendLine("• Chat with a deterministic on-device responder")
-        appendLine("• `remember <text>` — stores a memory on this device")
+        appendLine("What works in this build:")
+        appendLine("• Chat with Origin local, or a model you choose (on-device or your own endpoint)")
+        appendLine("• `remember <text>` — keep a memory on this device")
         appendLine("• `my spaces` — list your Spaces")
-        appendLine("• `ring` — show ring progress")
-        appendLine("• Agent, Spaces and Library — keep, group and search local context")
-        append("Cloud models, planning and automation arrive in later rings.")
+        appendLine("• `ring` — show development ring status")
+        appendLine("• Spaces, Library, Explorer — organize context, files and notes")
+        appendLine("• Plans, skills, automation — visible steps, tools and scheduled briefs")
+        append("• Model Hub, MCP/UTCP, directory and continuity — connect and hand off on your terms.")
     }
 
     private fun remember(text: String): String =
@@ -68,9 +69,13 @@ object OriginEngine {
             "Your Spaces: " + spaces.joinToString { it.name } + "."
         }
 
-    private fun ringStatus(): String =
-        "Ring 0 (trust, contracts, identity, data, recovery) is in place as a local-first baseline. " +
-            "Ring 1 now has the interaction shell, Memory and Spaces. Planning, skills, MCP/UTCP and automation are Ring 2 and are not implemented yet."
+    private fun ringStatus(): String = buildString {
+        appendLine("Ring status · local-first by design")
+        appendLine("• Ring 0 — trust, contracts, identity, data and recovery")
+        appendLine("• Ring 1 — interaction shell, Memory, Spaces, Library, Model Hub")
+        appendLine("• Ring 2 — plans, skills, MCP/UTCP connections and local automation")
+        append("• Ring 3 — agent card, device identity, hosted directory and verified handoff")
+    }
 
     private fun plural(count: Int, one: String, many: String): String = if (count == 1) one else many
 }

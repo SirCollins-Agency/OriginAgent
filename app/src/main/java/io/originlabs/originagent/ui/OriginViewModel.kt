@@ -494,6 +494,49 @@ class OriginViewModel(application: Application) : AndroidViewModel(application) 
         note("Saved to the Library.")
     }
 
+    /** Edit a chat turn in place. Later turns remain until the person resends. */
+    fun editMessage(id: String, text: String) {
+        val trimmed = text.trim()
+        if (trimmed.isEmpty()) return
+        val index = messages.indexOfFirst { it.id == id }
+        if (index < 0) return
+        messages = messages.toMutableList().also { it[index] = it[index].copy(text = trimmed) }
+        store.saveMessages(messages)
+        note("Message updated. Resend it for a fresh answer.")
+    }
+
+    fun deleteMessage(id: String) {
+        if (messages.none { it.id == id }) return
+        messages = messages.filterNot { it.id == id }
+        store.saveMessages(messages)
+        note("Message deleted.")
+    }
+
+    /**
+     * Resend a user turn, or regenerate an Origin reply by resending the user
+     * turn immediately before it. Later turns are removed so the conversation
+     * stays honest about which answer belongs to which prompt.
+     */
+    fun resendMessage(id: String) {
+        if (thinking) return
+        val index = messages.indexOfFirst { it.id == id }
+        if (index < 0) return
+        val userIndex = when (messages[index].role) {
+            MessageRole.USER -> index
+            MessageRole.ORIGIN -> messages.take(index).indexOfLast {
+                it.role == MessageRole.USER
+            }
+        }
+        if (userIndex < 0) {
+            note("There is no earlier prompt to resend.")
+            return
+        }
+        val prompt = messages[userIndex].text
+        messages = messages.take(userIndex)
+        store.saveMessages(messages)
+        send(prompt)
+    }
+
     fun deleteMemory(id: String) {
         memories = memories.filterNot { it.id == id }
         store.saveMemories(memories)

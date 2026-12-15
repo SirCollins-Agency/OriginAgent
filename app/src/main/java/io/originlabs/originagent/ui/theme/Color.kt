@@ -38,12 +38,12 @@ data class OriginPalette(
 )
 
 val DarkOriginPalette = OriginPalette(
-    canvasTop = Color(0xFF09090B),
-    canvasBottom = Color(0xFF101014),
-    surface = Color(0xFF141418),
-    surfaceRaised = Color(0xFF1C1C22),
-    surfaceSunken = Color(0xFF0D0D11),
-    overlay = Color(0xF20A0A0D),
+    canvasTop = Color(0xFF050507),
+    canvasBottom = Color(0xFF0B0B10),
+    surface = Color(0xFF111115),
+    surfaceRaised = Color(0xFF19191E),
+    surfaceSunken = Color(0xFF0A0A0D),
+    overlay = Color(0xF2050508),
     line = Color(0xFF2A2A33),
     lineSoft = Color(0x12FFFFFF),
     lineBright = Color(0x26FFFFFF),

@@ -8,7 +8,7 @@ class OriginEngineTest {
     @Test
     fun helpDescribesLocalCapabilities() {
         val reply = OriginEngine.respond("help", emptyList(), emptyList())
-        assertTrue(reply.contains("Local capabilities"))
+        assertTrue(reply.contains("What works in this build"))
         assertTrue(reply.contains("remember"))
         assertTrue(reply.contains("Spaces"))
         assertTrue(reply.contains("Library"))
@@ -39,6 +39,14 @@ class OriginEngineTest {
     fun blankInputStaysGentle() {
         val reply = OriginEngine.respond("   ", emptyList(), emptyList())
         assertTrue(reply.contains("here"))
+    }
+
+    @Test
+    fun ringStatusIsStructured() {
+        val reply = OriginEngine.respond("ring", emptyList(), emptyList())
+        assertTrue(reply.contains("Ring status"))
+        assertTrue(reply.contains("• Ring 0"))
+        assertTrue(reply.contains("• Ring 3"))
     }
 
     @Test

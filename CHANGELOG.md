@@ -4,6 +4,42 @@ All notable changes to Origin Agent are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and versions use
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- Reframed the product surface for v1.2.0 around a calmer, darker, more premium
+  first-run home: one clear "Explore Origin" door, stronger identity, and quick
+  trust signals (local-first, model-ready, workspace) while keeping the existing
+  Origin palette.
+- Refreshed the Explore hub copy and hierarchy to feel more universal and
+  intentional (Agent first, clear workspace/systems grouping, privacy contract
+  stated plainly).
+- Updated the on-device responder and Settings build copy to honestly reflect the
+  current capabilities (local/endpoint models, memory, spaces, plans, skills,
+  automation, connections and continuity) instead of stale early-ring text.
+- Bumped the Android app version to `1.2.0` (`versionCode 9`).
+
+### Added
+
+- **A more capable conversation.** Every chat turn — sent or received — can now
+  be copied, edited, reviewed, resent/rerun and deleted from the message itself.
+  Editing also offers **Save & resend** so a corrected prompt gets a fresh answer
+  without leaving the thread.
+- **Structured answers.** Chat responses render headings, bullet lists, numbered
+  steps and inline `code` with the existing Origin palette, so the deterministic
+  on-device responder reads like a clear brief instead of a wall of text.
+- **Adaptive inline capabilities.** Origin replies surface contextual next steps
+  (Keep, Spaces, Library, Automation, Models, Nexus) that change with what the
+  answer is actually about, and open the relevant surface in one tap.
+- **Blueprint v0.2.0.** Added the updated, consolidated
+  [Origin Agent Blueprint](docs/blueprint-v0.2.0.md), now the preferred and
+  superior blueprint: the definitive, authoritative statement of product
+  identity, design philosophy, organization model, intelligence architecture,
+  execution, trust, platform strategy and development rings. It fully supersedes
+  v0.1.0 and governs where earlier documents differ; v0.1.0 is retained for
+  historical reference only.
+
 ## [1.1.0] - 2026-12-14
 
 This release turns the remaining runtime-only pieces into working surfaces. It

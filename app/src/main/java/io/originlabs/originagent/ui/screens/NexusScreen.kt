@@ -171,7 +171,7 @@ private fun NexusHeader() {
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            text = "Ring 3 made tangible: an agent card, a device identity and continuity that works without a relay.",
+            text = "The ecosystem made tangible: an agent card, device identity and continuity you control — local-first, with optional hosted reach.",
             style = MaterialTheme.typography.bodyMedium,
             color = ODL.TextSecondary,
         )

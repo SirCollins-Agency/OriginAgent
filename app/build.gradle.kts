@@ -39,8 +39,8 @@ android {
         applicationId = "io.originlabs.originagent"
         minSdk = 26
         targetSdk = 37
-        versionCode = 8
-        versionName = "1.1.0"
+        versionCode = 9
+        versionName = "1.2.0"
 
         // The APK targets real phones. QVAC's preview runtime is arm64-only;
         // LiteRT-LM has no 32-bit build. Keeping armeabi-v7a here means an

@@ -67,27 +67,27 @@ fun HomeScreen(
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            OriginSigil(diameter = 104.dp)
+            OriginSigil(diameter = 112.dp)
 
-            Spacer(Modifier.height(26.dp))
+            Spacer(Modifier.height(28.dp))
 
             Text(
                 text = "ORIGIN",
                 style = MaterialTheme.typography.titleMedium.copy(
                     fontFamily = OriginDisplay,
-                    letterSpacing = 8.sp,
-                    fontSize = 16.sp,
+                    letterSpacing = 10.sp,
+                    fontSize = 17.sp,
                 ),
                 color = ODL.Text,
             )
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(6.dp))
             Text(
-                text = "PERSONAL AGENT",
-                style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, letterSpacing = 3.sp),
+                text = "UNIVERSAL PERSONAL AGENT",
+                style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, letterSpacing = 3.2.sp),
                 color = ODL.TextMuted,
             )
 
-            Spacer(Modifier.height(30.dp))
+            Spacer(Modifier.height(34.dp))
 
             Text(
                 text = "$greeting.",
@@ -96,21 +96,29 @@ fun HomeScreen(
                 textAlign = TextAlign.Center,
             )
             Text(
-                text = "One place to begin.",
+                text = "What matters, made simple.",
                 style = MaterialTheme.typography.displaySmall.copy(brush = AuroraText()),
                 textAlign = TextAlign.Center,
             )
 
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(16.dp))
 
             Text(
-                text = "Your agent, Spaces, Nexus and Library are behind one door.",
+                text = "One calm place to think, organize, create and get things done — on your terms.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = ODL.TextSecondary,
                 textAlign = TextAlign.Center,
             )
 
-            Spacer(Modifier.height(34.dp))
+            Spacer(Modifier.height(30.dp))
+
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                HomePill(OriginIcons.ShieldCheck, "Local-first")
+                HomePill(OriginIcons.Cpu, "Model-ready")
+                HomePill(OriginIcons.Layers, "Your workspace")
+            }
+
+            Spacer(Modifier.height(30.dp))
 
             ExploreButton(onClick = onExplore)
 
@@ -125,7 +133,7 @@ fun HomeScreen(
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    text = "${viewModel.accessLabel} Mode · on this device",
+                    text = "${viewModel.accessLabel} Mode · private on this device",
                     style = MaterialTheme.typography.labelSmall,
                     color = ODL.TextMuted,
                 )
@@ -138,13 +146,29 @@ fun HomeScreen(
 private fun AuroraText(): Brush =
     Brush.linearGradient(listOf(ODL.Mint, ODL.Sky, ODL.Violet))
 
+@Composable
+private fun HomePill(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String) {
+    Row(
+        modifier = Modifier
+            .clip(CircleShape)
+            .background(ODL.SurfaceRaised.copy(alpha = 0.72f))
+            .border(1.dp, ODL.LineSoft, CircleShape)
+            .padding(horizontal = 10.dp, vertical = 7.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, contentDescription = null, tint = ODL.Mint, modifier = Modifier.size(12.dp))
+        Spacer(Modifier.width(6.dp))
+        Text(label, style = MaterialTheme.typography.labelSmall, color = ODL.TextSecondary)
+    }
+}
+
 /**
  * The only control on Home. One large surface, one promise: everything is
  * reachable from here.
  */
 @Composable
 private fun ExploreButton(onClick: () -> Unit) {
-    val shape = RoundedCornerShape(26.dp)
+    val shape = RoundedCornerShape(28.dp)
     Pressable(
         onClick = onClick,
         modifier = Modifier
@@ -153,9 +177,9 @@ private fun ExploreButton(onClick: () -> Unit) {
             .background(
                 Brush.linearGradient(
                     listOf(
-                        ODL.Mint.copy(alpha = 0.20f),
+                        ODL.Mint.copy(alpha = 0.22f),
                         ODL.Sky.copy(alpha = 0.16f),
-                        ODL.Violet.copy(alpha = 0.14f),
+                        ODL.Violet.copy(alpha = 0.12f),
                     ),
                 ),
             )
@@ -163,21 +187,21 @@ private fun ExploreButton(onClick: () -> Unit) {
                 width = 1.dp,
                 brush = Brush.linearGradient(
                     listOf(
-                        ODL.Mint.copy(alpha = 0.65f),
+                        ODL.Mint.copy(alpha = 0.70f),
                         ODL.Sky.copy(alpha = 0.38f),
-                        ODL.Violet.copy(alpha = 0.30f),
+                        ODL.Violet.copy(alpha = 0.28f),
                     ),
                 ),
                 shape = shape,
             ),
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 20.dp, vertical = 20.dp),
+            modifier = Modifier.padding(horizontal = 20.dp, vertical = 22.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
                 Modifier
-                    .size(52.dp)
+                    .size(54.dp)
                     .clip(CircleShape)
                     .background(ODL.Mint.copy(alpha = 0.14f))
                     .border(1.dp, ODL.Mint.copy(alpha = 0.34f), CircleShape),
@@ -187,20 +211,20 @@ private fun ExploreButton(onClick: () -> Unit) {
                     imageVector = OriginIcons.Compass,
                     contentDescription = null,
                     tint = ODL.Mint,
-                    modifier = Modifier.size(23.dp),
+                    modifier = Modifier.size(24.dp),
                 )
             }
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
                 Text(
-                    text = "Explore",
+                    text = "Explore Origin",
                     style = MaterialTheme.typography.titleLarge,
                     color = ODL.Text,
                     fontWeight = FontWeight.SemiBold,
                 )
-                Spacer(Modifier.height(3.dp))
+                Spacer(Modifier.height(4.dp))
                 Text(
-                    text = "Agent · Spaces · Nexus · Library",
+                    text = "Agent · Spaces · Library · Plans · Models",
                     style = MaterialTheme.typography.labelSmall,
                     color = ODL.TextSecondary,
                 )

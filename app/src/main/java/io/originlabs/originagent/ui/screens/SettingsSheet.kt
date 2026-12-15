@@ -215,7 +215,7 @@ fun SettingsSheet(
                     InfoRow("Endpoint", AppwriteConfig.ENDPOINT)
                     Spacer(Modifier.height(12.dp))
                     Text(
-                        text = "Ring 0 baseline, a Ring 1 interaction shell and Ring 3 foundations: an A2A agent card, device identity and verified cross-device handoff. Generative models, planning, tools and automation are not in this build.",
+                        text = "A local-first personal agent with on-device and endpoint intelligence, Memory, Spaces, Library, Plans, Skills, Automation, MCP/UTCP connections and verified continuity. Ring 3 hosted services require a connection; local capability does not.",
                         style = MaterialTheme.typography.bodySmall,
                         color = ODL.TextMuted,
                     )

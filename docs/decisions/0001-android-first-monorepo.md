@@ -5,10 +5,11 @@
 
 ## Context
 
-The blueprint sets Android-first and Rust-first direction, a Ring 0 foundation
-before feature breadth, and Appwrite as a candidate backend that must never
-become an architectural dependency. The first repository state has to prove the
-toolchain and the boundaries without pretending the product is finished.
+The preferred and definitive [Blueprint v0.2.0](../blueprint-v0.2.0.md) sets
+Android-first and Rust-first direction, a Ring 0 foundation before feature
+breadth, and Appwrite as a candidate backend that must never become an
+architectural dependency. The first repository state has to prove the toolchain
+and the boundaries without pretending the product is finished.
 
 ## Decision
 
