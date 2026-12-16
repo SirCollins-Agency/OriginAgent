@@ -13,10 +13,10 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -27,6 +27,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.origin.agent.R
+import com.origin.agent.data.OriginStore
+import com.origin.agent.ui.screens.AboutScreen
 import com.origin.agent.ui.screens.ConnectScreen
 import com.origin.agent.ui.screens.CustomizeScreen
 import com.origin.agent.ui.screens.ExploreScreen
@@ -45,11 +47,7 @@ import com.origin.agent.ui.screens.TrustScreen
 import com.origin.agent.ui.screens.UpdatesScreen
 import com.origin.agent.ui.screens.WorkflowScreen
 
-sealed class OriginDestination(
-    val route: String,
-    val labelRes: Int,
-    val icon: ImageVector
-) {
+sealed class OriginDestination(val route: String, val labelRes: Int, val icon: ImageVector) {
     data object Interaction : OriginDestination("interaction", R.string.nav_interaction, Icons.Outlined.Home)
     data object Explore : OriginDestination("explore", R.string.nav_explore, Icons.Outlined.Explore)
     data object Spaces : OriginDestination("spaces", R.string.nav_spaces, Icons.Outlined.ViewModule)
@@ -65,80 +63,76 @@ private val bottomDestinations = listOf(
     OriginDestination.Settings,
 )
 
+val LocalOriginStore = staticCompositionLocalOf<OriginStore> { error("OriginStore not provided") }
+
 @Composable
-fun OriginAgentRoot() {
+fun OriginAgentRoot(store: OriginStore) {
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
-    var onboarded by rememberSaveable { mutableStateOf(false) }
-    var userName by rememberSaveable { mutableStateOf("") }
-    var mode by rememberSaveable { mutableStateOf("Guest") }
 
-    if (!onboarded) {
-        OnboardingScreen(onComplete = { name, selectedMode ->
-            userName = name
-            mode = selectedMode
-            onboarded = true
-        })
-        return
-    }
+    CompositionLocalProvider(LocalOriginStore provides store) {
+        if (!store.onboarded) {
+            OnboardingScreen(onComplete = { name, selectedMode ->
+                store.userName = name
+                store.mode = selectedMode
+                store.onboarded = true
+            })
+            return@CompositionLocalProvider
+        }
 
-    Scaffold(
-        bottomBar = {
-            NavigationBar {
-                bottomDestinations.forEach { destination ->
-                    val selected = currentDestination?.hierarchy?.any { it.route == destination.route } == true
-                    NavigationBarItem(
-                        selected = selected,
-                        onClick = {
-                            navController.navigate(destination.route) {
-                                popUpTo(navController.graph.findStartDestination().id) {
-                                    saveState = true
+        Scaffold(
+            bottomBar = {
+                NavigationBar {
+                    bottomDestinations.forEach { destination ->
+                        val selected = currentDestination?.hierarchy?.any { it.route == destination.route } == true
+                        NavigationBarItem(
+                            selected = selected,
+                            onClick = {
+                                navController.navigate(destination.route) {
+                                    popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                                    launchSingleTop = true
+                                    restoreState = true
                                 }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
-                        },
-                        icon = { Icon(destination.icon, contentDescription = stringResource(destination.labelRes)) },
-                        label = { Text(stringResource(destination.labelRes)) }
-                    )
+                            },
+                            icon = { Icon(destination.icon, contentDescription = stringResource(destination.labelRes)) },
+                            label = { Text(stringResource(destination.labelRes)) }
+                        )
+                    }
                 }
             }
-        }
-    ) { innerPadding ->
-        NavHost(
-            navController = navController,
-            startDestination = OriginDestination.Interaction.route,
-            modifier = Modifier.padding(innerPadding)
-        ) {
-            composable(OriginDestination.Interaction.route) {
-                InteractionScreen(
-                    onOpenExplore = { navController.navigate(OriginDestination.Explore.route) },
-                    onOpenModels = { navController.navigate("models") },
-                    onOpenCustomize = { navController.navigate("customize") },
-                    onOpenLibrary = { navController.navigate("library") }
-                )
+        ) { innerPadding ->
+            NavHost(
+                navController = navController,
+                startDestination = OriginDestination.Interaction.route,
+                modifier = Modifier.padding(innerPadding)
+            ) {
+                composable(OriginDestination.Interaction.route) {
+                    InteractionScreen(
+                        onOpenExplore = { navController.navigate(OriginDestination.Explore.route) },
+                        onOpenModels = { navController.navigate("models") },
+                        onOpenCustomize = { navController.navigate("customize") },
+                        onOpenLibrary = { navController.navigate("library") }
+                    )
+                }
+                composable(OriginDestination.Explore.route) { ExploreScreen(onOpenRoute = { navController.navigate(it) }) }
+                composable(OriginDestination.Spaces.route) { SpacesScreen() }
+                composable(OriginDestination.Projects.route) { ProjectsScreen() }
+                composable(OriginDestination.Settings.route) { SettingsScreen(onOpenAbout = { navController.navigate("about") }, onOpenTrust = { navController.navigate("trust") }, onOpenUpdates = { navController.navigate("updates") }) }
+                composable("library") { LibraryScreen() }
+                composable("models") { ModelHubScreen() }
+                composable("customize") { CustomizeScreen() }
+                composable("files") { FilesScreen() }
+                composable("connect") { ConnectScreen() }
+                composable("skills") { SkillsScreen() }
+                composable("workflow") { WorkflowScreen() }
+                composable("remote") { RemoteScreen() }
+                composable("media") { MediaScreen() }
+                composable("trust") { TrustScreen() }
+                composable("updates") { UpdatesScreen() }
+                composable("folders") { FilesScreen() } // folders map to logical/files view in foundation
+                composable("about") { AboutScreen() }
             }
-            composable(OriginDestination.Explore.route) {
-                ExploreScreen(
-                    onOpenRoute = { route -> navController.navigate(route) }
-                )
-            }
-            composable(OriginDestination.Spaces.route) { SpacesScreen() }
-            composable(OriginDestination.Projects.route) { ProjectsScreen() }
-            composable(OriginDestination.Settings.route) { SettingsScreen() }
-            composable("library") { LibraryScreen() }
-            composable("models") { ModelHubScreen() }
-            composable("customize") { CustomizeScreen() }
-            composable("files") { FilesScreen() }
-            composable("connect") { ConnectScreen() }
-            composable("skills") { SkillsScreen() }
-            composable("workflow") { WorkflowScreen() }
-            composable("remote") { RemoteScreen() }
-            composable("media") { MediaScreen() }
-            composable("trust") { TrustScreen() }
-            composable("updates") { UpdatesScreen() }
-            composable("folders") { FilesScreen() }
         }
     }
 }

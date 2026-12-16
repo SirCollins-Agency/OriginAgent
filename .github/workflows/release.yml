@@ -60,14 +60,19 @@ jobs:
           body: |
             ## Origin Agent ${{ github.ref_name }}
 
-            Download the APK below and install on Android 8.0+ (4GB RAM recommended).
+            Blueprint-aligned Android build (Origin Agent Blueprint v0.4.0).
+
+            ### Install
+            - Download the APK below and install on Android 8.0+ (4GB RAM+ recommended).
+            - `app-debug.apk` is the easiest to install for testing.
 
             ### Assets
-            - `app-debug.apk` - debug build (installable for testing)
-            - `app-release-unsigned.apk` - unsigned release build
-            - `.sha256` checksum files
+            - Debug APK (installable test build)
+            - Release APK (unsigned unless signing is configured)
+            - `.sha256` checksums
 
-            ### Notes
-            - This is the clean v0.0.1 foundation reset aligned to Origin Agent Blueprint v0.4.0.
-            - Explore is a first-class module.
-            - Local-first foundation; no mandatory cloud dependency.
+            ### Highlights
+            - Local-first, Guest Mode first (no account required).
+            - Explore as first-class module hub.
+            - Functional local Interaction/Spaces/Projects/Library + full module surfaces.
+            - No telemetry by default. No secrets in source.

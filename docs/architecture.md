@@ -1,48 +1,39 @@
-# Origin Agent v0.0.1 — Foundation Architecture
+# Origin Agent — Architecture (v0.1.0 foundation)
 
-This document describes the v0.0.1 foundation reset.
+Aligned to **Origin Agent Blueprint v0.4.0**. Android-first, local-first, modular.
 
-## Goals
+## Layers (capability boundaries)
 
-- Provide a clean, buildable Android-first baseline.
-- Align structure with the Origin Agent Blueprint capability boundaries.
-- Keep the foundation modular, local-first, and replaceable.
-- Make **Explore** a first-class module.
+- **Experience**: Onboarding, Interaction, Explore, Spaces, Projects, Library, Customize, Settings (+ Media surface).
+- **Intelligence**: Agent Engine (local rule/planner foundation), Memory (local notes), Model Hub, Runtime/Device intelligence (contracts).
+- **Execution/Integration**: Files, Connect, Skills, Workflow, Remote, Updates (surfaces + contracts).
+- **Foundation**: Origin Core (Rust) module registry, ODL theme tokens, Trust controls, local Store, CI/Release.
 
-## What is included
+## Key decisions
 
-### Android app (`/app`)
-- Kotlin + Jetpack Compose + Material 3.
-- Adaptive light/dark theme (Origin brand palette).
-- Navigation shell with module entry points: Interact, Explore, Spaces, Projects, Settings (and secondary screens for Library, Model Hub, Customize).
-- No Lucide. Material Symbols/icons via Material icon set.
+- **Modular & replaceable**: each capability is an isolated screen/module + data contract; no hard vendor lock-in.
+- **Local-first**: in-memory store, no network calls, no telemetry. Persistence/sync are future ring adapters.
+- **Android-first**: Kotlin + Jetpack Compose + Material 3, minSdk 26, target 35, edge-to-edge.
+- **Model/runtime abstraction**: Model Hub defines adapter boundary; QVAC is the planned local runtime (text/embeddings/RAG/speech/multimodal) behind stable contracts.
+- **Trust**: explicit controls (local-only, clear memory/chat/reset), no hidden collection.
 
-### Rust core (`/core/origin-core`)
-- Small shared-core seed with stable module IDs and a serializable registry.
-- Test-covered.
+## Modules
 
-## Module boundaries (v0.0.1)
-
-| Module | Role | v0.0.1 state |
+| Module | Route | State |
 |---|---|---|
-| Origin Interaction | Primary agent surface | UI placeholder |
-| Origin Explore | Unified discovery/management | UI module (first-class) |
-| Origin Spaces | Context/ownership boundaries | UI placeholder |
-| Origin Projects | Sustained work environments | UI placeholder |
-| Origin Library | Knowledge/reusable resources | UI placeholder |
-| Origin Model Hub | Model/runtime management | UI placeholder |
-| Origin Customize | Personalization | UI placeholder |
-| Origin Settings | Preferences/controls | UI placeholder |
-
-## Principles applied
-
-- **Modular & replaceable**: modules are separated by package/route boundaries; core IDs live in Rust.
-- **Local-first**: no mandatory cloud dependencies.
-- **Android-first**: minSdk 26 (Android 8.0+), targetSdk 35.
-- **Trust & clarity**: no secrets in repo; transparent placeholders.
-
-## Next (post-foundation)
-
-- Ring 0: real data contracts, Origin Data, observability, trust/permissions model.
-- Ring 1: functional Interaction, local model/runtime integration, real Explorer/Library/Projects.
-- Ring 2+: adaptive/proactive intelligence, workflows, skills, extensions, connect.
+| Interaction | interaction | functional local chat |
+| Explore | explore | functional hub |
+| Spaces | spaces | local CRUD |
+| Projects | projects | local CRUD |
+| Library | library | local CRUD + memory saves |
+| Files | files | foundation surface |
+| Connect | connect | contract surface |
+| Skills | skills | contract surface |
+| Workflow | workflow | contract surface |
+| Media | media | contract surface |
+| Remote | remote | contract surface |
+| Model Hub | models | contract surface (QVAC-ready) |
+| Customize | customize | functional prefs |
+| Trust | trust | functional controls |
+| Updates | updates | foundation + CI release |
+| Settings/About | settings/about | functional |
