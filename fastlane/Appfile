@@ -1,0 +1,3 @@
+# Origin Agent - Fastlane Appfile
+# Adjust package_name if applicationId changes.
+package_name("com.origin.agent")

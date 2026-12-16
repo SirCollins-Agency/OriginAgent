@@ -1,0 +1,144 @@
+package com.origin.agent.ui
+
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Explore
+import androidx.compose.material.icons.outlined.FolderOpen
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.ViewModule
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import androidx.navigation.NavDestination.Companion.hierarchy
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import com.origin.agent.R
+import com.origin.agent.ui.screens.ConnectScreen
+import com.origin.agent.ui.screens.CustomizeScreen
+import com.origin.agent.ui.screens.ExploreScreen
+import com.origin.agent.ui.screens.FilesScreen
+import com.origin.agent.ui.screens.InteractionScreen
+import com.origin.agent.ui.screens.LibraryScreen
+import com.origin.agent.ui.screens.MediaScreen
+import com.origin.agent.ui.screens.ModelHubScreen
+import com.origin.agent.ui.screens.OnboardingScreen
+import com.origin.agent.ui.screens.ProjectsScreen
+import com.origin.agent.ui.screens.RemoteScreen
+import com.origin.agent.ui.screens.SettingsScreen
+import com.origin.agent.ui.screens.SkillsScreen
+import com.origin.agent.ui.screens.SpacesScreen
+import com.origin.agent.ui.screens.TrustScreen
+import com.origin.agent.ui.screens.UpdatesScreen
+import com.origin.agent.ui.screens.WorkflowScreen
+
+sealed class OriginDestination(
+    val route: String,
+    val labelRes: Int,
+    val icon: ImageVector
+) {
+    data object Interaction : OriginDestination("interaction", R.string.nav_interaction, Icons.Outlined.Home)
+    data object Explore : OriginDestination("explore", R.string.nav_explore, Icons.Outlined.Explore)
+    data object Spaces : OriginDestination("spaces", R.string.nav_spaces, Icons.Outlined.ViewModule)
+    data object Projects : OriginDestination("projects", R.string.nav_projects, Icons.Outlined.FolderOpen)
+    data object Settings : OriginDestination("settings", R.string.nav_settings, Icons.Outlined.Settings)
+}
+
+private val bottomDestinations = listOf(
+    OriginDestination.Interaction,
+    OriginDestination.Explore,
+    OriginDestination.Spaces,
+    OriginDestination.Projects,
+    OriginDestination.Settings,
+)
+
+@Composable
+fun OriginAgentRoot() {
+    val navController = rememberNavController()
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentDestination = navBackStackEntry?.destination
+    var onboarded by rememberSaveable { mutableStateOf(false) }
+    var userName by rememberSaveable { mutableStateOf("") }
+    var mode by rememberSaveable { mutableStateOf("Guest") }
+
+    if (!onboarded) {
+        OnboardingScreen(onComplete = { name, selectedMode ->
+            userName = name
+            mode = selectedMode
+            onboarded = true
+        })
+        return
+    }
+
+    Scaffold(
+        bottomBar = {
+            NavigationBar {
+                bottomDestinations.forEach { destination ->
+                    val selected = currentDestination?.hierarchy?.any { it.route == destination.route } == true
+                    NavigationBarItem(
+                        selected = selected,
+                        onClick = {
+                            navController.navigate(destination.route) {
+                                popUpTo(navController.graph.findStartDestination().id) {
+                                    saveState = true
+                                }
+                                launchSingleTop = true
+                                restoreState = true
+                            }
+                        },
+                        icon = { Icon(destination.icon, contentDescription = stringResource(destination.labelRes)) },
+                        label = { Text(stringResource(destination.labelRes)) }
+                    )
+                }
+            }
+        }
+    ) { innerPadding ->
+        NavHost(
+            navController = navController,
+            startDestination = OriginDestination.Interaction.route,
+            modifier = Modifier.padding(innerPadding)
+        ) {
+            composable(OriginDestination.Interaction.route) {
+                InteractionScreen(
+                    onOpenExplore = { navController.navigate(OriginDestination.Explore.route) },
+                    onOpenModels = { navController.navigate("models") },
+                    onOpenCustomize = { navController.navigate("customize") },
+                    onOpenLibrary = { navController.navigate("library") }
+                )
+            }
+            composable(OriginDestination.Explore.route) {
+                ExploreScreen(
+                    onOpenRoute = { route -> navController.navigate(route) }
+                )
+            }
+            composable(OriginDestination.Spaces.route) { SpacesScreen() }
+            composable(OriginDestination.Projects.route) { ProjectsScreen() }
+            composable(OriginDestination.Settings.route) { SettingsScreen() }
+            composable("library") { LibraryScreen() }
+            composable("models") { ModelHubScreen() }
+            composable("customize") { CustomizeScreen() }
+            composable("files") { FilesScreen() }
+            composable("connect") { ConnectScreen() }
+            composable("skills") { SkillsScreen() }
+            composable("workflow") { WorkflowScreen() }
+            composable("remote") { RemoteScreen() }
+            composable("media") { MediaScreen() }
+            composable("trust") { TrustScreen() }
+            composable("updates") { UpdatesScreen() }
+            composable("folders") { FilesScreen() }
+        }
+    }
+}
