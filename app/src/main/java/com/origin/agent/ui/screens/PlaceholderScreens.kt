@@ -31,7 +31,7 @@ import androidx.compose.ui.unit.dp
 import com.origin.agent.R
 
 @Composable
-private fun ModulePlaceholder(
+internal fun ModulePlaceholder(
     title: String,
     subtitle: String,
     icon: ImageVector
