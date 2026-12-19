@@ -23,3 +23,6 @@ core/target/
 .env.*
 *.pem
 *.token
+
+# Transient Kotlin compiler session files
+.kotlin/
