@@ -1,5 +1,7 @@
 package com.origin.agent.ui.screens
 
+import com.origin.agent.ui.icons.OriginGlyphs
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,18 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Cloud
-import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material.icons.outlined.Folder
-import androidx.compose.material.icons.outlined.Hub
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.PlayCircle
-import androidx.compose.material.icons.outlined.Psychology
-import androidx.compose.material.icons.outlined.Route
-import androidx.compose.material.icons.outlined.Security
-import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -47,7 +37,7 @@ fun FilesScreen() {
     ModuleScaffold(
         title = "Files & Directories",
         subtitle = "Filesystem-level organization and access, permission-scoped and transparent.",
-        icon = Icons.Outlined.Description,
+        icon = OriginGlyphs.Files,
         heroTitle = "Your files stay yours.",
         heroBody = "Origin works with real directories when you grant explicit access. Directories are real filesystem structures; Folders are logical organization. Keep them distinct.",
         items = listOf(
@@ -63,7 +53,7 @@ fun FoldersScreen() {
     ModuleScaffold(
         title = "Folders",
         subtitle = "Logical organization of information and resources across Spaces and Projects.",
-        icon = Icons.Outlined.Folder,
+        icon = OriginGlyphs.Folders,
         heroTitle = "Organize without duplication.",
         heroBody = "Folders provide a coherent logical layer over information. They are not a second filesystem — they help you find and connect what matters.",
         items = listOf(
@@ -79,7 +69,7 @@ fun ConnectScreen() {
     ModuleScaffold(
         title = "Connect",
         subtitle = "Integrations and protocols through modular, replaceable adapters.",
-        icon = Icons.Outlined.Hub,
+        icon = OriginGlyphs.Connect,
         heroTitle = "Connect without lock-in.",
         heroBody = "Origin Connect is designed for MCP, UTCP, OpenAPI, and A2A — each behind stable, permissioned contracts. Your data and choices remain portable.",
         items = listOf(
@@ -95,7 +85,7 @@ fun SkillsScreen() {
     ModuleScaffold(
         title = "Skills",
         subtitle = "Reusable, composable agent capabilities — discoverable, permissioned, replaceable.",
-        icon = Icons.Outlined.Psychology,
+        icon = OriginGlyphs.Skills,
         heroTitle = "Capabilities you can trust.",
         heroBody = "Skills package behaviors and task knowledge. They declare permissions, can be inspected, and never gain hidden authority.",
         items = listOf(
@@ -111,7 +101,7 @@ fun WorkflowScreen() {
     ModuleScaffold(
         title = "Workflow",
         subtitle = "Repeatable multi-step processes with approvals, recovery, and history.",
-        icon = Icons.Outlined.Route,
+        icon = OriginGlyphs.Workflow,
         heroTitle = "Automate with confidence.",
         heroBody = "Workflows coordinate steps, approvals, and verification. High-impact actions always require explicit authorization, and results are independently checked.",
         items = listOf(
@@ -127,7 +117,7 @@ fun RemoteScreen() {
     ModuleScaffold(
         title = "Remote",
         subtitle = "Controlled, auditable access to remote environments and devices.",
-        icon = Icons.Outlined.Cloud,
+        icon = OriginGlyphs.Remote,
         heroTitle = "Reach beyond this device — safely.",
         heroBody = "Remote access is authenticated, permission-scoped, interruptible, visible, and auditable. No silent connections.",
         items = listOf(
@@ -143,7 +133,7 @@ fun MediaScreen() {
     ModuleScaffold(
         title = "Media",
         subtitle = "Work with text, images, audio, and video through replaceable adapters.",
-        icon = Icons.Outlined.PlayCircle,
+        icon = OriginGlyphs.Media,
         heroTitle = "Multimodal, by design.",
         heroBody = "Media capabilities use adapter-based model/runtime integrations and respect device limits and permissions.",
         items = listOf(
@@ -162,7 +152,7 @@ fun TrustScreen() {
             OriginScreenHeader(
                 title = "Trust & Permissions",
                 subtitle = "Local-first control, explicit authorization, and auditability.",
-                icon = Icons.Outlined.Security
+                icon = OriginGlyphs.Trust
             )
         }
         item { HeroBanner("Trust is architecture.", "Origin is designed so you can understand what it does, why it does it, and stop it at any time.") }
@@ -183,7 +173,7 @@ fun UpdatesScreen() {
     ModuleScaffold(
         title = "Updates",
         subtitle = "Transparent, user-controlled updates with compatibility checks.",
-        icon = Icons.Outlined.SystemUpdate,
+        icon = OriginGlyphs.Updates,
         heroTitle = "Updates you can trust.",
         heroBody = "Origin v1.0.0 is distributed as a verifiable GitHub Release with checksums. Updates are never silent or forced.",
         items = listOf(
@@ -197,7 +187,7 @@ fun UpdatesScreen() {
 @Composable
 fun AboutScreen() {
     LazyColumn(modifier = Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        item { OriginScreenHeader("About Origin Agent", "A Universal Adaptive Agent", icon = Icons.Outlined.Info) }
+        item { OriginScreenHeader("About Origin Agent", "A Universal Adaptive Agent", icon = OriginGlyphs.About) }
         item { HeroBanner("One Agent. An Evolving Intelligence Ecosystem.", "Built to be universal, adaptive, local-first, and trustworthy — within the OneOrigin ecosystem.") }
         item { InfoCard("Version", "v1.0.0 — Ring 0–2 foundation. Android 8.0+ (API 26), 4 GB RAM+ target with graceful degradation.", "Current") }
         item { InfoCard("Governing blueprint", "Origin Agent Blueprint v0.4.0 — foundational direction, research-informed, reference-rich, evolution-ready.", "Core") }
@@ -244,7 +234,7 @@ fun SettingsScreen(onOpenAbout: () -> Unit, onOpenTrust: () -> Unit, onOpenUpdat
     val store = LocalOriginStore.current
     var confirmReset by remember { mutableStateOf(false) }
     LazyColumn(modifier = Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        item { OriginScreenHeader("Settings", "System preferences and controls — clear, safe, and reversible.", icon = Icons.Outlined.Settings) }
+        item { OriginScreenHeader("Settings", "System preferences and controls — clear, safe, and reversible.", icon = OriginGlyphs.Settings) }
         item { HeroBanner("You are in control.", "Origin's settings are explicit and understandable. No dark patterns, no hidden toggles.") }
         item { SectionTitle("Account & mode") }
         item {

@@ -25,20 +25,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.BookmarkAdd
-import androidx.compose.material.icons.outlined.BookmarkAdded
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.ContentCopy
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.Explore
-import androidx.compose.material.icons.outlined.Hub
-import androidx.compose.material.icons.outlined.LocalLibrary
-import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material.icons.outlined.Send
-import androidx.compose.material.icons.outlined.Tune
+import com.origin.agent.ui.icons.OriginGlyphs
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -108,7 +95,7 @@ fun InteractionScreen(
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
                 Box(modifier = Modifier.size(42.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Outlined.AutoAwesome, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
+                    Icon(OriginGlyphs.Origin, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
                 }
                 Spacer(Modifier.size(12.dp))
                 Column {
@@ -116,14 +103,14 @@ fun InteractionScreen(
                     Text("Local-first • ${store.mode} Mode", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-            AssistChip(onClick = onOpenExplore, label = { Text("Explore") }, leadingIcon = { Icon(Icons.Outlined.Explore, null, Modifier.size(18.dp)) })
+            AssistChip(onClick = onOpenExplore, label = { Text("Explore") }, leadingIcon = { Icon(OriginGlyphs.Explore, null, Modifier.size(18.dp)) })
         }
 
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            AssistChip(onClick = onOpenModels, label = { Text("Models") }, leadingIcon = { Icon(Icons.Outlined.Hub, null, Modifier.size(18.dp)) })
-            AssistChip(onClick = onOpenLibrary, label = { Text("Library") }, leadingIcon = { Icon(Icons.Outlined.LocalLibrary, null, Modifier.size(18.dp)) })
-            AssistChip(onClick = onOpenCustomize, label = { Text("Customize") }, leadingIcon = { Icon(Icons.Outlined.Tune, null, Modifier.size(18.dp)) })
+            AssistChip(onClick = onOpenModels, label = { Text("Models") }, leadingIcon = { Icon(OriginGlyphs.Models, null, Modifier.size(18.dp)) })
+            AssistChip(onClick = onOpenLibrary, label = { Text("Library") }, leadingIcon = { Icon(OriginGlyphs.Library, null, Modifier.size(18.dp)) })
+            AssistChip(onClick = onOpenCustomize, label = { Text("Customize") }, leadingIcon = { Icon(OriginGlyphs.Customize, null, Modifier.size(18.dp)) })
         }
 
         Spacer(Modifier.height(10.dp))
@@ -162,8 +149,8 @@ fun InteractionScreen(
                                     TextButton(onClick = {
                                         if (editingText.trim().isNotEmpty()) { store.updateMessage(msg.id, editingText); status = "Message edited" }
                                         editingId = null; editingText = ""
-                                    }) { Icon(Icons.Outlined.Check, null, Modifier.size(16.dp)); Spacer(Modifier.size(4.dp)); Text("Save") }
-                                    TextButton(onClick = { editingId = null; editingText = "" }) { Icon(Icons.Outlined.Close, null, Modifier.size(16.dp)); Spacer(Modifier.size(4.dp)); Text("Cancel") }
+                                    }) { Icon(OriginGlyphs.Check, null, Modifier.size(16.dp)); Spacer(Modifier.size(4.dp)); Text("Save") }
+                                    TextButton(onClick = { editingId = null; editingText = "" }) { Icon(OriginGlyphs.Close, null, Modifier.size(16.dp)); Spacer(Modifier.size(4.dp)); Text("Cancel") }
                                 }
                             } else {
                                 Text(text = msg.content, style = MaterialTheme.typography.bodyLarge, color = if (isUser) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface)
@@ -177,13 +164,13 @@ fun InteractionScreen(
                     AnimatedVisibility(visible = isSelected && !isEditing) {
                         Row(modifier = Modifier.padding(top = 4.dp, start = 4.dp, end = 4.dp), horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
                             if (isUser) {
-                                ActionPill("Edit", Icons.Outlined.Edit) { editingId = msg.id; editingText = msg.content }
-                                ActionPill("Copy", Icons.Outlined.ContentCopy) { copyText(msg.content) }
-                                ActionPill(if (msg.saved) "Saved" else "Save", if (msg.saved) Icons.Outlined.BookmarkAdded else Icons.Outlined.BookmarkAdd) { store.toggleSave(msg.id); status = if (msg.saved) "Removed from library" else "Saved to library" }
-                                ActionPill("Resend", Icons.Outlined.Refresh) { send(msg.content); status = "Resent" }
+                                ActionPill("Edit", OriginGlyphs.Edit) { editingId = msg.id; editingText = msg.content }
+                                ActionPill("Copy", OriginGlyphs.Copy) { copyText(msg.content) }
+                                ActionPill(if (msg.saved) "Saved" else "Save", if (msg.saved) OriginGlyphs.Check else OriginGlyphs.Save) { store.toggleSave(msg.id); status = if (msg.saved) "Removed from library" else "Saved to library" }
+                                ActionPill("Resend", OriginGlyphs.Resend) { send(msg.content); status = "Resent" }
                             } else {
-                                ActionPill("Copy", Icons.Outlined.ContentCopy) { copyText(msg.content) }
-                                ActionPill(if (msg.saved) "Saved" else "Save", if (msg.saved) Icons.Outlined.BookmarkAdded else Icons.Outlined.BookmarkAdd) { store.toggleSave(msg.id); status = if (msg.saved) "Removed from library" else "Saved to library" }
+                                ActionPill("Copy", OriginGlyphs.Copy) { copyText(msg.content) }
+                                ActionPill(if (msg.saved) "Saved" else "Save", if (msg.saved) OriginGlyphs.Check else OriginGlyphs.Save) { store.toggleSave(msg.id); status = if (msg.saved) "Removed from library" else "Saved to library" }
                             }
                         }
                     }
@@ -207,7 +194,7 @@ fun InteractionScreen(
                     maxLines = 4
                 )
                 IconButton(onClick = { send(input) }, enabled = input.isNotBlank()) {
-                    Icon(Icons.Outlined.Send, contentDescription = "Send", tint = MaterialTheme.colorScheme.primary)
+                    Icon(OriginGlyphs.Send, contentDescription = "Send", tint = MaterialTheme.colorScheme.primary)
                 }
             }
         }

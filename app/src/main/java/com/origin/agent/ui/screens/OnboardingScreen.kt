@@ -1,5 +1,7 @@
 package com.origin.agent.ui.screens
 
+import com.origin.agent.ui.icons.OriginGlyphs
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -9,8 +11,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -41,7 +41,7 @@ fun OnboardingScreen(onComplete: (name: String, mode: String) -> Unit) {
         ) {
             Spacer(Modifier.height(24.dp))
             Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp)) {
-                Icon(Icons.Outlined.AutoAwesome, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.padding(16.dp))
+                Icon(OriginGlyphs.Origin, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.padding(16.dp))
             }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Origin Agent", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.SemiBold)

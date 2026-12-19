@@ -1,21 +1,6 @@
 package com.origin.agent.data
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.MenuBook
-import androidx.compose.material.icons.outlined.AccountTree
-import androidx.compose.material.icons.outlined.Cloud
-import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material.icons.outlined.Explore
-import androidx.compose.material.icons.outlined.Folder
-import androidx.compose.material.icons.outlined.Hub
-import androidx.compose.material.icons.outlined.PlayCircle
-import androidx.compose.material.icons.outlined.Psychology
-import androidx.compose.material.icons.outlined.Route
-import androidx.compose.material.icons.outlined.Security
-import androidx.compose.material.icons.outlined.SmartToy
-import androidx.compose.material.icons.outlined.SystemUpdate
-import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.material.icons.outlined.ViewModule
+import com.origin.agent.ui.icons.OriginGlyphs
 import androidx.compose.ui.graphics.vector.ImageVector
 import java.util.UUID
 
@@ -52,20 +37,21 @@ data class LibraryItem(val id: String = UUID.randomUUID().toString(), val title:
 
 object OriginCatalog {
     val modules: List<ModuleItem> = listOf(
-        ModuleItem("spaces", "Spaces", "Contextual environments for people, activities, and capabilities.", Icons.Outlined.ViewModule, "spaces", 1, ModuleStatus.FOUNDATION),
-        ModuleItem("projects", "Projects", "Goal-oriented bodies of work with clear outcomes.", Icons.Outlined.AccountTree, "projects", 1, ModuleStatus.FOUNDATION),
-        ModuleItem("library", "Library", "Knowledge, notes, templates, and reusable resources.", Icons.AutoMirrored.Outlined.MenuBook, "library", 1, ModuleStatus.FOUNDATION),
-        ModuleItem("files", "Files & Directories", "Filesystem-level organization and access, permission-scoped.", Icons.Outlined.Description, "files", 1, ModuleStatus.FOUNDATION),
-        ModuleItem("folders", "Folders", "Logical organization across information and resources.", Icons.Outlined.Folder, "folders", 1, ModuleStatus.FOUNDATION),
-        ModuleItem("models", "Model Hub", "Discover, evaluate, and manage models and runtimes.", Icons.Outlined.SmartToy, "models", 2, ModuleStatus.FOUNDATION),
-        ModuleItem("connect", "Connect", "Tools and services via adapters (MCP/UTCP/A2A-ready).", Icons.Outlined.Hub, "connect", 2, ModuleStatus.PLANNED),
-        ModuleItem("skills", "Skills", "Reusable, permissioned agent capabilities.", Icons.Outlined.Psychology, "skills", 2, ModuleStatus.PLANNED),
-        ModuleItem("workflow", "Workflow", "Repeatable multi-step processes with approvals.", Icons.Outlined.Route, "workflow", 2, ModuleStatus.PLANNED),
-        ModuleItem("media", "Media", "Text, image, audio, and video through adapters.", Icons.Outlined.PlayCircle, "media", 2, ModuleStatus.PLANNED),
-        ModuleItem("remote", "Remote", "Controlled, auditable remote environments.", Icons.Outlined.Cloud, "remote", 3, ModuleStatus.PLANNED),
-        ModuleItem("customize", "Customize", "Personalize how Origin feels and behaves.", Icons.Outlined.Tune, "customize", 1, ModuleStatus.FOUNDATION),
-        ModuleItem("trust", "Trust & Permissions", "Local-first control, authorization, auditability.", Icons.Outlined.Security, "trust", 0, ModuleStatus.FOUNDATION),
-        ModuleItem("updates", "Updates", "Transparent, user-controlled updates.", Icons.Outlined.SystemUpdate, "updates", 2, ModuleStatus.FOUNDATION),
+        ModuleItem("spaces", "Spaces", "Contextual environments for people, activities, and capabilities.", OriginGlyphs.Spaces, "spaces", 1, ModuleStatus.FOUNDATION),
+        ModuleItem("projects", "Projects", "Goal-oriented bodies of work with clear outcomes.", OriginGlyphs.Projects, "projects", 1, ModuleStatus.FOUNDATION),
+        ModuleItem("library", "Library", "Knowledge, notes, templates, and reusable resources.", OriginGlyphs.Library, "library", 1, ModuleStatus.FOUNDATION),
+        ModuleItem("files", "Files & Directories", "Filesystem-level organization and access, permission-scoped.", OriginGlyphs.Files, "files", 1, ModuleStatus.FOUNDATION),
+        ModuleItem("folders", "Folders", "Logical organization across information and resources.", OriginGlyphs.Folders, "folders", 1, ModuleStatus.FOUNDATION),
+        ModuleItem("models", "Model Hub", "Discover, evaluate, and manage models and runtimes.", OriginGlyphs.Models, "models", 2, ModuleStatus.FOUNDATION),
+        ModuleItem("connect", "Connect", "Tools and services via adapters (MCP/UTCP/A2A-ready).", OriginGlyphs.Connect, "connect", 2, ModuleStatus.PLANNED),
+        ModuleItem("skills", "Skills", "Reusable, permissioned agent capabilities.", OriginGlyphs.Skills, "skills", 2, ModuleStatus.PLANNED),
+        ModuleItem("workflow", "Workflow", "Repeatable multi-step processes with approvals.", OriginGlyphs.Workflow, "workflow", 2, ModuleStatus.PLANNED),
+        ModuleItem("media", "Media", "Text, image, audio, and video through adapters.", OriginGlyphs.Media, "media", 2, ModuleStatus.PLANNED),
+        ModuleItem("remote", "Remote", "Controlled, auditable remote environments.", OriginGlyphs.Remote, "remote", 3, ModuleStatus.PLANNED),
+        ModuleItem("floating", "Floating Presence", "OFIS: bubble, quick actions, mini agent, notifications, voice.", OriginGlyphs.Bubble, "floating", 3, ModuleStatus.FOUNDATION),
+        ModuleItem("customize", "Customize", "Personalize how Origin feels and behaves.", OriginGlyphs.Customize, "customize", 1, ModuleStatus.FOUNDATION),
+        ModuleItem("trust", "Trust & Permissions", "Local-first control, authorization, auditability.", OriginGlyphs.Trust, "trust", 0, ModuleStatus.FOUNDATION),
+        ModuleItem("updates", "Updates", "Transparent, user-controlled updates.", OriginGlyphs.Updates, "updates", 2, ModuleStatus.FOUNDATION),
     )
 
     val starterSpaces = listOf(

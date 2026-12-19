@@ -1,9 +1,9 @@
 [package]
 name = "origin-core"
-version = "1.0.0"
+version = "2.0.0"
 edition = "2021"
 license = "Apache-2.0"
-description = "Shared core contracts for Origin Agent (Ring 0-2 foundation)."
+description = "Shared core contracts for Origin Agent (Ring 0-3 foundation, OFIS, A2A contracts)."
 
 [dependencies]
 serde = { version = "1", features = ["derive"], optional = true }

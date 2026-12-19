@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Optional, user-granted only. OFIS in-app overlay works without this. -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <application
         android:name=".OriginAgentApp"
         android:allowBackup="true"
@@ -18,5 +21,11 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Optional system overlay. Started only after explicit user consent + permission grant. -->
+        <service
+            android:name=".floating.OriginOverlayService"
+            android:exported="false"
+            android:enabled="true" />
     </application>
 </manifest>

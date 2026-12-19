@@ -1,5 +1,7 @@
 package com.origin.agent.ui.screens
 
+import com.origin.agent.ui.icons.OriginGlyphs
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,15 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.AccountTree
-import androidx.compose.material.icons.outlined.Folder
-import androidx.compose.material.icons.outlined.Hub
-import androidx.compose.material.icons.outlined.LocalLibrary
-import androidx.compose.material.icons.outlined.SmartToy
-import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.material.icons.outlined.ViewModule
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
@@ -57,13 +50,13 @@ fun SpacesScreen() {
             OriginScreenHeader(
                 title = "Spaces",
                 subtitle = "Contextual environments for people, activities, and capabilities — without unnecessary complexity.",
-                icon = Icons.Outlined.ViewModule,
-                action = { FilledTonalButton(onClick = { showAdd = true }) { Icon(Icons.Outlined.Add, null); Spacer(Modifier.padding(2.dp)); Text("New space") } }
+                icon = OriginGlyphs.Spaces,
+                action = { FilledTonalButton(onClick = { showAdd = true }) { Icon(OriginGlyphs.Plus, null); Spacer(Modifier.padding(2.dp)); Text("New space") } }
             )
         }
         item { HeroBanner("Your contexts, clearly separated.", "Spaces can hold resources, projects, and context. Personal by default, collaborative when you need it.") }
         if (store.spaces.isEmpty()) {
-            item { EmptyState(Icons.Outlined.ViewModule, "No spaces yet", "Create a space to organize work and context.") { Button(onClick = { showAdd = true }) { Text("Create a space") } } }
+            item { EmptyState(OriginGlyphs.Spaces, "No spaces yet", "Create a space to organize work and context.") { Button(onClick = { showAdd = true }) { Text("Create a space") } } }
         } else {
             items(store.spaces, key = { it.id }) { space ->
                 OriginCard {
@@ -109,13 +102,13 @@ fun ProjectsScreen() {
             OriginScreenHeader(
                 title = "Projects",
                 subtitle = "Goal-oriented bodies of work — outcomes, plans, files, context, and progress.",
-                icon = Icons.Outlined.AccountTree,
-                action = { FilledTonalButton(onClick = { showAdd = true }) { Icon(Icons.Outlined.Add, null); Spacer(Modifier.padding(2.dp)); Text("New project") } }
+                icon = OriginGlyphs.Projects,
+                action = { FilledTonalButton(onClick = { showAdd = true }) { Icon(OriginGlyphs.Plus, null); Spacer(Modifier.padding(2.dp)); Text("New project") } }
             )
         }
         item { HeroBanner("Work that has a home.", "Projects hold objectives, plans, files, and history. No Git required — but Git can integrate when you need it.") }
         if (store.projects.isEmpty()) {
-            item { EmptyState(Icons.Outlined.AccountTree, "No projects yet", "Create a project to give your work a clear home.") { Button(onClick = { showAdd = true }) { Text("Create a project") } } }
+            item { EmptyState(OriginGlyphs.Projects, "No projects yet", "Create a project to give your work a clear home.") { Button(onClick = { showAdd = true }) { Text("Create a project") } } }
         } else {
             items(store.projects, key = { it.id }) { project ->
                 OriginCard {
@@ -161,13 +154,13 @@ fun LibraryScreen() {
             OriginScreenHeader(
                 title = "Library",
                 subtitle = "Knowledge and reusable resources you trust — available when you need them.",
-                icon = Icons.Outlined.LocalLibrary,
-                action = { FilledTonalButton(onClick = { showAdd = true }) { Icon(Icons.Outlined.Add, null); Spacer(Modifier.padding(2.dp)); Text("Add item") } }
+                icon = OriginGlyphs.Library,
+                action = { FilledTonalButton(onClick = { showAdd = true }) { Icon(OriginGlyphs.Plus, null); Spacer(Modifier.padding(2.dp)); Text("Add item") } }
             )
         }
         item { HeroBanner("Your knowledge, organized.", "Save notes, references, templates, and memory notes. Local-first and always under your control.") }
         if (store.library.isEmpty()) {
-            item { EmptyState(Icons.Outlined.LocalLibrary, "Library is empty", "Add a note or save a message from chat.") { Button(onClick = { showAdd = true }) { Text("Add an item") } } }
+            item { EmptyState(OriginGlyphs.Library, "Library is empty", "Add a note or save a message from chat.") { Button(onClick = { showAdd = true }) { Text("Add an item") } } }
         } else {
             items(store.library, key = { it.id }) { item ->
                 OriginCard {
@@ -208,24 +201,31 @@ fun ModelHubScreen() {
             OriginScreenHeader(
                 title = "Model Hub",
                 subtitle = "Discover, evaluate, and manage models and runtimes — adapter-based and replaceable.",
-                icon = Icons.Outlined.SmartToy
+                icon = OriginGlyphs.Models
             )
         }
         item { HeroBanner("Local-first. Provider-independent.", "Origin separates model format, runtime, and hardware so capabilities stay portable. Model availability is never runtime compatibility.") }
-        item { SectionTitle("Runtime strategy") }
-        item { InfoCard("Local runtimes", "On-device inference through replaceable adapters (research candidates: MNN, llama.cpp, ONNX Runtime, LiteRT).", "Foundation") }
-        item { InfoCard("Remote runtimes", "Optional remote inference when you choose it. Never mandatory for core functionality.", "Optional") }
-        item { SectionTitle("Model format targets") }
-        items(listOf(
-            Triple("GGUF", "Local LLM format, quantized for efficient on-device use.", "Target"),
-            Triple("SafeTensors", "Safe model weight format for portable loading.", "Target"),
-            Triple("ONNX", "Cross-runtime model interchange format.", "Target"),
-            Triple("LiteRT / ExecuTorch", "On-device runtime formats for mobile and edge.", "Target"),
-        )) { (name, desc, status) -> InfoCard(name, desc, status) }
+        item { SectionTitle("Runtime adapters (reference-informed)") }
+        items(com.origin.agent.data.RuntimeRegistry.adapters.size) { i ->
+            val a = com.origin.agent.data.RuntimeRegistry.adapters[i]
+            InfoCard(a.name, "${a.notes}
+Formats: ${a.formats.joinToString()} • Ref: ${a.reference}", a.status)
+        }
+        item { SectionTitle("Model catalog (local-first)") }
+        items(com.origin.agent.data.RuntimeRegistry.sampleCatalog.size) { i ->
+            val m = com.origin.agent.data.RuntimeRegistry.sampleCatalog[i]
+            InfoCard(
+                m.name,
+                "${m.format} • ${m.sizeGb} GB${m.quantization?.let { " • $it" } ?: ""} • ${m.source}
+Capabilities: ${m.capabilities.joinToString()}" + if (!m.compatible) "
+Compatibility: ${m.reason}" else "",
+                if (m.compatible) "Compatible by policy" else "Needs review"
+            )
+        }
         item { SectionTitle("Discovery & governance") }
         item { InfoCard("Hugging Face-compatible sources", "Search, filter, import, update, and remove models with metadata and provenance preserved.", "Target") }
         item { InfoCard("Capability-based selection", "Selection considers RAM, storage, battery, thermals, and task needs — not RAM alone.", "Foundation") }
-        item { InfoCard("No vendor lock-in", "Models and providers are swappable through adapters. Import/export and provenance are first-class requirements.", "Foundation") }
+        item { InfoCard("RWKV/MNN/llamatik lessons", "Borrow local model switching, quantized mobile inference, and Kotlin runtime bridges — while keeping Origin provider-independent and contract-first.", "Applied") }
         item { Spacer(Modifier.height(20.dp)) }
     }
 }
@@ -238,7 +238,7 @@ fun CustomizeScreen() {
             OriginScreenHeader(
                 title = "Customize",
                 subtitle = "Make Origin feel like yours — calm, clear, and personal.",
-                icon = Icons.Outlined.Tune
+                icon = OriginGlyphs.Customize
             )
         }
         item { HeroBanner("Personalization with control.", "Adaptation is helpful only when it’s transparent and reversible. You decide what Origin remembers and changes.") }
@@ -258,6 +258,10 @@ fun CustomizeScreen() {
                 Text("Active: ${store.themeMode}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
             }
         }
+        item { SectionTitle("Presence & motion") }
+        item { com.origin.agent.ui.components.ToggleCard("Floating bubble", "Show Origin's movable bubble overlay inside the app.", store.floatingBubbleEnabled) { store.floatingBubbleEnabled = it } }
+        item { com.origin.agent.ui.components.ToggleCard("Reduce motion", "Minimize animations for comfort and accessibility.", store.reduceMotion) { store.reduceMotion = it } }
+        item { com.origin.agent.ui.components.InfoCard("Floating Presence (OFIS)", "Configure bubble, quick actions, mini agent, notifications and voice in Explore → Floating Presence.", "Ring 3") }
         item { Spacer(Modifier.height(20.dp)) }
     }
 }

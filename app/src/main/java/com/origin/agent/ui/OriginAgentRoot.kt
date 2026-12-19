@@ -1,12 +1,9 @@
 package com.origin.agent.ui
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Explore
-import androidx.compose.material.icons.outlined.FolderOpen
-import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.ViewModule
+import com.origin.agent.ui.icons.OriginGlyphs
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -19,6 +16,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import com.origin.agent.ui.floating.OriginFloatingOverlay
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
@@ -28,6 +26,7 @@ import androidx.navigation.compose.rememberNavController
 import com.origin.agent.R
 import com.origin.agent.data.OriginStore
 import com.origin.agent.ui.screens.AboutScreen
+import com.origin.agent.ui.screens.FloatingScreen
 import com.origin.agent.ui.screens.ConnectScreen
 import com.origin.agent.ui.screens.CustomizeScreen
 import com.origin.agent.ui.screens.ExploreScreen
@@ -48,11 +47,11 @@ import com.origin.agent.ui.screens.UpdatesScreen
 import com.origin.agent.ui.screens.WorkflowScreen
 
 sealed class OriginDestination(val route: String, val labelRes: Int, val icon: ImageVector) {
-    data object Interaction : OriginDestination("interaction", R.string.nav_interaction, Icons.Outlined.Home)
-    data object Explore : OriginDestination("explore", R.string.nav_explore, Icons.Outlined.Explore)
-    data object Spaces : OriginDestination("spaces", R.string.nav_spaces, Icons.Outlined.ViewModule)
-    data object Projects : OriginDestination("projects", R.string.nav_projects, Icons.Outlined.FolderOpen)
-    data object Settings : OriginDestination("settings", R.string.nav_settings, Icons.Outlined.Settings)
+    data object Interaction : OriginDestination("interaction", R.string.nav_interaction, OriginGlyphs.Origin)
+    data object Explore : OriginDestination("explore", R.string.nav_explore, OriginGlyphs.Explore)
+    data object Spaces : OriginDestination("spaces", R.string.nav_spaces, OriginGlyphs.Spaces)
+    data object Projects : OriginDestination("projects", R.string.nav_projects, OriginGlyphs.Projects)
+    data object Settings : OriginDestination("settings", R.string.nav_settings, OriginGlyphs.Settings)
 }
 
 private val bottomDestinations = listOf(
@@ -81,6 +80,7 @@ fun OriginAgentRoot(store: OriginStore) {
             return@CompositionLocalProvider
         }
 
+        Box(modifier = Modifier.fillMaxSize()) {
         Scaffold(
             bottomBar = {
                 NavigationBar {
@@ -122,6 +122,7 @@ fun OriginAgentRoot(store: OriginStore) {
                 composable("library") { LibraryScreen() }
                 composable("models") { ModelHubScreen() }
                 composable("customize") { CustomizeScreen() }
+                composable("floating") { FloatingScreen() }
                 composable("files") { FilesScreen() }
                 composable("folders") { FoldersScreen() }
                 composable("connect") { ConnectScreen() }
@@ -133,6 +134,15 @@ fun OriginAgentRoot(store: OriginStore) {
                 composable("updates") { UpdatesScreen() }
                 composable("about") { AboutScreen() }
             }
+        }
+        OriginFloatingOverlay(
+            onOpenInteraction = { navController.navigate(OriginDestination.Interaction.route) { launchSingleTop = true } },
+            onOpenModels = { navController.navigate("models") { launchSingleTop = true } },
+            onOpenFloating = { navController.navigate("floating") { launchSingleTop = true } },
+            onNewNote = {
+                store.addLibraryItem("Quick note", "Memory", "Captured from Origin Bubble.")
+            }
+        )
         }
     }
 }

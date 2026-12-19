@@ -5,60 +5,43 @@
 
 Origin Agent is a universal, adaptive personal intelligence environment that helps people understand, organize, create, learn, decide, coordinate and accomplish meaningful objectives. It is Android-first, local-first, modular, and provider-independent.
 
-## v1.0.0 — Ring 0–2 Foundation
+## v2.0.0 — Ring 0–3 (OFIS + universal evolution foundation)
 
 This is a clean-sheet implementation of **Origin Agent Blueprint v0.4.0**. It replaces all prior foundations. The repository contains no earlier blueprint documents; the single governing blueprint is [`docs/blueprint.md`](docs/blueprint.md).
 
-> **Note on version history:** This `v1.0.0` is a new Origin Agent built from scratch. It does **not** refer to the earlier `v1.0.0` or any prior release. Every previous version (v0.0.1–v1.3.0) has been permanently removed from GitHub; this is the only Origin Agent version.
+> **Version identity:** This is a new Origin Agent built from scratch. Earlier versions (v0.0.1–v1.3.0 and the former v1.0.0) were removed from GitHub; this release is the current, only supported Origin Agent line.
 
-| Ring | Scope | Delivered in v1.0.0 |
+| Ring | Scope | Delivered in v2.0.0 |
 |---|---|---|
-| **Ring 0** | Foundations: identity, trust, security, architecture, essential experience | Origin Design Language (light/dark), onboarding, local-only posture, least-privilege controls, stable module contracts, docs |
-| **Ring 1** | Essential Origin: dependable interaction, intelligence integration, memory, organization, useful task execution | Local-first chat with inline actions, memory notes, Spaces, Projects, Library, Files/Folders surfaces, Customize, Settings |
-| **Ring 2** | Expanded capabilities: model ecosystem, computational environment, app agency, extensions, advanced workflows | Model Hub (format/source/compatibility contracts), Connect/Skills/Workflow/Media/Remote surfaces, Rust `origin-core` registry with device-aware compatibility and auditable action states |
-| Ring 3 | Universal evolution | Future: broader platforms, collaboration, distributed capability, proactive assistance |
-
-> This release establishes coherent, demonstrable value across Rings 0–2. Advanced runtime execution, real app agency, and distributed capability remain explicit research tracks — they are not misrepresented as shipped.
+| **Ring 0** | Foundations: identity, trust, security, architecture, essential experience | Origin brand identity (exact Origin Browser palette), custom Origin Glyph icon system, onboarding, local-only posture, least-privilege controls, stable module contracts, docs |
+| **Ring 1** | Essential Origin: interaction, intelligence integration, memory, organization, useful task execution | Local-first chat with edit/copy/save/resend, memory notes, Spaces/Projects/Library CRUD, Files/Folders surfaces, Customize, Settings |
+| **Ring 2** | Expanded capabilities: model ecosystem, computational environment, app agency, extensions, advanced workflows | Model Hub (GGUF/SafeTensors/ONNX/LiteRT), runtime adapters (MNN / llama.cpp / llamatik / ONNX Runtime / LiteRT), model download/provenance contracts, RWKV-style local model playground strategy, Connect/Skills/Workflow/Media/Remote, auditable action states |
+| **Ring 3** | Universal evolution: floating presence, collaboration/distributed capability, proactive assistance | **OFIS (Origin Floating Interface System)**: movable bubble, quick actions, mini agent window, smart notifications, voice (explicit opt-in), contextual tools; system overlay service (permission-gated); A2A/agent-presence contracts; accessibility/reduce-motion; graceful fallbacks |
 
 ## What is included
 
-- **Android app** (Kotlin + Jetpack Compose + Material 3, minSdk 26, targetSdk 35) with adaptive light/dark Origin Design Language.
+- **Android app** (Kotlin + Jetpack Compose + Material 3, minSdk 26, targetSdk 35) with adaptive light/dark Origin brand identity.
+- **Original visual identity** — exact Origin Browser mobile palette (`Void/Deep/Surface/Lime/Moss/Copper/Ivory`) + custom **Origin Glyph** vector icon system (no third-party icon family).
+- **OFIS floating UI** — in-app movable bubble, edge-snap, quick actions, mini agent window, dismissible/configurable, reduce-motion/accessibility-aware; optional Android system overlay service only with explicit `SYSTEM_ALERT_WINDOW` permission.
 - **Local-first store** — no network calls, no analytics by default, clear/export-ready data controls.
-- **Real organization** — create and manage Spaces, Projects, and Library items; capture explicit memory notes from chat.
-- **Interaction** — chat with edit/copy/save/resend, suggestions, inline status.
-- **Explore** — unified discovery hub for every module.
-- **Trust & Permissions** — local-only mode, least privilege, transparent guarantees, action state model (`proposed → authorized → executed → verified`).
-- **Model Hub** — GGUF/SafeTensors/ONNX/LiteRT targets, Hugging Face-compatible source strategy, capability-based selection, availability ≠ compatibility.
-- **Rust shared core** (`core/origin-core`) — stable module IDs, permission scopes, action ledger, device-aware model compatibility, tests.
+- **Model Hub** — format/source/compatibility contracts; runtime adapter targets informed by RWKV App (local model UX), MNN (mobile inference/quantization), and llamatik (Kotlin llama.cpp/whisper/stable-diffusion bindings + model download orchestration). Availability never equals compatibility.
+- **Rust shared core** (`core/origin-core`) — stable module IDs, permission scopes, action ledger, device-aware model compatibility, OFIS state contracts, A2A agent-presence registry, tests.
 - **CI & distribution** — GitHub Actions build/test and tag-triggered release with SHA-256 checksums.
 
-## Repository layout
+## Reference-informed (not copied blindly)
 
-```
-.
-├── app/                     # Android app (Kotlin, Compose, Material 3)
-├── core/origin-core/        # Rust shared core contracts
-├── docs/
-│   ├── blueprint.md         # Origin Agent Blueprint v0.4.0 (governing document)
-│   ├── architecture.md      # Ring 0–2 architecture
-│   ├── dependency-registry.md
-│   └── foundation-status.md # What v1.0.0 actually delivers
-├── .github/workflows/       # CI and release
-├── fastlane/                # Optional release metadata
-├── LICENSE                  # Apache-2.0
-└── README.md
-```
+| Reference | What Origin borrows | What Origin avoids |
+|---|---|---|
+| RWKV-APP/RWKV_APP | local-first on-device inference UX, model switching/download, multimodal (chat/vision/audio), privacy after load, benchmark mindset | cloud dependence, single-model lock-in |
+| alibaba/MNN | mobile/edge inference, quantization, lightweight runtime, heterogeneous backends | vendor-locked runtime assumptions |
+| llamatik/llamatik | Kotlin bindings for llama.cpp/whisper.cpp/stable-diffusion.cpp, model download orchestration, multiplatform API shape | mandatory cloud/services, opaque runtime coupling |
 
 ## Build
-
-Requirements: JDK 17+, Android SDK (API 35), Android platform tools.
 
 ```bash
 export ANDROID_HOME=/path/to/android-sdk
 ./gradlew :app:assembleDebug
 ```
-
-Debug APK: `app/build/outputs/apk/debug/app-debug.apk`
 
 ## Rust core
 
@@ -70,32 +53,12 @@ cd core && cargo test
 
 Official releases: **https://github.com/SirCollins-Agency/OriginAgent/releases**
 
-Download v1.0.0 directly:
-- APK: https://github.com/SirCollins-Agency/OriginAgent/releases/download/v1.0.0/origin-agent-v1.0.0.apk
-- Checksums: https://github.com/SirCollins-Agency/OriginAgent/releases/download/v1.0.0/SHA256SUMS.txt
-
-Each release contains the APK plus a `SHA256SUMS.txt` checksum file. Verify with:
-
-```bash
-sha256sum -c SHA256SUMS.txt
-```
-
-## Principles
-
-- Technology without dogma. Excellence without unnecessary complexity.
-- Local-first, cloud-optional, provider-independent.
-- Modular, replaceable, portable, interoperable.
-- Verified accomplishment over conversation volume.
-- Trust is architecture: explicit consent, least privilege, observable history.
+Verify with: `sha256sum -c SHA256SUMS.txt`
 
 ## Security
 
-See [SECURITY.md](SECURITY.md). No secrets are committed. No telemetry is collected.
+See [SECURITY.md](SECURITY.md). No secrets committed. No telemetry by default. Overlay/mic permissions are explicit opt-in only.
 
 ## License
 
 Apache-2.0. See [LICENSE](LICENSE).
-
----
-
-*Origin Agent — foundational direction. Research-informed. Reference-rich. Evolution-ready.*

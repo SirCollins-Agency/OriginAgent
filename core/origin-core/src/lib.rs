@@ -1,4 +1,4 @@
-//! Origin Agent shared core — stable contracts and capabilities for Ring 0–2.
+//! Origin Agent shared core — stable contracts for Ring 0–3.
 //! Provider-independent, local-first, and replaceable by design.
 
 use std::collections::BTreeMap;
@@ -24,10 +24,11 @@ pub enum ModuleId {
     Updates,
     Settings,
     About,
+    Floating, // Ring 3: OFIS
 }
 
 impl ModuleId {
-    pub const ALL: [ModuleId; 18] = [
+    pub const ALL: [ModuleId; 19] = [
         ModuleId::Interaction,
         ModuleId::Explore,
         ModuleId::Spaces,
@@ -46,6 +47,7 @@ impl ModuleId {
         ModuleId::Updates,
         ModuleId::Settings,
         ModuleId::About,
+        ModuleId::Floating,
     ];
 
     pub fn as_str(self) -> &'static str {
@@ -68,15 +70,28 @@ impl ModuleId {
             ModuleId::Updates => "updates",
             ModuleId::Settings => "settings",
             ModuleId::About => "about",
+            ModuleId::Floating => "floating",
         }
     }
 
     pub fn ring(self) -> u8 {
         match self {
             ModuleId::Trust | ModuleId::Settings | ModuleId::About | ModuleId::Interaction => 0,
-            ModuleId::Explore | ModuleId::Spaces | ModuleId::Projects | ModuleId::Library
-            | ModuleId::Files | ModuleId::Folders | ModuleId::Customize => 1,
-            _ => 2,
+            ModuleId::Explore
+            | ModuleId::Spaces
+            | ModuleId::Projects
+            | ModuleId::Library
+            | ModuleId::Files
+            | ModuleId::Folders
+            | ModuleId::Customize => 1,
+            ModuleId::Models
+            | ModuleId::Connect
+            | ModuleId::Skills
+            | ModuleId::Workflow
+            | ModuleId::Media
+            | ModuleId::Remote
+            | ModuleId::Updates => 2,
+            ModuleId::Floating => 3,
         }
     }
 }
@@ -102,6 +117,8 @@ pub enum Permission {
     AccessibilityObserve,
     AccessibilityAct,
     ExternalService,
+    OverlayDisplay, // Ring 3: floating UI
+    Microphone,     // Ring 3: voice (explicit opt-in)
 }
 
 /// Device-aware capability tier (not RAM alone).
@@ -161,7 +178,8 @@ pub enum Compatibility {
 pub struct ModelDescriptor {
     pub id: String,
     pub name: String,
-    pub format: String,
+    pub format: String,      // e.g. GGUF, SafeTensors, ONNX, LiteRT
+    pub runtime: String,     // e.g. llamatik/llama.cpp, mnn, onnxruntime, litert
     pub capabilities: Vec<String>,
     pub requirement: ModelRequirement,
     pub source: Option<String>,
@@ -178,11 +196,63 @@ pub struct ActionRecord {
     pub summary: String,
 }
 
+// ---------- Ring 3: OFIS (Origin Floating Interface System) ----------
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum FloatingSurfaceKind {
+    Bubble,
+    QuickActions,
+    MiniAgent,
+    SmartNotification,
+    Voice,
+    ContextualTool,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum FloatingVisibility {
+    Hidden,
+    Docked,
+    Expanded,
+    Minimized,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FloatingSurfaceState {
+    pub kind: FloatingSurfaceKind,
+    pub visibility: FloatingVisibility,
+    pub x: i32,
+    pub y: i32,
+    pub snap_edge: Option<String>,
+}
+
+impl FloatingSurfaceState {
+    pub fn bubble_default() -> Self {
+        Self {
+            kind: FloatingSurfaceKind::Bubble,
+            visibility: FloatingVisibility::Docked,
+            x: 24,
+            y: 240,
+            snap_edge: Some("right".into()),
+        }
+    }
+}
+
+/// Ring 3: A2A/remote agent presence contract (research-ready, local-first).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct AgentPresence {
+    pub agent_id: String,
+    pub name: String,
+    pub local: bool,
+    pub capabilities: Vec<String>,
+    pub trust: String, // e.g. local, paired, remote-verified
+}
+
 /// In-memory registry demonstrating stable, replaceable contracts.
 #[derive(Default)]
 pub struct Registry {
     actions: BTreeMap<String, ActionRecord>,
     models: BTreeMap<String, ModelDescriptor>,
+    agents: BTreeMap<String, AgentPresence>,
 }
 
 impl Registry {
@@ -213,16 +283,31 @@ impl Registry {
     }
 
     pub fn recommend(&self, profile: &DeviceProfile) -> Vec<&ModelDescriptor> {
-        let mut out: Vec<_> = self.models.values().filter(|m| {
-            matches!(profile.can_run(&m.requirement), Compatibility::Compatible | Compatibility::Degraded(_))
-        }).collect();
+        let mut out: Vec<_> = self
+            .models
+            .values()
+            .filter(|m| {
+                matches!(
+                    profile.can_run(&m.requirement),
+                    Compatibility::Compatible | Compatibility::Degraded(_)
+                )
+            })
+            .collect();
         out.sort_by(|a, b| a.id.cmp(&b.id));
         out
+    }
+
+    pub fn register_agent(&mut self, agent: AgentPresence) {
+        self.agents.insert(agent.agent_id.clone(), agent);
+    }
+
+    pub fn agents(&self) -> Vec<&AgentPresence> {
+        self.agents.values().collect()
     }
 }
 
 pub fn version() -> &'static str {
-    "1.0.0"
+    "2.0.0"
 }
 
 #[cfg(test)]
@@ -231,10 +316,11 @@ mod tests {
 
     #[test]
     fn module_contracts_are_stable() {
-        assert_eq!(ModuleId::ALL.len(), 18);
+        assert_eq!(ModuleId::ALL.len(), 19);
         assert_eq!(ModuleId::Trust.as_str(), "trust");
         assert_eq!(ModuleId::Trust.ring(), 0);
         assert_eq!(ModuleId::Models.ring(), 2);
+        assert_eq!(ModuleId::Floating.ring(), 3);
     }
 
     #[test]
@@ -261,8 +347,14 @@ mod tests {
             id: "tiny-gguf".into(),
             name: "Tiny".into(),
             format: "GGUF".into(),
+            runtime: "llamatik/llama.cpp".into(),
             capabilities: vec!["text".into()],
-            requirement: ModelRequirement { min_ram_gb: 2, min_storage_gb: 1, tier: CapabilityTier::Minimal, requires_accelerator: false },
+            requirement: ModelRequirement {
+                min_ram_gb: 2,
+                min_storage_gb: 1,
+                tier: CapabilityTier::Minimal,
+                requires_accelerator: false,
+            },
             source: Some("huggingface".into()),
             version: Some("1".into()),
         });
@@ -270,5 +362,21 @@ mod tests {
         let strong = DeviceProfile { tier: CapabilityTier::Enhanced, ram_gb: 12, storage_free_gb: 64, accelerator: Some("NPU".into()) };
         assert_eq!(r.recommend(&weak).len(), 1);
         assert_eq!(r.recommend(&strong).len(), 1);
+    }
+
+    #[test]
+    fn ofis_defaults_are_non_intrusive() {
+        let b = FloatingSurfaceState::bubble_default();
+        assert_eq!(b.kind, FloatingSurfaceKind::Bubble);
+        assert_eq!(b.visibility, FloatingVisibility::Docked);
+        assert_eq!(b.snap_edge.as_deref(), Some("right"));
+    }
+
+    #[test]
+    fn agent_presence_registry() {
+        let mut r = Registry::new();
+        r.register_agent(AgentPresence { agent_id: "local".into(), name: "Origin".into(), local: true, capabilities: vec!["chat".into()], trust: "local".into() });
+        assert_eq!(r.agents().len(), 1);
+        assert!(r.agents()[0].local);
     }
 }

@@ -1,51 +1,34 @@
-# Origin Agent — Architecture (v1.0.0, Blueprint v0.4.0)
+# Origin Agent — Architecture (v2.0.0, Blueprint v0.4.0)
 
 Android-first, local-first, modular, provider-independent.
 
-## Execution rings in this release
+## Execution rings
 
-- **Ring 0 — Foundations**: origin identity, Origin Design Language (warm, calm, adaptive light/dark), trust posture, local-only default, stable module registry (`origin-core`), clear data controls, onboarding.
-- **Ring 1 — Essential Origin**: interaction surface (edit/copy/save/resend), local generation for planning/organizing, explicit memory notes, Spaces/Projects/Library CRUD, Files/Folders organizational surfaces, customisation, settings.
-- **Ring 2 — Expanded capabilities**: Model Hub contracts (format/source/compatibility), Connect/Skills/Workflow/Media/Remote surfaces, action-state ledger, permission scopes, capability tiers, device-aware compatibility assessment, release/checksum distribution.
+- **Ring 0 — Foundations**: Origin brand identity (Origin Browser palette), custom Origin Glyph icons, trust posture, local-only default, stable module registry (`origin-core`), onboarding, clear data controls.
+- **Ring 1 — Essential Origin**: interaction (edit/copy/save/resend), local planning/organizing, explicit memory notes, Spaces/Projects/Library CRUD, Files/Folders surfaces, customization, settings.
+- **Ring 2 — Expanded capabilities**: Model Hub contracts (GGUF/SafeTensors/ONNX/LiteRT), runtime adapters (MNN, llama.cpp/llamatik, ONNX Runtime, LiteRT, RWKV), Connect/Skills/Workflow/Media/Remote, action-state ledger, permission scopes, device-aware compatibility.
+- **Ring 3 — Universal evolution (OFIS)**: Floating Surface Engine, Context & Positioning Engine, Interaction & Gesture Engine, Accessibility & Adaptation Engine, Permission & Lifecycle Manager, Theme/Animation System. In-app bubble works without special permission; Android system overlay is optional and permission-gated.
 
-Ring 3 (broader platforms, collaborative/distributed intelligence, proactive autonomy) remains a future research track and is not claimed as shipped.
+## OFIS (Origin Floating Interface System)
+
+Surfaces: Agent Bubble, Quick Actions, Mini Agent Window, Smart Notifications, Voice Interface (opt-in), Contextual Tools.
+
+Rules: non-intrusive, contextual, user-sovereign (movable/resizable/dismissible/disableable), minimal, accessible (reduce motion/screen reader labels/large targets), responsive, graceful coexistence with Android/system UI.
+
+## Model/runtime strategy (reference-informed)
+
+- **RWKV App**: local-first on-device model UX, model switching/download/compare, multimodal workflows, privacy after load.
+- **MNN**: lightweight mobile/edge inference, quantization, heterogeneous backends.
+- **llamatik**: Kotlin-facing bridge shape for llama.cpp/whisper.cpp/stable-diffusion.cpp and model download orchestration.
+
+Origin keeps these behind replaceable adapters. Model availability never implies runtime compatibility.
 
 ## Layers
 
 | Layer | Components | Responsibility |
 |---|---|---|
-| Experience | Onboarding, Interaction, Explore, Spaces, Projects, Library, Customize, Settings, module surfaces | Coherent, accessible, warm UI; chat is one interface, not the product |
-| Intelligence | Local rule-based responder, memory notes, Model Hub | Dependable local help now; replaceable runtime adapters later |
-| Organization | Spaces, Projects, Library, Folders, Files | Distinct concepts connected through one Explorer model |
-| Execution / Integration | Trust controls, action states, permission scopes, Connect/Skills/Workflow contracts | Least privilege, explicit consent, observable and reversible actions |
-| Foundation | Rust `origin-core`, ODL theme, local store, CI/release | Stable contracts, portability, verifiable distribution |
-
-## Key decisions
-
-- **Clean-sheet replacement**: prior v0.1.0 foundation and all earlier blueprint files were removed from the working tree before v1.0.0. `docs/blueprint.md` is the only blueprint.
-- **Local-first boundary**: `OriginStore` holds state in memory; no network calls and no hidden collection. SQLite persistence is a future adapter behind this boundary.
-- **Capability-based model selection**: compatibility considers RAM, storage, tier, and accelerators — never RAM alone. Availability is never confused with runtime compatibility.
-- **Trust by construction**: `ActionState` distinguishes proposed/authorized/executed/verified/rejected/reversed; `Permission` enumerates least-privilege scopes.
-- **Android-first native experience**: Kotlin + Compose + Material 3 at API 26+, with graceful degradation on 4 GB devices.
-- **Rust shared core**: stable IDs and contracts independent of UI and provider.
-
-## Module map
-
-| Module | Route | Ring | State |
-|---|---|---:|---|
-| Interaction | interaction | 0 | Functional local chat |
-| Explore | explore | 1 | Functional hub |
-| Spaces | spaces | 1 | Local CRUD |
-| Projects | projects | 1 | Local CRUD |
-| Library | library | 1 | Local CRUD + memory saves |
-| Files / Folders | files, folders | 1 | Permission-scoped organizational surfaces |
-| Customize | customize | 1 | Functional preferences |
-| Settings / About | settings, about | 0 | Functional controls |
-| Trust & Permissions | trust | 0 | Functional controls |
-| Model Hub | models | 2 | Contract hub (format/source/compatibility) |
-| Connect | connect | 2 | Adapter research surface |
-| Skills | skills | 2 | Contract surface |
-| Workflow | workflow | 2 | Approval/state surface |
-| Media | media | 2 | Multimodal adapter surface |
-| Remote | remote | 2 | Auditable remote research surface |
-| Updates | updates | 2 | Release/checksum surface |
+| Experience | Onboarding, Interaction, Explore, Spaces, Projects, Library, Customize, Settings, OFIS | Coherent, accessible, warm UI; chat is one interface |
+| Intelligence | Local responder, memory notes, Model Hub, runtime adapters | Dependable local help now; real runtimes pluggable |
+| Organization | Spaces, Projects, Library, Folders, Files | Distinct concepts, one Explorer model |
+| Execution / Integration | Trust controls, action states, permission scopes, Connect/Skills/Workflow, overlay service | Least privilege, explicit consent, observable/reversible actions |
+| Foundation | Rust `origin-core`, brand theme, local store, CI/release | Stable contracts, portability, verifiable distribution |

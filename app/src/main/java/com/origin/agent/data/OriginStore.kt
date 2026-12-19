@@ -32,6 +32,15 @@ class OriginStore {
     var analyticsEnabled by mutableStateOf(false)
     var proactiveSuggestions by mutableStateOf(false)
 
+    // Ring 3 — OFIS (Origin Floating Interface System)
+    var floatingBubbleEnabled by mutableStateOf(true)
+    var floatingQuickActions by mutableStateOf(true)
+    var floatingNotifications by mutableStateOf(true)
+    var floatingVoice by mutableStateOf(false) // explicit opt-in only
+    var reduceMotion by mutableStateOf(false)
+    var floatingMiniAgentOpen by mutableStateOf(false)
+    var floatingDockSide by mutableStateOf("right")
+
     val displayName: String get() = userName.ifBlank { "there" }
 
     fun clearConversation() {
@@ -52,6 +61,7 @@ class OriginStore {
         library.clear(); library.addAll(OriginCatalog.starterLibrary)
         userName = ""; mode = "Guest"; themeMode = "System"; dynamicColor = false
         localOnly = true; analyticsEnabled = false; proactiveSuggestions = false; onboarded = false
+        floatingBubbleEnabled = true; floatingQuickActions = true; floatingNotifications = true; floatingVoice = false; reduceMotion = false; floatingMiniAgentOpen = false; floatingDockSide = "right" 
         messages.add(ChatMessage(role = Role.AGENT, content = "Hello. I’m Origin — your universal adaptive agent.\n\nThis is a local-first foundation: your work stays on your device, and you stay in control. Ask me to plan, write, organize, or explore what Origin can become."))
     }
 

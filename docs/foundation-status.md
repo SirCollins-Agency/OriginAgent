@@ -1,27 +1,25 @@
-# Origin Agent v1.0.0 — Foundation Status
+# Origin Agent v2.0.0 — Foundation Status
 
-**Version identity:** This `v1.0.0` is a clean-sheet Origin Agent built from scratch. It is unrelated to the former `v1.0.0` and all earlier versions (v0.0.1–v1.3.0), which have been permanently removed from GitHub. This is the only Origin Agent version.
+**Version identity:** This is a clean-sheet Origin Agent built from scratch. It does not refer to or continue any earlier release. Previous versions were removed from GitHub; this is the current supported line.
 
-## Delivered
+## Delivered (Ring 0–3)
 
-- Complete Ring 0–2 foundation as described in `docs/blueprint.md`.
-- Android app: onboarding, Origin Design Language, bottom navigation, 18 module surfaces.
-- Local-first behavior: no network permission in manifest, no telemetry, no analytics by default.
-- Functional local organization: Spaces, Projects, Library; memory notes via chat.
-- Trust controls: local-only mode, proactive-suggestion toggle, data clear/reset, permission model in core.
-- Model Hub: format targets, source strategy, capability-based compatibility, provider independence.
-- Rust core: stable module IDs, action ledger with states, permissions, device tiers, model registry, tests.
-- GitHub Actions CI and release with APK artifact and SHA-256 checksum file.
+- **Ring 0**: Origin brand identity using exact Origin Browser palette (Void/Deep/Surface/Lime/Moss/Copper/Ivory), custom Origin Glyph vector icon system, onboarding, trust posture, local-only default, stable module contracts.
+- **Ring 1**: local-first Interaction (edit/copy/save/resend, suggestions), memory notes, Spaces/Projects/Library CRUD, Files/Folders surfaces, Customize/Settings.
+- **Ring 2**: Model Hub contracts (GGUF/SafeTensors/ONNX/LiteRT), runtime adapter targets (MNN, llama.cpp/llamatik, ONNX Runtime, LiteRT) informed by RWKV/MNN/llamatik, Connect/Skills/Workflow/Media/Remote, action-state ledger, permission scopes, device-aware compatibility.
+- **Ring 3 (OFIS)**: in-app movable floating bubble (drag, edge-snap, dismiss/open), quick actions, mini agent window, smart-notification/voice controls (explicit opt-in), contextual-tools surface, reduce-motion/accessibility labels, optional Android system overlay service behind `SYSTEM_ALERT_WINDOW` permission with graceful fallback.
+- Rust `origin-core` v2.0.0: module/action/permission/model contracts + OFIS state + A2A agent-presence registry + tests.
+- GitHub Actions CI + tag release with APK + SHA-256 checksums.
 
-## Explicit boundaries (not claimed as shipped)
+## Reference-informed decisions
 
-- On-device inference execution (MNN/llama.cpp/ONNX/LiteRT/QVAC adapters) — research track behind Model Hub contracts.
-- Universal app/screen agency via accessibility/services — architecture and permissions defined; no accessibility service shipped.
-- SQLite/sqlite-vec persistence — planned adapter; current store is in-memory for the foundation.
-- Workflow scheduling, remote execution, collaborative/distributed intelligence — Ring 3 research.
+- RWKV App: local-first model UX, on-device privacy, model switching/playground.
+- MNN: mobile/edge inference, quantization, heterogeneous backend discipline.
+- llamatik: Kotlin/Native bindings shape for llama.cpp/whisper/stable-diffusion and download orchestration.
 
-## Verification performed
+## Honest boundaries
 
-- Gradle wrapper present; Android build verified in CI workflow definition.
-- Rust core unit tests defined (`cargo test`).
-- Release workflow publishes `app-release.apk` and `SHA256SUMS.txt`.
+- Real on-device model inference runtime binaries/adapters are contract-ready and UI-wired as a hub, but bundling/running large model weights requires device-side model download and runtime packaging beyond this source-only environment.
+- System overlay requires user-granted permission; in-app overlay works without it.
+- Voice capture requires explicit mic permission and is opt-in (no always-on listening).
+- App/screen agency remains permission-gated and bounded by Android accessibility/security rules.
