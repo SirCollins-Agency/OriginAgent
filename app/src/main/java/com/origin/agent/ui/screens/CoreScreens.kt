@@ -236,13 +236,13 @@ fun ModelHubScreen() {
                                 Text("${dl.format} • ${String.format("%.2f", dl.sizeGb)} GB • ${dl.source}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 Text("Status: ${dl.status}${if (dl.progress in 0.01f..0.99f) " ${(dl.progress*100).toInt()}%" else ""}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
                                 if (dl.status == "downloading") {
-                                    androidx.compose.material3.LinearProgressIndicator(progress = { dl.progress.coerceIn(0f,1f) }, modifier = Modifier.fillMaxWidth())
+                                    androidx.compose.material3.LinearProgressIndicator(progress = dl.progress.coerceIn(0f,1f), modifier = Modifier.fillMaxWidth())
                                 }
                                 if (dl.localPath != null) Text("Path: ${dl.localPath}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 if (dl.sha256 != null) Text("SHA-256: ${dl.sha256.take(24)}…", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 if (dl.error != null) Text("Error: ${dl.error}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
                             }
-                            StatusPill(dl.status.replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() })
+                            StatusPill(dl.status.replaceFirstChar { if (it.isLowerCase()) it.titlecase(java.util.Locale.getDefault()) else it.toString() })
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             if (dl.status == "downloaded") FilledTonalButton(onClick = { store.loadModel(dl.modelId); status = "Loaded ${dl.name}" }) { Text("Load") }

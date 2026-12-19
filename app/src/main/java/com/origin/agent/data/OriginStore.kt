@@ -337,7 +337,7 @@ class OriginStore(private val appContext: android.content.Context? = null) {
             }
             l.startsWith("draft:") || l.startsWith("write ") -> {
                 val topic = userText.substringAfter(":").ifBlank { userText.removePrefix("write ").removePrefix("Write ") }.trim()
-                "Draft (local):\n\n${topic.replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() }}\n\nHere is a clear starting point:\n$topic\n\nKey points to cover:\n• Purpose and outcome\n• Important context/constraints\n• Next action\n\nTell me the tone (formal, friendly, direct) and I’ll refine it." + modelNote
+                "Draft (local):\n\n${topic.replaceFirstChar { if (it.isLowerCase()) it.titlecase(java.util.Locale.getDefault()) else it.toString() }}\n\nHere is a clear starting point:\n$topic\n\nKey points to cover:\n• Purpose and outcome\n• Important context/constraints\n• Next action\n\nTell me the tone (formal, friendly, direct) and I’ll refine it." + modelNote
             }
             l.contains("space") -> "Spaces are contextual environments for people, activities, and capabilities. They hold context without forcing complexity.\n\nYou already have: ${spaces.joinToString { it.name }}. You can create more in Spaces." + modelNote
             l.contains("project") -> "Projects are goal-oriented bodies of work — outcomes, plans, files, and context in one place. They don’t require Git, but Git can integrate when needed.\n\nOpen Projects to see and create them." + modelNote
