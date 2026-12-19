@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.AccountTree
@@ -36,13 +35,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.origin.agent.data.ModuleStatus
-import com.origin.agent.data.OriginCatalog
 import com.origin.agent.ui.LocalOriginStore
 import com.origin.agent.ui.components.EmptyState
 import com.origin.agent.ui.components.HeroBanner
+import com.origin.agent.ui.components.InfoCard
 import com.origin.agent.ui.components.OriginCard
 import com.origin.agent.ui.components.OriginScreenHeader
+import com.origin.agent.ui.components.SectionTitle
 import com.origin.agent.ui.components.StatusPill
 
 @Composable
@@ -57,12 +56,12 @@ fun SpacesScreen() {
         item {
             OriginScreenHeader(
                 title = "Spaces",
-                subtitle = "Context, ownership, and collaboration boundaries — without unnecessary complexity.",
+                subtitle = "Contextual environments for people, activities, and capabilities — without unnecessary complexity.",
                 icon = Icons.Outlined.ViewModule,
                 action = { FilledTonalButton(onClick = { showAdd = true }) { Icon(Icons.Outlined.Add, null); Spacer(Modifier.padding(2.dp)); Text("New space") } }
             )
         }
-        item { HeroBanner("Your contexts, clearly separated.", "Spaces can hold resources, projects, and AI context. Personal by default, collaborative when you need it.") }
+        item { HeroBanner("Your contexts, clearly separated.", "Spaces can hold resources, projects, and context. Personal by default, collaborative when you need it.") }
         if (store.spaces.isEmpty()) {
             item { EmptyState(Icons.Outlined.ViewModule, "No spaces yet", "Create a space to organize work and context.") { Button(onClick = { showAdd = true }) { Text("Create a space") } } }
         } else {
@@ -109,7 +108,7 @@ fun ProjectsScreen() {
         item {
             OriginScreenHeader(
                 title = "Projects",
-                subtitle = "Sustained environments for meaningful work — goals, context, and progress.",
+                subtitle = "Goal-oriented bodies of work — outcomes, plans, files, context, and progress.",
                 icon = Icons.Outlined.AccountTree,
                 action = { FilledTonalButton(onClick = { showAdd = true }) { Icon(Icons.Outlined.Add, null); Spacer(Modifier.padding(2.dp)); Text("New project") } }
             )
@@ -140,7 +139,7 @@ fun ProjectsScreen() {
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     OutlinedTextField(name, { name = it }, label = { Text("Project name") }, singleLine = true)
-                    OutlinedTextField(goal, { goal = it }, label = { Text("Goal / outcome") }, minLines = 2)
+                    OutlinedTextField(goal, { goal = it }, label = { Text("Intended outcome") }, minLines = 2)
                 }
             },
             confirmButton = { Button(onClick = { store.addProject(name, goal); name = ""; goal = ""; showAdd = false }) { Text("Create") } },
@@ -208,24 +207,24 @@ fun ModelHubScreen() {
         item {
             OriginScreenHeader(
                 title = "Model Hub",
-                subtitle = "Discover, manage, and select models and runtimes — adapter-based and replaceable.",
+                subtitle = "Discover, evaluate, and manage models and runtimes — adapter-based and replaceable.",
                 icon = Icons.Outlined.SmartToy
             )
         }
-        item { HeroBanner("Local-first. Provider-independent.", "Origin separates model format, runtime, and hardware so capabilities stay portable. QVAC is the planned local runtime adapter.") }
-        item { SectionTitle("Runtime foundation (planned adapters)") }
-        item { InfoCard("QVAC (Tether) — local runtime", "Planned local-first adapter for text, embeddings, RAG, speech, and multimodal. Runs behind stable Origin Runtime contracts.", "Planned") }
-        item { InfoCard("Cloud / remote runtimes", "Optional remote inference when you choose it. Never mandatory for core functionality.", "Optional") }
-        item { SectionTitle("Supported format targets") }
+        item { HeroBanner("Local-first. Provider-independent.", "Origin separates model format, runtime, and hardware so capabilities stay portable. Model availability is never runtime compatibility.") }
+        item { SectionTitle("Runtime strategy") }
+        item { InfoCard("Local runtimes", "On-device inference through replaceable adapters (research candidates: MNN, llama.cpp, ONNX Runtime, LiteRT).", "Foundation") }
+        item { InfoCard("Remote runtimes", "Optional remote inference when you choose it. Never mandatory for core functionality.", "Optional") }
+        item { SectionTitle("Model format targets") }
         items(listOf(
             Triple("GGUF", "Local LLM format, quantized for efficient on-device use.", "Target"),
             Triple("SafeTensors", "Safe model weight format for portable loading.", "Target"),
             Triple("ONNX", "Cross-runtime model interchange format.", "Target"),
-            Triple("LiteRT / ExecuTorch", "On-device runtime formats for mobile/edge.", "Target"),
+            Triple("LiteRT / ExecuTorch", "On-device runtime formats for mobile and edge.", "Target"),
         )) { (name, desc, status) -> InfoCard(name, desc, status) }
-        item { SectionTitle("Device-aware selection") }
-        item { InfoCard("Resource-aware by design", "Model selection will consider RAM, storage, battery, thermal state, and task needs. Heavy capabilities degrade gracefully on 4GB devices.", "Foundation") }
-        item { SectionTitle("Governance") }
+        item { SectionTitle("Discovery & governance") }
+        item { InfoCard("Hugging Face-compatible sources", "Search, filter, import, update, and remove models with metadata and provenance preserved.", "Target") }
+        item { InfoCard("Capability-based selection", "Selection considers RAM, storage, battery, thermals, and task needs — not RAM alone.", "Foundation") }
         item { InfoCard("No vendor lock-in", "Models and providers are swappable through adapters. Import/export and provenance are first-class requirements.", "Foundation") }
         item { Spacer(Modifier.height(20.dp)) }
     }
@@ -259,44 +258,6 @@ fun CustomizeScreen() {
                 Text("Active: ${store.themeMode}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
             }
         }
-        item { SectionTitle("Intelligence preferences") }
-        item { ToggleCard("Proactive suggestions", "Let Origin suggest helpful next steps. Never takes high-impact actions without permission.", store.proactiveSuggestions) { store.proactiveSuggestions = it } }
-        item { ToggleCard("Local-only mode", "Prefer on-device processing and keep cloud features off by default.", store.localOnly) { store.localOnly = it } }
-        item { SectionTitle("Identity") }
-        item {
-            OriginCard {
-                Text("How Origin addresses you", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Spacer(Modifier.height(6.dp))
-                Text(if (store.userName.isNotBlank()) "Current name: ${store.userName}" else "No name set. Origin will use a friendly default.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
         item { Spacer(Modifier.height(20.dp)) }
-    }
-}
-
-@Composable internal fun SectionTitle(text: String) {
-    Text(text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 4.dp))
-}
-
-@Composable internal fun InfoCard(title: String, body: String, status: String) {
-    OriginCard {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-            StatusPill(status, tint = MaterialTheme.colorScheme.tertiary)
-        }
-        Spacer(Modifier.height(6.dp))
-        Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-}
-
-@Composable internal fun ToggleCard(title: String, body: String, checked: Boolean, onChecked: (Boolean) -> Unit) {
-    OriginCard {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Column(Modifier.weight(1f).padding(end = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            androidx.compose.material3.Switch(checked = checked, onCheckedChange = onChecked)
-        }
     }
 }

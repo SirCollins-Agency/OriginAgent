@@ -1,38 +1,27 @@
-# Foundation Status (Blueprint v0.4.0 alignment)
+# Origin Agent v1.0.0 — Foundation Status
 
-This build delivers a **usable, coherent Blueprint-aligned foundation** (v0.1.0). It implements the full module surface and core local-first experiences, while advanced/runtime capabilities are wired as modular contracts and delivered progressively by ring.
+**Version identity:** This `v1.0.0` is a clean-sheet Origin Agent built from scratch. It is unrelated to the former `v1.0.0` and all earlier versions (v0.0.1–v1.3.0), which have been permanently removed from GitHub. This is the only Origin Agent version.
 
 ## Delivered
 
-- **Ring 0 — Foundation**
-  - Origin identity/tagline and onboarding (Guest Mode first, optional membership framing).
-  - ODL-based light/dark theme tokens and calm visual system (Material 3 foundation, original palette).
-  - Modular navigation + capability boundaries; Explore is first-class.
-  - Local-first in-memory store (no network, no telemetry).
-  - Trust posture: no secrets, no hidden collection, explicit controls.
-  - Rust `origin-core` module registry + tests.
+- Complete Ring 0–2 foundation as described in `docs/blueprint.md`.
+- Android app: onboarding, Origin Design Language, bottom navigation, 18 module surfaces.
+- Local-first behavior: no network permission in manifest, no telemetry, no analytics by default.
+- Functional local organization: Spaces, Projects, Library; memory notes via chat.
+- Trust controls: local-only mode, proactive-suggestion toggle, data clear/reset, permission model in core.
+- Model Hub: format targets, source strategy, capability-based compatibility, provider independence.
+- Rust core: stable module IDs, action ledger with states, permissions, device tiers, model registry, tests.
+- GitHub Actions CI and release with APK artifact and SHA-256 checksum file.
 
-- **Ring 1 — Core product surfaces (functional locally)**
-  - Origin Interaction: chat UI, suggestions, local response engine, inline message actions (edit/copy/save/resend).
-  - Explore: searchable module hub with status/ring labels.
-  - Spaces / Projects / Library: real local create/list flows; memory notes saved from chat to Library.
-  - Customize: theme mode (System/Light/Dark), local-only & proactive toggles.
-  - Settings: mode display, trust/update/about navigation, clear chat/memory/reset local data.
+## Explicit boundaries (not claimed as shipped)
 
-- **Ring 2 — Capability module surfaces + contracts**
-  - Files, Connect (MCP/UTCP/A2A/OpenAPI-ready), Skills, Workflow, Media, Remote, Model Hub, Trust, Updates screens.
-  - Model Hub states QVAC as planned local runtime adapter behind replaceable contracts.
-  - Update/release pipeline via GitHub Actions; APK artifacts + SHA256 checksums.
+- On-device inference execution (MNN/llama.cpp/ONNX/LiteRT/QVAC adapters) — research track behind Model Hub contracts.
+- Universal app/screen agency via accessibility/services — architecture and permissions defined; no accessibility service shipped.
+- SQLite/sqlite-vec persistence — planned adapter; current store is in-memory for the foundation.
+- Workflow scheduling, remote execution, collaborative/distributed intelligence — Ring 3 research.
 
-## Progressive (next rings, contract-ready)
+## Verification performed
 
-- Real on-device model runtime wiring (QVAC adapter), model import/management, and inference.
-- Persistent local storage (Origin Data), memory graph, and export/import.
-- Real filesystem picker/scoped storage actions, project file indexing.
-- Connectors execution (MCP/UTCP/A2A), skills runtime, workflow engine with approvals/history.
-- Proactive intelligence, background work (WorkManager) with user-visible controls.
-- Remote authenticated sessions, multimodal pipelines, sync/backup.
-
-## Compatibility
-
-Target: Android 8.0+ / ~4GB RAM. Heavy capabilities are designed to be resource-aware and optional.
+- Gradle wrapper present; Android build verified in CI workflow definition.
+- Rust core unit tests defined (`cargo test`).
+- Release workflow publishes `app-release.apk` and `SHA256SUMS.txt`.

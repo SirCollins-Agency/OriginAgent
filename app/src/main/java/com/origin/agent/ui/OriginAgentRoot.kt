@@ -15,7 +15,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -33,6 +32,7 @@ import com.origin.agent.ui.screens.ConnectScreen
 import com.origin.agent.ui.screens.CustomizeScreen
 import com.origin.agent.ui.screens.ExploreScreen
 import com.origin.agent.ui.screens.FilesScreen
+import com.origin.agent.ui.screens.FoldersScreen
 import com.origin.agent.ui.screens.InteractionScreen
 import com.origin.agent.ui.screens.LibraryScreen
 import com.origin.agent.ui.screens.MediaScreen
@@ -123,6 +123,7 @@ fun OriginAgentRoot(store: OriginStore) {
                 composable("models") { ModelHubScreen() }
                 composable("customize") { CustomizeScreen() }
                 composable("files") { FilesScreen() }
+                composable("folders") { FoldersScreen() }
                 composable("connect") { ConnectScreen() }
                 composable("skills") { SkillsScreen() }
                 composable("workflow") { WorkflowScreen() }
@@ -130,7 +131,6 @@ fun OriginAgentRoot(store: OriginStore) {
                 composable("media") { MediaScreen() }
                 composable("trust") { TrustScreen() }
                 composable("updates") { UpdatesScreen() }
-                composable("folders") { FilesScreen() } // folders map to logical/files view in foundation
                 composable("about") { AboutScreen() }
             }
         }

@@ -1,3 +1,2 @@
-# Origin Agent - Fastlane Appfile
-# Adjust package_name if applicationId changes.
+json_key_file("")
 package_name("com.origin.agent")

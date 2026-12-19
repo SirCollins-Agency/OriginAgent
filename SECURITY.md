@@ -1,20 +1,19 @@
 # Security Policy
 
-## Supported versions
+Origin Agent is local-first and least-privilege by design.
 
-| Version | Supported |
-| ------- | --------- |
-| 0.0.1   | Yes       |
+## Reporting vulnerabilities
 
-## Reporting a vulnerability
+Report security issues privately to the repository owner via GitHub Security Advisories (preferred). Do not open public issues for exploitable vulnerabilities.
 
-Please report security issues privately to the maintainers of this repository. Do not open public issues for sensitive vulnerabilities.
+## Build security
 
-Include:
-- A description of the issue and impact.
-- Steps to reproduce or a proof of concept.
-- Affected versions/commit.
+- No credentials, tokens, or signing secrets are committed.
+- Release APKs are published with SHA-256 checksums (`SHA256SUMS.txt`).
+- Dependency versions are pinned in `gradle/libs.versions.toml` and Rust `Cargo.toml`.
+- No network permission is requested by the Android manifest in v1.0.0.
+- No telemetry or analytics are collected by default.
 
-## Secrets
+## Trust model
 
-Never commit credentials, API keys, or personal access tokens to this repository. Use environment variables, GitHub Actions secrets, or local credential stores.
+Consequential actions are distinguished as `Proposed → Authorized → Executed → Verified` (with rejection/reversal states) in `origin-core`. Autonomy is proportionate to permissions, risk, and user intent. High-impact actions require explicit consent.

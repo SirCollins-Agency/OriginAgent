@@ -42,7 +42,6 @@ import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -104,35 +103,17 @@ fun InteractionScreen(
     }
 
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .padding(horizontal = 16.dp, vertical = 12.dp)
+        modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(horizontal = 16.dp, vertical = 12.dp)
     ) {
-        // Header
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                Box(
-                    modifier = Modifier
-                        .size(42.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.primaryContainer),
-                    contentAlignment = Alignment.Center
-                ) {
+                Box(modifier = Modifier.size(42.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
                     Icon(Icons.Outlined.AutoAwesome, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
                 }
                 Spacer(Modifier.size(12.dp))
                 Column {
                     Text("Origin", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-                    Text(
-                        "Local-first • ${store.mode} Mode",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                    Text("Local-first • ${store.mode} Mode", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             AssistChip(onClick = onOpenExplore, label = { Text("Explore") }, leadingIcon = { Icon(Icons.Outlined.Explore, null, Modifier.size(18.dp)) })
@@ -147,31 +128,15 @@ fun InteractionScreen(
 
         Spacer(Modifier.height(10.dp))
 
-        LazyColumn(
-            state = listState,
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
+        LazyColumn(state = listState, modifier = Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (store.messages.size <= 1) {
                 item {
                     Column(modifier = Modifier.padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text(
-                            "Hello, ${store.displayName}.",
-                            style = MaterialTheme.typography.headlineMedium,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                        Text(
-                            "How can I help you accomplish something meaningful today?",
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                        Text("Hello, ${store.displayName}.", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
+                        Text("How can I help you accomplish something meaningful today?", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(Modifier.height(4.dp))
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            OriginCatalog.suggestedPrompts.forEach { prompt ->
-                                AssistChip(onClick = { send(prompt) }, label = { Text(prompt) })
-                            }
+                            OriginCatalog.suggestedPrompts.forEach { prompt -> AssistChip(onClick = { send(prompt) }, label = { Text(prompt) }) }
                         }
                     }
                 }
@@ -181,23 +146,14 @@ fun InteractionScreen(
                 val isUser = msg.role == Role.USER
                 val isSelected = selectedId == msg.id
                 val isEditing = editingId == msg.id
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalAlignment = if (isUser) Alignment.End else Alignment.Start
-                ) {
+                Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = if (isUser) Alignment.End else Alignment.Start) {
                     if (!isUser) {
                         Text("Origin", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 6.dp, bottom = 4.dp))
                     }
                     Card(
-                        modifier = Modifier
-                            .widthIn(max = 560.dp)
-                            .fillMaxWidth(0.92f)
-                            .animateContentSize()
-                            .clickable { selectedId = if (isSelected) null else msg.id },
+                        modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth(0.92f).animateContentSize().clickable { selectedId = if (isSelected) null else msg.id },
                         shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp, bottomStart = if (isUser) 20.dp else 6.dp, bottomEnd = if (isUser) 6.dp else 20.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = if (isUser) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f)
-                        )
+                        colors = CardDefaults.cardColors(containerColor = if (isUser) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f))
                     ) {
                         Column(Modifier.padding(14.dp)) {
                             if (isEditing) {
@@ -210,18 +166,10 @@ fun InteractionScreen(
                                     TextButton(onClick = { editingId = null; editingText = "" }) { Icon(Icons.Outlined.Close, null, Modifier.size(16.dp)); Spacer(Modifier.size(4.dp)); Text("Cancel") }
                                 }
                             } else {
-                                Text(
-                                    text = msg.content,
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    color = if (isUser) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
-                                )
+                                Text(text = msg.content, style = MaterialTheme.typography.bodyLarge, color = if (isUser) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface)
                                 if (msg.edited || msg.saved) {
                                     Spacer(Modifier.height(6.dp))
-                                    Text(
-                                        listOfNotNull(if (msg.edited) "edited" else null, if (msg.saved) "saved to library" else null).joinToString(" • "),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
+                                    Text(listOfNotNull(if (msg.edited) "edited" else null, if (msg.saved) "saved to library" else null).joinToString(" • "), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
                         }
@@ -249,40 +197,24 @@ fun InteractionScreen(
 
         Spacer(Modifier.height(8.dp))
         Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surface, tonalElevation = 2.dp) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.Bottom,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
+            Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = input,
                     onValueChange = { input = it },
                     modifier = Modifier.weight(1f),
                     placeholder = { Text("Ask Origin anything…") },
-                    shape = RoundedCornerShape(20.dp),
-                    minLines = 1,
-                    maxLines = 5
+                    shape = RoundedCornerShape(22.dp),
+                    maxLines = 4
                 )
-                FilledIconButton(onClick = { send(input) }, enabled = input.trim().isNotEmpty()) {
-                    Icon(Icons.Outlined.Send, contentDescription = "Send")
+                IconButton(onClick = { send(input) }, enabled = input.isNotBlank()) {
+                    Icon(Icons.Outlined.Send, contentDescription = "Send", tint = MaterialTheme.colorScheme.primary)
                 }
             }
         }
-        Spacer(Modifier.height(4.dp))
-        Text(
-            "Tap a message for actions. Local-first foundation — your data stays on this device.",
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(start = 8.dp, bottom = 2.dp)
-        )
     }
 }
 
 @Composable
 private fun ActionPill(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
-    TextButton(onClick = onClick) {
-        Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp))
-        Spacer(Modifier.size(4.dp))
-        Text(label, style = MaterialTheme.typography.labelMedium)
-    }
+    AssistChip(onClick = onClick, label = { Text(label, style = MaterialTheme.typography.labelSmall) }, leadingIcon = { Icon(icon, null, Modifier.size(14.dp)) })
 }

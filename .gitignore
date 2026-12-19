@@ -1,13 +1,11 @@
-# Gradle
+# Android / Gradle
 .gradle/
 build/
-**/build/
 local.properties
-
-# Android
 *.iml
 .idea/
-.captures/
+.DS_Store
+/captures/
 .externalNativeBuild/
 .cxx/
 *.apk
@@ -16,14 +14,11 @@ local.properties
 *.keystore
 
 # Rust
+/target
 core/target/
-**/target/
+**/*.rs.bk
 
-# OS
-.DS_Store
-Thumbs.db
-
-# Env/secrets
+# Env / secrets
 .env
 .env.*
 *.pem

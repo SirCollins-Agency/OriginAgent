@@ -1,54 +1,57 @@
 # Origin Agent
 
-**The Universal Adaptive Agent**  
-*One Agent. An Evolving Intelligence Ecosystem.*
+**A Universal Adaptive Agent**  
+*Exceptional intelligence. Meaningful accomplishment. An experience worth loving.*
 
-Origin Agent is a universal personal agent pioneered by [OriginLabs](https://github.com/SirCollins-Agency) within the OneOrigin ecosystem. This repository contains the Android-first, local-first, modular foundation aligned to **Origin Agent Blueprint v0.4.0**.
+Origin Agent is a universal, adaptive personal intelligence environment that helps people understand, organize, create, learn, decide, coordinate and accomplish meaningful objectives. It is Android-first, local-first, modular, and provider-independent.
 
-## Status
+## v1.0.0 — Ring 0–2 Foundation
 
-- **Version:** `0.1.0` (Blueprint v0.4.0 aligned foundation)
-- **Platform:** Android 8.0+ (API 26), 4 GB RAM+ (adaptive/resource-aware target)
-- **Stack:** Kotlin, Jetpack Compose, Material 3, Rust (`origin-core`)
-- **Design:** Origin Design Language (ODL) foundation, Material Symbols only (no Lucide)
+This is a clean-sheet implementation of **Origin Agent Blueprint v0.4.0**. It replaces all prior foundations. The repository contains no earlier blueprint documents; the single governing blueprint is [`docs/blueprint.md`](docs/blueprint.md).
 
-## What this build delivers (Blueprint-aligned foundation)
+> **Note on version history:** This `v1.0.0` is a new Origin Agent built from scratch. It does **not** refer to the earlier `v1.0.0` or any prior release. Every previous version (v0.0.1–v1.3.0) has been permanently removed from GitHub; this is the only Origin Agent version.
 
-- **Clean-sheet Origin experience**: warm, calm, elegant light/dark UI (ODL tokens, no default Material look).
-- **Guest Mode onboarding**: start immediately, no account required; optional membership framing (non-coercive).
-- **Origin Interaction**: local-first chat surface with inline actions (edit/copy/save/resend), suggestions, and on-device responses.
-- **Explore (first-class module)**: unified discovery/management hub for all core modules.
-- **Core modules with real screens**: Spaces, Projects, Library (create/manage local items), Files, Connect, Skills, Workflow, Media, Remote, Model Hub, Customize, Trust & Permissions, Updates, Settings, About.
-- **Local-first Trust controls**: local-only mode, no telemetry by default, clear chat / clear memory notes / reset local data.
-- **Model Hub foundation**: adapter-based runtime/model contracts; QVAC planned as local-first runtime adapter (replaceable).
-- **Rust shared core**: `origin-core` crate with stable module IDs and tests.
-- **CI + Release**: GitHub Actions build/test and tag-based release with APK artifacts + checksums.
+| Ring | Scope | Delivered in v1.0.0 |
+|---|---|---|
+| **Ring 0** | Foundations: identity, trust, security, architecture, essential experience | Origin Design Language (light/dark), onboarding, local-only posture, least-privilege controls, stable module contracts, docs |
+| **Ring 1** | Essential Origin: dependable interaction, intelligence integration, memory, organization, useful task execution | Local-first chat with inline actions, memory notes, Spaces, Projects, Library, Files/Folders surfaces, Customize, Settings |
+| **Ring 2** | Expanded capabilities: model ecosystem, computational environment, app agency, extensions, advanced workflows | Model Hub (format/source/compatibility contracts), Connect/Skills/Workflow/Media/Remote surfaces, Rust `origin-core` registry with device-aware compatibility and auditable action states |
+| Ring 3 | Universal evolution | Future: broader platforms, collaboration, distributed capability, proactive assistance |
 
-## Blueprint execution model
+> This release establishes coherent, demonstrable value across Rings 0–2. Advanced runtime execution, real app agency, and distributed capability remain explicit research tracks — they are not misrepresented as shipped.
 
-The Blueprint is implemented progressively by execution rings. This release establishes Rings 0–2 foundations/surfaces and makes the product usable and coherent now, while keeping advanced capabilities modular and replaceable.
+## What is included
 
-- **Ring 0 (foundation):** identity, ODL theme, modular boundaries, trust posture, local-first store, docs/contracts.
-- **Ring 1 (core product):** Interaction, Explore, Spaces/Projects/Library real local CRUD, onboarding, settings/customize.
-- **Ring 2 (capability surfaces):** Files/Connect/Skills/Workflow/Media/Remote/Model Hub/Updates/Trust module surfaces + adapter contracts.
-- **Ring 3+ (advanced):** real runtime/model execution, persistence/sync, extensions marketplace, proactive engine, remote execution, multimodal pipelines.
+- **Android app** (Kotlin + Jetpack Compose + Material 3, minSdk 26, targetSdk 35) with adaptive light/dark Origin Design Language.
+- **Local-first store** — no network calls, no analytics by default, clear/export-ready data controls.
+- **Real organization** — create and manage Spaces, Projects, and Library items; capture explicit memory notes from chat.
+- **Interaction** — chat with edit/copy/save/resend, suggestions, inline status.
+- **Explore** — unified discovery hub for every module.
+- **Trust & Permissions** — local-only mode, least privilege, transparent guarantees, action state model (`proposed → authorized → executed → verified`).
+- **Model Hub** — GGUF/SafeTensors/ONNX/LiteRT targets, Hugging Face-compatible source strategy, capability-based selection, availability ≠ compatibility.
+- **Rust shared core** (`core/origin-core`) — stable module IDs, permission scopes, action ledger, device-aware model compatibility, tests.
+- **CI & distribution** — GitHub Actions build/test and tag-triggered release with SHA-256 checksums.
 
 ## Repository layout
 
 ```
 .
-├── app/                  # Android app (Kotlin + Jetpack Compose)
-├── core/                 # Rust shared core (origin-core)
-├── docs/                 # Blueprint, architecture, status, integrations
-├── fastlane/             # Release lanes
-├── .github/workflows/    # CI and release
-├── LICENSE
+├── app/                     # Android app (Kotlin, Compose, Material 3)
+├── core/origin-core/        # Rust shared core contracts
+├── docs/
+│   ├── blueprint.md         # Origin Agent Blueprint v0.4.0 (governing document)
+│   ├── architecture.md      # Ring 0–2 architecture
+│   ├── dependency-registry.md
+│   └── foundation-status.md # What v1.0.0 actually delivers
+├── .github/workflows/       # CI and release
+├── fastlane/                # Optional release metadata
+├── LICENSE                  # Apache-2.0
 └── README.md
 ```
 
 ## Build
 
-Requirements: JDK 17, Android SDK (API 35), Android platform tools.
+Requirements: JDK 17+, Android SDK (API 35), Android platform tools.
 
 ```bash
 export ANDROID_HOME=/path/to/android-sdk
@@ -60,21 +63,39 @@ Debug APK: `app/build/outputs/apk/debug/app-debug.apk`
 ## Rust core
 
 ```bash
-cd core
-cargo test -p origin-core
+cd core && cargo test
 ```
 
-## Principles (Blueprint)
+## Distribution
 
-- Maximum useful capability. Minimum unnecessary complexity. Maximum human empowerment.
-- Local-first, user-sovereign, trustworthy.
-- Modular, replaceable, independently evolvable.
-- Android-first native excellence.
+Official releases: **https://github.com/SirCollins-Agency/OriginAgent/releases**
+
+Download v1.0.0 directly:
+- APK: https://github.com/SirCollins-Agency/OriginAgent/releases/download/v1.0.0/origin-agent-v1.0.0.apk
+- Checksums: https://github.com/SirCollins-Agency/OriginAgent/releases/download/v1.0.0/SHA256SUMS.txt
+
+Each release contains the APK plus a `SHA256SUMS.txt` checksum file. Verify with:
+
+```bash
+sha256sum -c SHA256SUMS.txt
+```
+
+## Principles
+
+- Technology without dogma. Excellence without unnecessary complexity.
+- Local-first, cloud-optional, provider-independent.
+- Modular, replaceable, portable, interoperable.
+- Verified accomplishment over conversation volume.
+- Trust is architecture: explicit consent, least privilege, observable history.
 
 ## Security
 
-See [SECURITY.md](SECURITY.md). No secrets committed. No telemetry by default.
+See [SECURITY.md](SECURITY.md). No secrets are committed. No telemetry is collected.
 
 ## License
 
 Apache-2.0. See [LICENSE](LICENSE).
+
+---
+
+*Origin Agent — foundational direction. Research-informed. Reference-rich. Evolution-ready.*

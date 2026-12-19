@@ -1,18 +1,24 @@
 # Changelog
 
-## v0.1.0 — Blueprint v0.4.0 aligned foundation (2026-04-16)
+## v1.0.0 — Ring 0–2 Foundation
 
-- Rebuilt the Android UI with a clean Origin Design Language foundation (warm, calm light/dark theme, no default Material look).
-- Added Guest Mode onboarding with optional membership framing (non-coercive).
-- Made **Explore** a true first-class module hub with searchable module catalog and status/ring labels.
-- Implemented functional local-first core experiences: Interaction chat (inline edit/copy/save/resend + suggestions), Spaces, Projects, and Library with create/list flows.
-- Added memory-note capture from chat into Library and local data controls (clear chat, clear memory notes, reset local data).
-- Delivered full module surfaces for Files, Connect, Skills, Workflow, Media, Remote, Model Hub, Trust & Permissions, Updates, Settings, Customize, and About.
-- Established Model Hub/runtime adapter contracts with QVAC planned as local-first runtime adapter (replaceable).
-- Kept trust posture: local-first, no telemetry by default, no secrets in repo.
-- Updated docs to align to Origin Agent Blueprint v0.4.0 and execution rings.
-- CI/release workflows build APKs and publish release artifacts with SHA256 checksums.
+**Important:** This `v1.0.0` is a new, clean-sheet Origin Agent. It does **not** refer to, continue, or contain any earlier `v1.0.0` or older Origin Agent release. All previous versions (v0.0.1–v1.3.0, including the former v1.0.0) have been permanently removed from GitHub. This is the only Origin Agent version.
 
-## v0.0.1 — Foundation reset
+Clean-sheet implementation of Origin Agent Blueprint v0.4.0. Replaces all prior foundations and removes all earlier blueprint files.
 
-- Initial clean Android + Rust foundation, module boundaries, CI/release scaffolding.
+### Added
+- Ring 0: identity, Origin Design Language (adaptive light/dark), onboarding, trust posture, local-only default, stable module contracts, clear/export-ready data controls.
+- Ring 1: local-first Interaction with edit/copy/save/resend and suggestions; memory notes; Spaces, Projects, Library CRUD; Files/Folders surfaces; Customize and Settings.
+- Ring 2: Model Hub (format/source/compatibility contracts), Connect/Skills/Workflow/Media/Remote surfaces, auditable action states and permissions, device-aware compatibility registry, release/checksum distribution.
+- Rust `origin-core` with unit tests.
+- GitHub Actions CI and tag-triggered release workflow with APK and SHA-256 checksums.
+
+### Changed
+- Version `1.0.0` (versionCode 10000).
+- Single governing blueprint: `docs/blueprint.md` (Blueprint v0.4.0). Earlier blueprint documents deleted.
+
+### Security
+- No network permission in manifest; no telemetry; no committed secrets.
+
+### Boundaries
+- On-device inference, real accessibility agency, SQLite persistence, remote execution, and Ring 3 capabilities are explicitly future tracks, not claimed as shipped.

@@ -1,0 +1,3 @@
+Origin Agent v1.0.0 — a universal, adaptive, local-first personal intelligence environment.
+
+Ring 0–2 foundation: Origin Design Language, onboarding, local-first interaction, memory notes, Spaces, Projects, Library, Files/Folders, Model Hub contracts, trust controls, and auditable capability boundaries. No network permission, no telemetry, no mandatory cloud.

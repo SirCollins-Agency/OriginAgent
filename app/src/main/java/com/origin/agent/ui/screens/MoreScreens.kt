@@ -5,12 +5,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Cloud
 import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.Hub
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.PlayCircle
@@ -19,7 +21,9 @@ import androidx.compose.material.icons.outlined.Route
 import androidx.compose.material.icons.outlined.Security
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.SystemUpdate
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -31,22 +35,41 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.origin.agent.ui.LocalOriginStore
 import com.origin.agent.ui.components.HeroBanner
+import com.origin.agent.ui.components.InfoCard
+import com.origin.agent.ui.components.NavActionCard
 import com.origin.agent.ui.components.OriginCard
 import com.origin.agent.ui.components.OriginScreenHeader
-import com.origin.agent.ui.components.StatusPill
+import com.origin.agent.ui.components.SectionTitle
+import com.origin.agent.ui.components.ToggleCard
 
 @Composable
 fun FilesScreen() {
     ModuleScaffold(
-        title = "Files",
-        subtitle = "Access device directories and files with explicit, permission-scoped control.",
+        title = "Files & Directories",
+        subtitle = "Filesystem-level organization and access, permission-scoped and transparent.",
         icon = Icons.Outlined.Description,
         heroTitle = "Your files stay yours.",
-        heroBody = "Origin works with real filesystem directories when you grant access. This foundation ships the module boundary; scoped storage picker and file actions land in the next ring.",
+        heroBody = "Origin works with real directories when you grant explicit access. Directories are real filesystem structures; Folders are logical organization. Keep them distinct.",
         items = listOf(
             Triple("Permission-scoped access", "Files are accessed only with explicit user grants. No silent scanning.", "Foundation"),
-            Triple("Directories vs Folders", "Directories are real filesystem structures; Folders are logical organization. Origin keeps them distinct.", "Core concept"),
-            Triple("Project-aware files", "A project can reference multiple directories without requiring Git.", "Planned"),
+            Triple("Project-aware files", "A project can reference multiple directories without requiring Git.", "Foundation"),
+            Triple("Controlled execution", "File generation and processing run with least privilege and clear bounds.", "Foundation"),
+        )
+    )
+}
+
+@Composable
+fun FoldersScreen() {
+    ModuleScaffold(
+        title = "Folders",
+        subtitle = "Logical organization of information and resources across Spaces and Projects.",
+        icon = Icons.Outlined.Folder,
+        heroTitle = "Organize without duplication.",
+        heroBody = "Folders provide a coherent logical layer over information. They are not a second filesystem — they help you find and connect what matters.",
+        items = listOf(
+            Triple("Logical grouping", "Group notes, references, and resources by meaning rather than physical location.", "Foundation"),
+            Triple("Explorer-ready", "Designed to appear in one coherent Explorer with Spaces, Projects, and Directories.", "Foundation"),
+            Triple("No unnecessary abstraction", "Clear concepts, minimal layers, and predictable behavior.", "Core concept"),
         )
     )
 }
@@ -58,11 +81,11 @@ fun ConnectScreen() {
         subtitle = "Integrations and protocols through modular, replaceable adapters.",
         icon = Icons.Outlined.Hub,
         heroTitle = "Connect without lock-in.",
-        heroBody = "Origin Connect is designed for MCP, UTCP, OpenAPI, A2A, and native integrations — each behind stable, permissioned contracts.",
+        heroBody = "Origin Connect is designed for MCP, UTCP, OpenAPI, and A2A — each behind stable, permissioned contracts. Your data and choices remain portable.",
         items = listOf(
-            Triple("MCP (Model Context Protocol)", "Tool/context integration via adapter. Permission-scoped and auditable.", "Planned"),
-            Triple("UTCP / OpenAPI", "Universal/tool and HTTP API integrations through declarative contracts.", "Planned"),
-            Triple("A2A (Agent-to-Agent)", "Interoperable agent collaboration with explicit trust boundaries.", "Planned"),
+            Triple("MCP (Model Context Protocol)", "Tool/context integration via adapter. Permission-scoped and auditable.", "Research"),
+            Triple("UTCP / OpenAPI", "Universal tool and HTTP API integrations through declarative contracts.", "Research"),
+            Triple("A2A (Agent-to-Agent)", "Interoperable agent collaboration with explicit trust boundaries.", "Research"),
         )
     )
 }
@@ -90,10 +113,10 @@ fun WorkflowScreen() {
         subtitle = "Repeatable multi-step processes with approvals, recovery, and history.",
         icon = Icons.Outlined.Route,
         heroTitle = "Automate with confidence.",
-        heroBody = "Workflows coordinate steps, approvals, and triggers. High-impact actions always require explicit authorization.",
+        heroBody = "Workflows coordinate steps, approvals, and verification. High-impact actions always require explicit authorization, and results are independently checked.",
         items = listOf(
+            Triple("Proposed → authorized → executed → verified", "Clear state for every consequential action.", "Foundation"),
             Triple("Human approval steps", "Sensitive actions pause for clear, informed consent.", "Foundation"),
-            Triple("Triggers & schedules", "Run on demand, on schedule, or from events — transparently.", "Planned"),
             Triple("Recovery & history", "Retry, rollback where possible, and inspect execution history.", "Planned"),
         )
     )
@@ -106,11 +129,11 @@ fun RemoteScreen() {
         subtitle = "Controlled, auditable access to remote environments and devices.",
         icon = Icons.Outlined.Cloud,
         heroTitle = "Reach beyond this device — safely.",
-        heroBody = "Remote access is authenticated, permission-scoped, visible, and auditable. No silent connections.",
+        heroBody = "Remote access is authenticated, permission-scoped, interruptible, visible, and auditable. No silent connections.",
         items = listOf(
-            Triple("Authenticated sessions", "Explicit connection with clear identity and scope.", "Planned"),
-            Triple("Scoped permissions", "Limit what a remote session can see or do.", "Planned"),
-            Triple("Audit trail", "Remote actions are recorded for review.", "Planned"),
+            Triple("Authenticated sessions", "Explicit connection with clear identity and scope.", "Research"),
+            Triple("Scoped permissions", "Limit what a remote session can see or do.", "Research"),
+            Triple("Audit trail", "Remote actions are recorded for review.", "Research"),
         )
     )
 }
@@ -125,8 +148,8 @@ fun MediaScreen() {
         heroBody = "Media capabilities use adapter-based model/runtime integrations and respect device limits and permissions.",
         items = listOf(
             Triple("Text & documents", "Understand, draft, and transform text locally-first.", "Foundation"),
-            Triple("Image / audio / video", "Modality support via runtime adapters (including QVAC) as capabilities mature.", "Planned"),
-            Triple("Resource-aware", "Heavy media tasks adapt to device capability and battery.", "Foundation"),
+            Triple("Image / audio / video", "Modality support via runtime adapters as capabilities mature.", "Research"),
+            Triple("Resource-aware", "Heavy media tasks adapt to device capability, thermals, and battery.", "Foundation"),
         )
     )
 }
@@ -147,9 +170,9 @@ fun TrustScreen() {
         item { InfoCard("Local-first by default", "Useful functionality works without mandatory cloud connectivity. Your data stays on device unless you choose otherwise.", "Active") }
         item { InfoCard("Least privilege", "Capabilities request the minimum access needed, when needed.", "Active") }
         item { InfoCard("No hidden data collection", "No analytics or telemetry are sent by this foundation build.", "Active") }
-        item { InfoCard("Inspectable & reversible", "Actions are designed to be visible and, where possible, undoable.", "Foundation") }
+        item { InfoCard("Inspectable & reversible", "Actions are visible, distinguishable by state, and undoable where possible.", "Foundation") }
         item { SectionTitle("Controls") }
-        item { ToggleCard("Local-only mode", "Prefer on-device processing and block optional network features.", store.localOnly) { store.localOnly = it } }
+        item { ToggleCard("Local-only mode", "Prefer on-device processing and disable optional network features.", store.localOnly) { store.localOnly = it } }
         item { ToggleCard("Proactive suggestions", "Allow Origin to suggest next steps. Never executes high-impact actions without approval.", store.proactiveSuggestions) { store.proactiveSuggestions = it } }
         item { Spacer(Modifier.height(20.dp)) }
     }
@@ -162,11 +185,11 @@ fun UpdatesScreen() {
         subtitle = "Transparent, user-controlled updates with compatibility checks.",
         icon = Icons.Outlined.SystemUpdate,
         heroTitle = "Updates you can trust.",
-        heroBody = "Updates are signed, verifiable, and never forced silently. You choose when to apply them.",
+        heroBody = "Origin v1.0.0 is distributed as a verifiable GitHub Release with checksums. Updates are never silent or forced.",
         items = listOf(
-            Triple("Signed & verifiable", "Release artifacts are checksummed and published via GitHub Releases.", "Foundation"),
-            Triple("User-controlled", "No forced updates; clear changelogs and compatibility notes.", "Foundation"),
-            Triple("Safe rollback mindset", "Compatibility checks and staged rollout strategy for future releases.", "Planned"),
+            Triple("Versioned releases", "v1.0.0 ships Ring 0–2 foundations with clear changelogs.", "Active"),
+            Triple("Checksums & provenance", "Release artifacts are published with SHA-256 checksums via GitHub Releases.", "Active"),
+            Triple("User-controlled", "No forced updates; clear compatibility and release notes.", "Active"),
         )
     )
 }
@@ -174,13 +197,13 @@ fun UpdatesScreen() {
 @Composable
 fun AboutScreen() {
     LazyColumn(modifier = Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        item { OriginScreenHeader("About Origin Agent", "The Universal Adaptive Agent", icon = Icons.Outlined.Info) }
-        item { HeroBanner("One Agent. An Evolving Intelligence Ecosystem.", "Pioneered by OriginLabs within the OneOrigin ecosystem. Built to be universal, adaptive, local-first, and trustworthy.") }
-        item { InfoCard("Version", "v0.1.0 foundation (Blueprint v0.4.0 aligned). Android 8.0+ target, 4GB RAM+.", "Current") }
-        item { InfoCard("Identity", "Origin Agent is a Universal Personal Agent — not just a chatbot, launcher, or OS. A coherent agentic environment.", "Core") }
+        item { OriginScreenHeader("About Origin Agent", "A Universal Adaptive Agent", icon = Icons.Outlined.Info) }
+        item { HeroBanner("One Agent. An Evolving Intelligence Ecosystem.", "Built to be universal, adaptive, local-first, and trustworthy — within the OneOrigin ecosystem.") }
+        item { InfoCard("Version", "v1.0.0 — Ring 0–2 foundation. Android 8.0+ (API 26), 4 GB RAM+ target with graceful degradation.", "Current") }
+        item { InfoCard("Governing blueprint", "Origin Agent Blueprint v0.4.0 — foundational direction, research-informed, reference-rich, evolution-ready.", "Core") }
+        item { InfoCard("Identity", "Origin Agent is an environment for making intelligence practically useful — not just a chatbot, model launcher, or automation app.", "Core") }
         item { InfoCard("Governing principle", "Maximum useful capability. Minimum unnecessary complexity. Maximum human empowerment.", "Core") }
-        item { InfoCard("License", "Apache-2.0. Source available on GitHub (SirCollins-Agency/OriginAgent).", "Open") }
-        item { InfoCard("Constitutional alignment", "Operates within OneOrigin ecosystem and remains subordinate to the OneOrigin Constitution.", "Core") }
+        item { InfoCard("License", "Apache-2.0. Source: github.com/SirCollins-Agency/OriginAgent", "Open") }
         item { Spacer(Modifier.height(20.dp)) }
     }
 }
@@ -203,10 +226,10 @@ private fun ModuleScaffold(
         }
         item {
             OriginCard {
-                Text("Blueprint status", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                Text("Blueprint v0.4.0 alignment", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    "This module's boundary, contract, and UI surface are established in this foundation. Full capability is delivered progressively per the Origin Agent Blueprint v0.4.0 execution rings.",
+                    "This module is part of the Ring 0–2 foundation. Boundaries and contracts are established now; advanced capability expands without reconstruction.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -235,25 +258,25 @@ fun SettingsScreen(onOpenAbout: () -> Unit, onOpenTrust: () -> Unit, onOpenUpdat
         }
         item { SectionTitle("Privacy & trust") }
         item { ToggleCard("Local-only mode", "Keep processing on-device and disable optional network features.", store.localOnly) { store.localOnly = it } }
-        item { ToggleCard("Analytics / telemetry", "Off by default. This foundation collects no telemetry.", store.analyticsEnabled) { store.analyticsEnabled = it } }
+        item { ToggleCard("Analytics / telemetry", "Off by default. This build collects no telemetry.", store.analyticsEnabled) { store.analyticsEnabled = it } }
         item { NavActionCard("Trust & Permissions", "Review permissions, guarantees, and controls.", onOpenTrust) }
         item { SectionTitle("Data & memory") }
         item {
             OriginCard {
                 Text("Local data controls", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.height(6.dp))
-                Text("Your data is local to this device in this foundation build. You can clear it at any time.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Your data is local to this device in this build. You can clear it at any time.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    androidx.compose.material3.FilledTonalButton(onClick = { store.clearConversation() }) { Text("Clear chat") }
-                    androidx.compose.material3.FilledTonalButton(onClick = { store.clearMemoryNotes() }) { Text("Clear memory notes") }
+                    FilledTonalButton(onClick = { store.clearConversation() }) { Text("Clear chat") }
+                    FilledTonalButton(onClick = { store.clearMemoryNotes() }) { Text("Clear memory notes") }
                 }
                 Spacer(Modifier.height(8.dp))
-                androidx.compose.material3.OutlinedButton(onClick = { confirmReset = true }) { Text("Reset local data") }
+                OutlinedButton(onClick = { confirmReset = true }) { Text("Reset local data") }
             }
         }
         item { SectionTitle("System") }
-        item { NavActionCard("Updates", "Transparent, user-controlled updates.", onOpenUpdates) }
+        item { NavActionCard("Updates", "Transparent, user-controlled updates with checksums.", onOpenUpdates) }
         item { NavActionCard("About Origin Agent", "Version, identity, and blueprint alignment.", onOpenAbout) }
         item { Spacer(Modifier.height(20.dp)) }
     }
@@ -262,22 +285,13 @@ fun SettingsScreen(onOpenAbout: () -> Unit, onOpenTrust: () -> Unit, onOpenUpdat
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { confirmReset = false },
             title = { Text("Reset local data?") },
-            text = { Text("This clears local conversations, saved items, spaces, projects, and preferences on this device and returns Origin to onboarding. This cannot be undone.") },
+            text = { Text("This clears conversation, saved messages, spaces, projects, library items, and preferences on this device.") },
             confirmButton = {
-                androidx.compose.material3.Button(onClick = { confirmReset = false; store.resetLocalData() }) { Text("Reset") }
+                androidx.compose.material3.TextButton(onClick = { store.resetLocalData(); confirmReset = false }) { Text("Reset") }
             },
             dismissButton = {
                 androidx.compose.material3.TextButton(onClick = { confirmReset = false }) { Text("Cancel") }
             }
         )
-    }
-}
-
-@Composable
-private fun NavActionCard(title: String, body: String, onClick: () -> Unit) {
-    OriginCard(onClick = onClick) {
-        Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-        Spacer(Modifier.height(4.dp))
-        Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

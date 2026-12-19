@@ -1,19 +1,8 @@
 <resources>
     <string name="app_name">Origin Agent</string>
-    <string name="tagline">One Agent. An Evolving Intelligence Ecosystem.</string>
-    <string name="identity">The Universal Adaptive Agent</string>
-
-    <string name="nav_interaction">Interact</string>
+    <string name="nav_interaction">Origin</string>
     <string name="nav_explore">Explore</string>
     <string name="nav_spaces">Spaces</string>
     <string name="nav_projects">Projects</string>
     <string name="nav_settings">Settings</string>
-
-    <string name="explore_title">Explore</string>
-    <string name="explore_subtitle">Unified discovery and management across your agent world.</string>
-
-    <string name="interaction_input_hint">Ask Origin anything…</string>
-
-    <string name="guest_mode">Guest Mode</string>
-    <string name="local_first">Local-first</string>
 </resources>
