@@ -29,6 +29,7 @@ data class ModelArtifact(
     val sizeGb: Double,
     val quantization: String?,
     val source: String,
+    val downloadUrl: String? = null,
     val sha256: String? = null,
     val capabilities: List<String> = emptyList(),
     val compatible: Boolean = true,

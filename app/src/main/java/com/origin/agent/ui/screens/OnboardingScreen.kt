@@ -74,6 +74,7 @@ fun OnboardingScreen(onComplete: (name: String, mode: String) -> Unit) {
                     Bullet("A calm, capable local-first workspace")
                     Bullet("Spaces, Projects, and Library to organize real work")
                     Bullet("Trust controls you can see and change")
+                    Bullet("Model Hub: download/import/load/unload local models")
                     Bullet("A foundation that grows by rings — without lock-in")
                 }
             }

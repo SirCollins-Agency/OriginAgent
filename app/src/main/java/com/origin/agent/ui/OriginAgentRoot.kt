@@ -73,9 +73,7 @@ fun OriginAgentRoot(store: OriginStore) {
     CompositionLocalProvider(LocalOriginStore provides store) {
         if (!store.onboarded) {
             OnboardingScreen(onComplete = { name, selectedMode ->
-                store.userName = name
-                store.mode = selectedMode
-                store.onboarded = true
+                store.completeOnboarding(name, selectedMode)
             })
             return@CompositionLocalProvider
         }

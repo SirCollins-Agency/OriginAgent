@@ -259,7 +259,7 @@ object OriginGlyphs {
         path(fill = SolidColor(Color.Black)) {
             moveTo(12f,2.5f); arcTo(8.5f,8.5f,0f,true,true,6.2f,17.8f); lineTo(3.5f,20.5f); lineTo(4.2f,16.5f); arcTo(8.5f,8.5f,0f,false,true,12f,2.5f); close()
         }
-        path(fill = SolidColor(Color.White)) {
+        path(fill = SolidColor(Color(0xFFF2EEE3))) {
             moveTo(8.2f,11f); arcTo(0.9f,0.9f,0f,true,true,10f,11f); arcTo(0.9f,0.9f,0f,true,true,8.2f,11f); close()
             moveTo(11.1f,11f); arcTo(0.9f,0.9f,0f,true,true,12.9f,11f); arcTo(0.9f,0.9f,0f,true,true,11.1f,11f); close()
             moveTo(14f,11f); arcTo(0.9f,0.9f,0f,true,true,15.8f,11f); arcTo(0.9f,0.9f,0f,true,true,14f,11f); close()

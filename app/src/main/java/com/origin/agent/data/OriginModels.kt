@@ -34,6 +34,11 @@ data class ModuleItem(
 data class SpaceItem(val id: String = UUID.randomUUID().toString(), val name: String, val description: String, val type: String)
 data class ProjectItem(val id: String = UUID.randomUUID().toString(), val name: String, val goal: String, val status: String = "Active")
 data class LibraryItem(val id: String = UUID.randomUUID().toString(), val title: String, val kind: String, val note: String)
+data class SkillItem(val id: String = UUID.randomUUID().toString(), val name: String, val description: String, val permission: String = "local", val enabled: Boolean = true)
+data class WorkflowItem(val id: String = UUID.randomUUID().toString(), val name: String, val steps: String, val status: String = "Ready")
+data class ConnectionItem(val id: String = UUID.randomUUID().toString(), val name: String, val protocol: String, val scope: String, val enabled: Boolean = false)
+data class ActionEvent(val id: String = UUID.randomUUID().toString(), val time: Long = System.currentTimeMillis(), val module: String, val state: String, val summary: String)
+data class ModelDownload(val modelId: String, val name: String, val format: String, val sizeGb: Double, val source: String, val status: String = "pending", val progress: Float = 0f, val localPath: String? = null, val sha256: String? = null, val bytes: Long = 0L, val error: String? = null)
 
 object OriginCatalog {
     val modules: List<ModuleItem> = listOf(
@@ -68,6 +73,23 @@ object OriginCatalog {
         LibraryItem(title = "Origin Agent Blueprint v0.4.0", kind = "Reference", note = "The governing product, experience, and engineering blueprint for Origin Agent."),
         LibraryItem(title = "Local-first principles", kind = "Note", note = "Useful functionality should remain available without mandatory cloud connectivity. You decide what leaves the device."),
         LibraryItem(title = "Model runtime strategy", kind = "Integration", note = "Adapter-based model/runtime layer. Local and remote runtimes are replaceable; availability never implies compatibility."),
+    )
+
+    val starterSkills = listOf(
+        SkillItem(name = "Summarize text", description = "Summarize notes or messages into clear points.", permission = "local", enabled = true),
+        SkillItem(name = "Plan a task", description = "Turn a goal into steps with outcomes and checks.", permission = "local", enabled = true),
+        SkillItem(name = "Capture memory note", description = "Save explicit user-requested memory to Library.", permission = "local-storage", enabled = true),
+    )
+
+    val starterWorkflows = listOf(
+        WorkflowItem(name = "Daily planning", steps = "Capture goal → propose plan → user approves → save to project → verify checklist", status = "Ready"),
+        WorkflowItem(name = "Model import & verify", steps = "Select model → check compatibility → download/import → verify checksum → load → use locally", status = "Ready"),
+    )
+
+    val starterConnections = listOf(
+        ConnectionItem(name = "Hugging Face (catalog)", protocol = "HTTP/OpenAPI (read)", scope = "model metadata discovery", enabled = false),
+        ConnectionItem(name = "MCP tool server", protocol = "MCP", scope = "user-approved tools", enabled = false),
+        ConnectionItem(name = "A2A agent peer", protocol = "A2A", scope = "agent-to-agent delegation", enabled = false),
     )
 
     val suggestedPrompts = listOf(

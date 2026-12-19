@@ -3,6 +3,8 @@
     <!-- Optional, user-granted only. OFIS in-app overlay works without this. -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- Used only when user explicitly downloads/imports a model from a URL and Local-only is off. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <application
         android:name=".OriginAgentApp"
         android:allowBackup="true"

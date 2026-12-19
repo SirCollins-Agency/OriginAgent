@@ -108,7 +108,8 @@ fun InteractionScreen(
 
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            AssistChip(onClick = onOpenModels, label = { Text("Models") }, leadingIcon = { Icon(OriginGlyphs.Models, null, Modifier.size(18.dp)) })
+            val active = store.activeModel()
+            AssistChip(onClick = onOpenModels, label = { Text(active?.name?.take(18) ?: "Models") }, leadingIcon = { Icon(OriginGlyphs.Models, null, Modifier.size(18.dp)) })
             AssistChip(onClick = onOpenLibrary, label = { Text("Library") }, leadingIcon = { Icon(OriginGlyphs.Library, null, Modifier.size(18.dp)) })
             AssistChip(onClick = onOpenCustomize, label = { Text("Customize") }, leadingIcon = { Icon(OriginGlyphs.Customize, null, Modifier.size(18.dp)) })
         }

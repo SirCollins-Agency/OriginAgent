@@ -42,11 +42,11 @@ fun FloatingScreen() {
             )
         }
         item { SectionTitle("Controls (you are sovereign)") }
-        item { ToggleCard("Floating bubble", "Show the movable Origin bubble inside the app. It snaps to edges, stays out of your way, and opens quick actions.", store.floatingBubbleEnabled) { store.floatingBubbleEnabled = it } }
-        item { ToggleCard("Quick actions radial", "Long-press the bubble to reveal contextual shortcuts (chat, save note, new project, voice).", store.floatingQuickActions) { store.floatingQuickActions = it } }
-        item { ToggleCard("Smart notifications", "Discreet, actionable signals. Silent by default; never spammy.", store.floatingNotifications) { store.floatingNotifications = it } }
-        item { ToggleCard("Voice interface", "Hands-free input when you explicitly enable it. No always-on listening in this build.", store.floatingVoice) { store.floatingVoice = it } }
-        item { ToggleCard("Reduce motion", "Minimize animations for comfort and accessibility.", store.reduceMotion) { store.reduceMotion = it } }
+        item { ToggleCard("Floating bubble", "Show the movable Origin bubble inside the app. It snaps to edges, stays out of your way, and opens quick actions.", store.floatingBubbleEnabled) { store.setFloatingBubble(it) } }
+        item { ToggleCard("Quick actions radial", "Tap the bubble to reveal contextual shortcuts (chat, save note, models, controls).", store.floatingQuickActions) { store.setFloatingQuickActions(it) } }
+        item { ToggleCard("Smart notifications", "Discreet, actionable signals. Silent by default; never spammy.", store.floatingNotifications) { store.setFloatingNotifications(it) } }
+        item { ToggleCard("Voice interface", "Hands-free input when you explicitly enable it. No always-on listening.", store.floatingVoice) { store.setFloatingVoice(it) } }
+        item { ToggleCard("Reduce motion", "Minimize animations for comfort and accessibility.", store.reduceMotion) { store.setReduceMotion(it) } }
         item { SectionTitle("OFIS surfaces") }
         item { InfoCard("Agent Bubble", "Persistent, movable entry point. Drag it, dock it, dismiss it. It remembers its place.", "Ring 3") }
         item { InfoCard("Quick Actions", "Contextual radial/menu shortcuts for the exact moment you're in.", "Ring 3") }

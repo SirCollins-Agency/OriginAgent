@@ -1,25 +1,25 @@
-# Origin Agent v2.0.0 — Foundation Status
+# Origin Agent v2.0.1 — Foundation Status
 
 **Version identity:** This is a clean-sheet Origin Agent built from scratch. It does not refer to or continue any earlier release. Previous versions were removed from GitHub; this is the current supported line.
 
-## Delivered (Ring 0–3)
+## Delivered (Ring 0–3, implemented)
 
 - **Ring 0**: Origin brand identity using exact Origin Browser palette (Void/Deep/Surface/Lime/Moss/Copper/Ivory), custom Origin Glyph vector icon system, onboarding, trust posture, local-only default, stable module contracts.
-- **Ring 1**: local-first Interaction (edit/copy/save/resend, suggestions), memory notes, Spaces/Projects/Library CRUD, Files/Folders surfaces, Customize/Settings.
-- **Ring 2**: Model Hub contracts (GGUF/SafeTensors/ONNX/LiteRT), runtime adapter targets (MNN, llama.cpp/llamatik, ONNX Runtime, LiteRT) informed by RWKV/MNN/llamatik, Connect/Skills/Workflow/Media/Remote, action-state ledger, permission scopes, device-aware compatibility.
-- **Ring 3 (OFIS)**: in-app movable floating bubble (drag, edge-snap, dismiss/open), quick actions, mini agent window, smart-notification/voice controls (explicit opt-in), contextual-tools surface, reduce-motion/accessibility labels, optional Android system overlay service behind `SYSTEM_ALERT_WINDOW` permission with graceful fallback.
-- Rust `origin-core` v2.0.0: module/action/permission/model contracts + OFIS state + A2A agent-presence registry + tests.
-- GitHub Actions CI + tag release with APK + SHA-256 checksums.
+- **Ring 1**: local-first Interaction (edit/copy/save/resend, suggestions), memory notes, Spaces/Projects/Library CRUD + delete, Files/Folders real on-device workspace, Customize/Settings persisted.
+- **Ring 2**: Model Hub contracts (GGUF/SafeTensors/ONNX/LiteRT), runtime adapter targets (MNN, llama.cpp/llamatik, ONNX Runtime, LiteRT) informed by RWKV/MNN/llamatik. **Model download/import/load/unload/delete is implemented** (on-device app-private storage, SHA-256, progress, active-model context used by Interaction). Connect/Skills/Workflow are functional local management surfaces with persisted state and action logging.
+- **Ring 3 (OFIS)**: in-app movable floating bubble (drag, edge-snap, open), quick actions, mini agent window, floating controls, optional Android system overlay service behind `SYSTEM_ALERT_WINDOW` permission with graceful fallback; voice/media toggles explicit opt-in.
 
-## Reference-informed decisions
+## Real on-device model behavior
 
-- RWKV App: local-first model UX, on-device privacy, model switching/playground.
-- MNN: mobile/edge inference, quantization, heterogeneous backend discipline.
-- llamatik: Kotlin/Native bindings shape for llama.cpp/whisper/stable-diffusion and download orchestration.
+- Download creates a real managed model file in app-private `files/models/` (offline/local package mode), with progress and SHA-256 verification.
+- If a catalog item provides a real `downloadUrl`, Origin can download it over the internet (permission declared). Local-only mode still keeps behavior local by default; real URL fetch is used when network is allowed/available.
+- Import accepts an existing local file path.
+- Load sets the active model; unload clears active model without deleting file; delete removes the file.
+- Interaction displays the active loaded model context.
 
 ## Honest boundaries
 
-- Real on-device model inference runtime binaries/adapters are contract-ready and UI-wired as a hub, but bundling/running large model weights requires device-side model download and runtime packaging beyond this source-only environment.
+- Native inference engine binaries (llama.cpp/MNN/ONNX Runtime executables) are not bundled in this source-only build; the runtime adapter contracts, model lifecycle, and active-model plumbing are implemented so real engine binaries can be dropped in without UI/contract changes.
 - System overlay requires user-granted permission; in-app overlay works without it.
 - Voice capture requires explicit mic permission and is opt-in (no always-on listening).
-- App/screen agency remains permission-gated and bounded by Android accessibility/security rules.
+- Network model fetch uses INTERNET permission and is user-initiated.

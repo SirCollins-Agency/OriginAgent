@@ -164,8 +164,8 @@ fun BoxScope.OriginFloatingOverlay(
     ) {
         // inner glow / identity mark
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Box(Modifier.size(44.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.12f)))
-            Icon(OriginGlyphs.Origin, contentDescription = null, tint = Color.White, modifier = Modifier.size(28.dp))
+            Box(Modifier.size(44.dp).clip(CircleShape).background(MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.12f)))
+            Icon(OriginGlyphs.Origin, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(28.dp))
             // status dot
             Box(Modifier.align(Alignment.BottomEnd).padding(10.dp).size(9.dp).clip(CircleShape).background(OriginAura))
         }
@@ -224,7 +224,7 @@ private fun MiniAgentWindow(
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(34.dp).clip(CircleShape).background(Brush.linearGradient(listOf(MaterialTheme.colorScheme.primary, OriginAura2))), contentAlignment = Alignment.Center) {
-                    Icon(OriginGlyphs.Origin, null, tint = Color.White, modifier = Modifier.size(18.dp))
+                    Icon(OriginGlyphs.Origin, null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(18.dp))
                 }
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {

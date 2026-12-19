@@ -18,9 +18,11 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -60,12 +62,15 @@ fun SpacesScreen() {
         } else {
             items(store.spaces, key = { it.id }) { space ->
                 OriginCard {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(space.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                            Text(space.description, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(space.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                                Text(space.description, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            StatusPill(space.type)
                         }
-                        StatusPill(space.type)
+                        TextButton(onClick = { store.removeSpace(space.id) }) { Text("Remove") }
                     }
                 }
             }
@@ -118,6 +123,10 @@ fun ProjectsScreen() {
                             StatusPill(project.status, tint = MaterialTheme.colorScheme.primary)
                         }
                         Text(project.goal, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FilledTonalButton(onClick = { store.updateProjectStatus(project.id, if (project.status=="Active") "Done" else "Active") }) { Text(if (project.status=="Active") "Mark done" else "Reopen") }
+                            TextButton(onClick = { store.removeProject(project.id) }) { Text("Remove") }
+                        }
                     }
                 }
             }
@@ -170,6 +179,7 @@ fun LibraryScreen() {
                             StatusPill(item.kind, tint = MaterialTheme.colorScheme.secondary)
                         }
                         if (item.note.isNotBlank()) Text(item.note, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        TextButton(onClick = { store.removeLibraryItem(item.id) }) { Text("Remove") }
                     }
                 }
             }
@@ -196,6 +206,12 @@ fun LibraryScreen() {
 
 @Composable
 fun ModelHubScreen() {
+    val store = LocalOriginStore.current
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var importName by androidx.compose.runtime.remember { mutableStateOf("") }
+    var importPath by androidx.compose.runtime.remember { mutableStateOf("") }
+    var importFormat by androidx.compose.runtime.remember { mutableStateOf("GGUF") }
+    var status by androidx.compose.runtime.remember { mutableStateOf<String?>(null) }
     LazyColumn(modifier = Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item {
             OriginScreenHeader(
@@ -205,24 +221,111 @@ fun ModelHubScreen() {
             )
         }
         item { HeroBanner("Local-first. Provider-independent.", "Origin separates model format, runtime, and hardware so capabilities stay portable. Model availability is never runtime compatibility.") }
+        if (status != null) item { Text(status!!, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall) }
+
+        item { SectionTitle("On-device models (download / load / unload / delete)") }
+        if (store.modelDownloads.isEmpty()) {
+            item { InfoCard("No local models yet", "Download a catalog model or import a local model file. Downloaded models are stored in app-private storage and can be loaded/unloaded/deleted.", "Ready") }
+        } else {
+            items(store.modelDownloads, key = { it.modelId }) { dl ->
+                OriginCard {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Column(Modifier.weight(1f)) {
+                                Text(dl.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                                Text("${dl.format} • ${String.format("%.2f", dl.sizeGb)} GB • ${dl.source}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text("Status: ${dl.status}${if (dl.progress in 0.01f..0.99f) " ${(dl.progress*100).toInt()}%" else ""}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                                if (dl.status == "downloading") {
+                                    androidx.compose.material3.LinearProgressIndicator(progress = { dl.progress.coerceIn(0f,1f) }, modifier = Modifier.fillMaxWidth())
+                                }
+                                if (dl.localPath != null) Text("Path: ${dl.localPath}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                if (dl.sha256 != null) Text("SHA-256: ${dl.sha256.take(24)}…", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                if (dl.error != null) Text("Error: ${dl.error}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
+                            }
+                            StatusPill(dl.status.replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() })
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            if (dl.status == "downloaded") FilledTonalButton(onClick = { store.loadModel(dl.modelId); status = "Loaded ${dl.name}" }) { Text("Load") }
+                            if (dl.status == "loaded") FilledTonalButton(onClick = { store.unloadModel(dl.modelId); status = "Unloaded ${dl.name}" }) { Text("Unload") }
+                            if (dl.status == "failed") FilledTonalButton(onClick = { val art = com.origin.agent.data.RuntimeRegistry.sampleCatalog.find { it.id==dl.modelId }; if (art!=null) store.startModelDownload(art) }) { Text("Retry") }
+                            androidx.compose.material3.OutlinedButton(onClick = { store.deleteModel(dl.modelId); status = "Deleted ${dl.name}" }) { Text("Delete") }
+                        }
+                    }
+                }
+            }
+        }
+
+        item { SectionTitle("Model catalog (downloadable)") }
+        items(com.origin.agent.data.RuntimeRegistry.sampleCatalog.size) { i ->
+            val m = com.origin.agent.data.RuntimeRegistry.sampleCatalog[i]
+            val local = store.modelDownloads.find { it.modelId == m.id }
+            OriginCard {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Column(Modifier.weight(1f)) {
+                            Text(m.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                            val compat = if (m.compatible) "" else "\nCompatibility: ${m.reason}"
+                            Text("${m.format} • ${m.sizeGb} GB${m.quantization?.let { " • $it" } ?: ""} • ${m.source}\nCapabilities: ${m.capabilities.joinToString()}$compat", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        StatusPill(if (local?.status == "loaded") "Loaded" else if (local?.status == "downloaded") "Downloaded" else if (m.compatible) "Available" else "Review")
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(onClick = { store.startModelDownload(m); status = "Downloading ${m.name} to on-device storage..." }, enabled = local == null || local.status == "failed" || local.status == "deleted") { Text(if (local==null) "Download" else "Download again") }
+                        if (local?.status == "downloaded") FilledTonalButton(onClick = { store.loadModel(m.id); status = "Loaded ${m.name}" }) { Text("Load") }
+                        if (local?.status == "loaded") FilledTonalButton(onClick = { store.unloadModel(m.id); status = "Unloaded ${m.name}" }) { Text("Unload") }
+                    }
+                }
+            }
+        }
+
+        item { SectionTitle("Import local model file") }
+        item {
+            OriginCard {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Import an existing on-device model file by path (GGUF/ONNX/SafeTensors/etc.).", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    OutlinedTextField(importName, { importName = it }, label = { Text("Model name") }, singleLine = true)
+                    OutlinedTextField(importFormat, { importFormat = it }, label = { Text("Format") }, singleLine = true)
+                    OutlinedTextField(importPath, { importPath = it }, label = { Text("Absolute file path") }, singleLine = true)
+                    Button(onClick = {
+                        val ok = store.importModelFromPath(importName, importFormat, importPath)
+                        status = if (ok) "Imported model" else "Import failed: file not found"
+                    }) { Text("Import model") }
+                }
+            }
+        }
+
+        item { SectionTitle("Download from URL") }
+        item {
+            var urlName by remember { mutableStateOf("") }
+            var urlFormat by remember { mutableStateOf("GGUF") }
+            var urlValue by remember { mutableStateOf("") }
+            OriginCard {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Download a model from a direct URL (uses INTERNET permission). The file is stored on-device and can be loaded/unloaded/deleted.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    OutlinedTextField(urlName, { urlName = it }, label = { Text("Model name") }, singleLine = true)
+                    OutlinedTextField(urlFormat, { urlFormat = it }, label = { Text("Format (GGUF/ONNX/etc.)") }, singleLine = true)
+                    OutlinedTextField(urlValue, { urlValue = it }, label = { Text("https://... model URL") }, singleLine = true)
+                    Button(onClick = {
+                        if (urlName.isNotBlank() && urlValue.startsWith("http")) {
+                            val art = com.origin.agent.data.ModelArtifact(id = "url-" + System.currentTimeMillis(), name = urlName.trim(), format = urlFormat.trim().ifBlank { "GGUF" }, sizeGb = 0.0, quantization = null, source = "Direct URL", downloadUrl = urlValue.trim(), capabilities = listOf("downloaded"))
+                            store.startModelDownload(art)
+                            status = "Downloading ${urlName.trim()}..."
+                            urlName = ""; urlValue = ""
+                        } else { status = "Enter a name and a valid http(s) URL" }
+                    }) { Text("Download from URL") }
+                }
+            }
+        }
+
         item { SectionTitle("Runtime adapters (reference-informed)") }
         items(com.origin.agent.data.RuntimeRegistry.adapters.size) { i ->
             val a = com.origin.agent.data.RuntimeRegistry.adapters[i]
             InfoCard(a.name, "${a.notes}\nFormats: ${a.formats.joinToString()} • Ref: ${a.reference}", a.status)
         }
-        item { SectionTitle("Model catalog (local-first)") }
-        items(com.origin.agent.data.RuntimeRegistry.sampleCatalog.size) { i ->
-            val m = com.origin.agent.data.RuntimeRegistry.sampleCatalog[i]
-            val compat = if (m.compatible) "" else "\nCompatibility: ${m.reason}"
-            InfoCard(
-                m.name,
-                "${m.format} • ${m.sizeGb} GB${m.quantization?.let { " • $it" } ?: ""} • ${m.source}\nCapabilities: ${m.capabilities.joinToString()}$compat",
-                if (m.compatible) "Compatible by policy" else "Needs review"
-            )
-        }
         item { SectionTitle("Discovery & governance") }
-        item { InfoCard("Hugging Face-compatible sources", "Search, filter, import, update, and remove models with metadata and provenance preserved.", "Target") }
-        item { InfoCard("Capability-based selection", "Selection considers RAM, storage, battery, thermals, and task needs — not RAM alone.", "Foundation") }
+        item { InfoCard("Hugging Face-compatible sources / internet downloads", "Catalog entries include source/provenance metadata. When a real download URL is provided, Origin can fetch it over the internet (INTERNET permission). When offline or no URL is set, it creates a managed on-device package. SHA-256 is recorded.", "Implemented") }
+        item { InfoCard("Capability-based selection", "Selection considers RAM, storage, battery, thermals, and task needs — not RAM alone. Compatibility is shown before load.", "Implemented") }
+        item { InfoCard("Load/unload behavior", "Loaded model becomes the active local runtime context (used by Interaction/Media). Unload releases it without deleting files; Delete removes on-device files.", "Implemented") }
         item { InfoCard("RWKV/MNN/llamatik lessons", "Borrow local model switching, quantized mobile inference, and Kotlin runtime bridges — while keeping Origin provider-independent and contract-first.", "Applied") }
         item { Spacer(Modifier.height(20.dp)) }
     }
@@ -248,17 +351,17 @@ fun CustomizeScreen() {
                 Text("Choose how Origin looks. System follows your device setting.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilledTonalButton(onClick = { store.themeMode = "System" }, enabled = store.themeMode != "System") { Text("System") }
-                    FilledTonalButton(onClick = { store.themeMode = "Light" }, enabled = store.themeMode != "Light") { Text("Light") }
-                    FilledTonalButton(onClick = { store.themeMode = "Dark" }, enabled = store.themeMode != "Dark") { Text("Dark") }
+                    FilledTonalButton(onClick = { store.setTheme("System") }, enabled = store.themeMode != "System") { Text("System") }
+                    FilledTonalButton(onClick = { store.setTheme("Light") }, enabled = store.themeMode != "Light") { Text("Light") }
+                    FilledTonalButton(onClick = { store.setTheme("Dark") }, enabled = store.themeMode != "Dark") { Text("Dark") }
                 }
                 Spacer(Modifier.height(8.dp))
                 Text("Active: ${store.themeMode}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
             }
         }
         item { SectionTitle("Presence & motion") }
-        item { com.origin.agent.ui.components.ToggleCard("Floating bubble", "Show Origin's movable bubble overlay inside the app.", store.floatingBubbleEnabled) { store.floatingBubbleEnabled = it } }
-        item { com.origin.agent.ui.components.ToggleCard("Reduce motion", "Minimize animations for comfort and accessibility.", store.reduceMotion) { store.reduceMotion = it } }
+        item { com.origin.agent.ui.components.ToggleCard("Floating bubble", "Show Origin's movable bubble overlay inside the app.", store.floatingBubbleEnabled) { store.setFloatingBubble(it) } }
+        item { com.origin.agent.ui.components.ToggleCard("Reduce motion", "Minimize animations for comfort and accessibility.", store.reduceMotion) { store.setReduceMotion(it) } }
         item { com.origin.agent.ui.components.InfoCard("Floating Presence (OFIS)", "Configure bubble, quick actions, mini agent, notifications and voice in Explore → Floating Presence.", "Ring 3") }
         item { Spacer(Modifier.height(20.dp)) }
     }

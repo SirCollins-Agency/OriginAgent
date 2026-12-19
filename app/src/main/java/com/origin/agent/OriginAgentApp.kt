@@ -4,5 +4,11 @@ import android.app.Application
 import com.origin.agent.data.OriginStore
 
 class OriginAgentApp : Application() {
-    val store: OriginStore by lazy { OriginStore() }
+    lateinit var store: OriginStore
+        private set
+
+    override fun onCreate() {
+        super.onCreate()
+        store = OriginStore(applicationContext)
+    }
 }
