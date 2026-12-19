@@ -208,17 +208,15 @@ fun ModelHubScreen() {
         item { SectionTitle("Runtime adapters (reference-informed)") }
         items(com.origin.agent.data.RuntimeRegistry.adapters.size) { i ->
             val a = com.origin.agent.data.RuntimeRegistry.adapters[i]
-            InfoCard(a.name, "${a.notes}
-Formats: ${a.formats.joinToString()} • Ref: ${a.reference}", a.status)
+            InfoCard(a.name, "${a.notes}\nFormats: ${a.formats.joinToString()} • Ref: ${a.reference}", a.status)
         }
         item { SectionTitle("Model catalog (local-first)") }
         items(com.origin.agent.data.RuntimeRegistry.sampleCatalog.size) { i ->
             val m = com.origin.agent.data.RuntimeRegistry.sampleCatalog[i]
+            val compat = if (m.compatible) "" else "\nCompatibility: ${m.reason}"
             InfoCard(
                 m.name,
-                "${m.format} • ${m.sizeGb} GB${m.quantization?.let { " • $it" } ?: ""} • ${m.source}
-Capabilities: ${m.capabilities.joinToString()}" + if (!m.compatible) "
-Compatibility: ${m.reason}" else "",
+                "${m.format} • ${m.sizeGb} GB${m.quantization?.let { " • $it" } ?: ""} • ${m.source}\nCapabilities: ${m.capabilities.joinToString()}$compat",
                 if (m.compatible) "Compatible by policy" else "Needs review"
             )
         }
