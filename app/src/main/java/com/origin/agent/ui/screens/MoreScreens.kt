@@ -333,8 +333,8 @@ fun TrustScreen() {
         item { InfoCard("No hidden data collection", "No analytics or telemetry are sent by this foundation build.", "Active") }
         item { InfoCard("Inspectable & reversible", "Actions are visible, distinguishable by state, and undoable where possible.", "Active") }
         item { SectionTitle("Controls") }
-        item { ToggleCard("Local-only mode", "Prefer on-device processing and disable optional network features.", store.localOnly) { store.setLocalOnly(it) } }
-        item { ToggleCard("Proactive suggestions", "Allow Origin to suggest next steps. Never executes high-impact actions without approval.", store.proactiveSuggestions) { store.setProactive(it) } }
+        item { ToggleCard("Local-only mode", "Prefer on-device processing and disable optional network features.", store.localOnly) { store.updateLocalOnly(it) } }
+        item { ToggleCard("Proactive suggestions", "Allow Origin to suggest next steps. Never executes high-impact actions without approval.", store.proactiveSuggestions) { store.updateProactive(it) } }
         item { SectionTitle("Action log (inspectable)") }
         if (store.actionLog.isEmpty()) {
             item { InfoCard("No actions yet", "Actions will appear here as you use Origin.", "Empty") }
@@ -426,16 +426,16 @@ fun SettingsScreen(onOpenAbout: () -> Unit, onOpenTrust: () -> Unit, onOpenUpdat
                 OutlinedTextField(name, { name = it }, label = { Text("Name") }, singleLine = true)
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilledTonalButton(onClick = { store.setNameMode(name, "Guest") }) { Text("Guest mode") }
-                    FilledTonalButton(onClick = { store.setNameMode(name, "Membership") }) { Text("Membership mode") }
+                    FilledTonalButton(onClick = { store.updateNameMode(name, "Guest") }) { Text("Guest mode") }
+                    FilledTonalButton(onClick = { store.updateNameMode(name, "Membership") }) { Text("Membership mode") }
                 }
                 Spacer(Modifier.height(4.dp))
                 Text("Guest Mode gives full local core functionality. Membership is optional for ecosystem services.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         item { SectionTitle("Privacy & trust") }
-        item { ToggleCard("Local-only mode", "Keep processing on-device and disable optional network features.", store.localOnly) { store.setLocalOnly(it) } }
-        item { ToggleCard("Analytics / telemetry", "Off by default. This build collects no telemetry.", store.analyticsEnabled) { store.setAnalytics(it) } }
+        item { ToggleCard("Local-only mode", "Keep processing on-device and disable optional network features.", store.localOnly) { store.updateLocalOnly(it) } }
+        item { ToggleCard("Analytics / telemetry", "Off by default. This build collects no telemetry.", store.analyticsEnabled) { store.updateAnalytics(it) } }
         item { NavActionCard("Trust & Permissions", "Review permissions, guarantees, controls, and action log.", onOpenTrust) }
         item { SectionTitle("Data & memory") }
         item {

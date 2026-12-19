@@ -351,17 +351,17 @@ fun CustomizeScreen() {
                 Text("Choose how Origin looks. System follows your device setting.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilledTonalButton(onClick = { store.setTheme("System") }, enabled = store.themeMode != "System") { Text("System") }
-                    FilledTonalButton(onClick = { store.setTheme("Light") }, enabled = store.themeMode != "Light") { Text("Light") }
-                    FilledTonalButton(onClick = { store.setTheme("Dark") }, enabled = store.themeMode != "Dark") { Text("Dark") }
+                    FilledTonalButton(onClick = { store.updateTheme("System") }, enabled = store.themeMode != "System") { Text("System") }
+                    FilledTonalButton(onClick = { store.updateTheme("Light") }, enabled = store.themeMode != "Light") { Text("Light") }
+                    FilledTonalButton(onClick = { store.updateTheme("Dark") }, enabled = store.themeMode != "Dark") { Text("Dark") }
                 }
                 Spacer(Modifier.height(8.dp))
                 Text("Active: ${store.themeMode}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
             }
         }
         item { SectionTitle("Presence & motion") }
-        item { com.origin.agent.ui.components.ToggleCard("Floating bubble", "Show Origin's movable bubble overlay inside the app.", store.floatingBubbleEnabled) { store.setFloatingBubble(it) } }
-        item { com.origin.agent.ui.components.ToggleCard("Reduce motion", "Minimize animations for comfort and accessibility.", store.reduceMotion) { store.setReduceMotion(it) } }
+        item { com.origin.agent.ui.components.ToggleCard("Floating bubble", "Show Origin's movable bubble overlay inside the app.", store.floatingBubbleEnabled) { store.updateFloatingBubble(it) } }
+        item { com.origin.agent.ui.components.ToggleCard("Reduce motion", "Minimize animations for comfort and accessibility.", store.reduceMotion) { store.updateReduceMotion(it) } }
         item { com.origin.agent.ui.components.InfoCard("Floating Presence (OFIS)", "Configure bubble, quick actions, mini agent, notifications and voice in Explore → Floating Presence.", "Ring 3") }
         item { Spacer(Modifier.height(20.dp)) }
     }

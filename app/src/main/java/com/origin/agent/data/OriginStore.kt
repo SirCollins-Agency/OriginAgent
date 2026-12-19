@@ -118,18 +118,18 @@ class OriginStore(private val appContext: android.content.Context? = null) {
     }
 
     // Settings helpers (persisting)
-    fun setTheme(mode: String) { themeMode = mode; persist() }
-    fun setNameMode(name: String, m: String) { userName = name; mode = m; persist() }
+    fun updateTheme(mode: String) { themeMode = mode; persist() }
+    fun updateNameMode(name: String, m: String) { userName = name; mode = m; persist() }
     fun completeOnboarding(name: String, m: String) { userName = name; mode = m; onboarded = true; logAction("settings","verified","Onboarding completed") }
-    fun setLocalOnly(v: Boolean) { localOnly = v; logAction("trust", if (v) "authorized" else "rejected", "Local-only mode ${if (v) "enabled" else "disabled"}") }
-    fun setAnalytics(v: Boolean) { analyticsEnabled = v; logAction("trust", if (v) "authorized" else "reversed", "Analytics ${if (v) "enabled" else "disabled"} (default off)") }
-    fun setProactive(v: Boolean) { proactiveSuggestions = v; logAction("trust", if (v) "authorized" else "reversed", "Proactive suggestions ${if (v) "enabled" else "disabled"}") }
-    fun setFloatingBubble(v: Boolean) { floatingBubbleEnabled = v; persist() }
-    fun setFloatingQuickActions(v: Boolean) { floatingQuickActions = v; persist() }
-    fun setFloatingNotifications(v: Boolean) { floatingNotifications = v; persist() }
-    fun setFloatingVoice(v: Boolean) { floatingVoice = v; logAction("media", if (v) "authorized" else "reversed", "Voice/mic ${if (v) "enabled (explicit opt-in)" else "disabled"}") }
-    fun setReduceMotion(v: Boolean) { reduceMotion = v; persist() }
-    fun setDockSide(side: String) { floatingDockSide = side; persist() }
+    fun updateLocalOnly(v: Boolean) { localOnly = v; logAction("trust", if (v) "authorized" else "rejected", "Local-only mode ${if (v) "enabled" else "disabled"}") }
+    fun updateAnalytics(v: Boolean) { analyticsEnabled = v; logAction("trust", if (v) "authorized" else "reversed", "Analytics ${if (v) "enabled" else "disabled"} (default off)") }
+    fun updateProactive(v: Boolean) { proactiveSuggestions = v; logAction("trust", if (v) "authorized" else "reversed", "Proactive suggestions ${if (v) "enabled" else "disabled"}") }
+    fun updateFloatingBubble(v: Boolean) { floatingBubbleEnabled = v; persist() }
+    fun updateFloatingQuickActions(v: Boolean) { floatingQuickActions = v; persist() }
+    fun updateFloatingNotifications(v: Boolean) { floatingNotifications = v; persist() }
+    fun updateFloatingVoice(v: Boolean) { floatingVoice = v; logAction("media", if (v) "authorized" else "reversed", "Voice/mic ${if (v) "enabled (explicit opt-in)" else "disabled"}") }
+    fun updateReduceMotion(v: Boolean) { reduceMotion = v; persist() }
+    fun updateDockSide(side: String) { floatingDockSide = side; persist() }
 
     fun activeModel(): ModelDownload? = modelDownloads.firstOrNull { it.status == "loaded" }
     fun modelById(id: String): ModelDownload? = modelDownloads.firstOrNull { it.modelId == id }
