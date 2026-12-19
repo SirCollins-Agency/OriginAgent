@@ -60,7 +60,7 @@ object OriginCatalog {
     )
 
     val starterProjects = listOf(
-        ProjectItem(name = "Origin Agent v1.0.0", goal = "Ship a coherent, blueprint-aligned Ring 0–2 foundation with real local capability.", status = "Active"),
+        ProjectItem(name = "Origin Agent v2.0.0", goal = "Ship a coherent, blueprint-aligned Ring 0–3 foundation with OFIS, model ecosystem, and real local capability.", status = "Active"),
         ProjectItem(name = "Personal Knowledge", goal = "Organize notes, resources, and reusable prompts.", status = "Planning"),
     )
 

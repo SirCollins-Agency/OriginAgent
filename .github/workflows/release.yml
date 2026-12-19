@@ -45,7 +45,7 @@ jobs:
             dist/origin-agent-${{ github.ref_name }}.apk
             dist/SHA256SUMS.txt
           body: |
-            Origin Agent ${{ github.ref_name }} — Ring 0–2 Foundation.
+            Origin Agent ${{ github.ref_name }} — Ring 0–3 Foundation (OFIS + Origin identity).
 
             This is a **new, clean-sheet** Origin Agent built from scratch. It does not refer to or continue any earlier release; all previous versions were removed. This is the only Origin Agent version.
 

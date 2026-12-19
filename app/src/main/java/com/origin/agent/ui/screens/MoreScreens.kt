@@ -177,7 +177,7 @@ fun UpdatesScreen() {
         heroTitle = "Updates you can trust.",
         heroBody = "Origin v1.0.0 is distributed as a verifiable GitHub Release with checksums. Updates are never silent or forced.",
         items = listOf(
-            Triple("Versioned releases", "v1.0.0 ships Ring 0–2 foundations with clear changelogs.", "Active"),
+            Triple("Versioned releases", "v2.0.0 ships Ring 0–3 foundations (including OFIS) with clear changelogs.", "Active"),
             Triple("Checksums & provenance", "Release artifacts are published with SHA-256 checksums via GitHub Releases.", "Active"),
             Triple("User-controlled", "No forced updates; clear compatibility and release notes.", "Active"),
         )
@@ -189,7 +189,7 @@ fun AboutScreen() {
     LazyColumn(modifier = Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item { OriginScreenHeader("About Origin Agent", "A Universal Adaptive Agent", icon = OriginGlyphs.About) }
         item { HeroBanner("One Agent. An Evolving Intelligence Ecosystem.", "Built to be universal, adaptive, local-first, and trustworthy — within the OneOrigin ecosystem.") }
-        item { InfoCard("Version", "v1.0.0 — Ring 0–2 foundation. Android 8.0+ (API 26), 4 GB RAM+ target with graceful degradation.", "Current") }
+        item { InfoCard("Version", "v2.0.0 — Ring 0–3 foundation (incl. OFIS). Android 8.0+ (API 26), 4 GB RAM+ target with graceful degradation.", "Current") }
         item { InfoCard("Governing blueprint", "Origin Agent Blueprint v0.4.0 — foundational direction, research-informed, reference-rich, evolution-ready.", "Core") }
         item { InfoCard("Identity", "Origin Agent is an environment for making intelligence practically useful — not just a chatbot, model launcher, or automation app.", "Core") }
         item { InfoCard("Governing principle", "Maximum useful capability. Minimum unnecessary complexity. Maximum human empowerment.", "Core") }
@@ -219,7 +219,7 @@ private fun ModuleScaffold(
                 Text("Blueprint v0.4.0 alignment", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    "This module is part of the Ring 0–2 foundation. Boundaries and contracts are established now; advanced capability expands without reconstruction.",
+                    "This module is part of the Ring 0–3 foundation. Boundaries and contracts are established now; advanced capability expands without reconstruction.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
