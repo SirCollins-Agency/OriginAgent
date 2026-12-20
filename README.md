@@ -52,6 +52,8 @@ cd core && cargo test
 
 ## Distribution
 
+**Download page:** https://sircollins-agency.github.io/OriginAgent/
+
 Official releases: **https://github.com/SirCollins-Agency/OriginAgent/releases**
 
 Verify with: `sha256sum -c SHA256SUMS.txt`
